@@ -17,7 +17,7 @@
         <h3 class="card-title">Pengaturan Footer</h3>
     </div>
     <div style="padding:24px;">
-        <form action="{{ route('organizer.web-settings.footer.update') }}" method="POST">
+        <form action="{{ route('superadmin.web-settings.footer.update') }}" method="POST">
             @csrf
 
             <h4 style="font-size:14px;font-weight:800;color:var(--color-primary);margin-bottom:16px;border-bottom:1px solid var(--color-border);padding-bottom:8px;">Informasi Utama</h4>

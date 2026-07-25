@@ -93,7 +93,7 @@
             <h3 class="card-title"><i class="fas fa-edit" style="color:var(--color-primary);margin-right:8px;"></i>Edit Konten Hero</h3>
         </div>
         <div style="padding:28px;">
-            <form action="{{ route('organizer.web-settings.hero.update') }}" method="POST" id="heroForm">
+            <form action="{{ route('superadmin.web-settings.hero.update') }}" method="POST" id="heroForm">
                 @csrf
 
                 {{-- Badge --}}
@@ -251,16 +251,16 @@
         <div class="card" style="border-radius:16px;padding:20px;margin-top:16px;">
             <div style="font-size:12px;font-weight:800;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:14px;">Pengaturan Lainnya</div>
             <div style="display:flex;flex-direction:column;gap:8px;">
-                <a href="{{ route('organizer.web-settings.footer') }}" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--color-surface-soft);color:var(--color-text-primary);text-decoration:none;font-size:13px;font-weight:700;transition:.2s;" onmouseover="this.style.background='var(--color-accent-light)';this.style.color='var(--color-primary)'" onmouseout="this.style.background='var(--color-surface-soft)';this.style.color='var(--color-text-primary)'">
+                <a href="{{ route('superadmin.web-settings.footer') }}" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--color-surface-soft);color:var(--color-text-primary);text-decoration:none;font-size:13px;font-weight:700;transition:.2s;" onmouseover="this.style.background='var(--color-accent-light)';this.style.color='var(--color-primary)'" onmouseout="this.style.background='var(--color-surface-soft)';this.style.color='var(--color-text-primary)'">
                     <i class="fas fa-shoe-prints" style="width:16px;color:var(--color-primary);"></i> Footer & Kontak
                 </a>
-                <a href="{{ route('organizer.web-settings.logos') }}" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--color-surface-soft);color:var(--color-text-primary);text-decoration:none;font-size:13px;font-weight:700;transition:.2s;" onmouseover="this.style.background='var(--color-accent-light)';this.style.color='var(--color-primary)'" onmouseout="this.style.background='var(--color-surface-soft)';this.style.color='var(--color-text-primary)'">
+                <a href="{{ route('superadmin.web-settings.logos') }}" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--color-surface-soft);color:var(--color-text-primary);text-decoration:none;font-size:13px;font-weight:700;transition:.2s;" onmouseover="this.style.background='var(--color-accent-light)';this.style.color='var(--color-primary)'" onmouseout="this.style.background='var(--color-surface-soft)';this.style.color='var(--color-text-primary)'">
                     <i class="fas fa-images" style="width:16px;color:var(--color-primary);"></i> Partner & Sponsor
                 </a>
-                <a href="{{ route('organizer.web-settings.instagram') }}" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--color-surface-soft);color:var(--color-text-primary);text-decoration:none;font-size:13px;font-weight:700;transition:.2s;" onmouseover="this.style.background='var(--color-accent-light)';this.style.color='var(--color-primary)'" onmouseout="this.style.background='var(--color-surface-soft)';this.style.color='var(--color-text-primary)'">
+                <a href="{{ route('superadmin.web-settings.instagram') }}" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--color-surface-soft);color:var(--color-text-primary);text-decoration:none;font-size:13px;font-weight:700;transition:.2s;" onmouseover="this.style.background='var(--color-accent-light)';this.style.color='var(--color-primary)'" onmouseout="this.style.background='var(--color-surface-soft)';this.style.color='var(--color-text-primary)'">
                     <i class="fab fa-instagram" style="width:16px;color:var(--color-primary);"></i> Feed Instagram
                 </a>
-                <a href="{{ route('organizer.landing-images.index') }}" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--color-surface-soft);color:var(--color-text-primary);text-decoration:none;font-size:13px;font-weight:700;transition:.2s;" onmouseover="this.style.background='var(--color-accent-light)';this.style.color='var(--color-primary)'" onmouseout="this.style.background='var(--color-surface-soft)';this.style.color='var(--color-text-primary)'">
+                <a href="{{ route('superadmin.landing-images.index') }}" style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--color-surface-soft);color:var(--color-text-primary);text-decoration:none;font-size:13px;font-weight:700;transition:.2s;" onmouseover="this.style.background='var(--color-accent-light)';this.style.color='var(--color-primary)'" onmouseout="this.style.background='var(--color-surface-soft)';this.style.color='var(--color-text-primary)'">
                     <i class="fas fa-photo-video" style="width:16px;color:var(--color-primary);"></i> Foto Slideshow
                 </a>
             </div>

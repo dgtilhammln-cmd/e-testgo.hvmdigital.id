@@ -28,7 +28,7 @@
                     <img src="{{ asset('storage/' . $siteLogo) }}" alt="Site Logo" style="max-height:80px;object-fit:contain;">
                 </div>
                 @endif
-                <form action="{{ route('organizer.web-settings.site-logo.update') }}" method="POST" enctype="multipart/form-data">
+                <form action="{{ route('superadmin.web-settings.site-logo.update') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="form-group" style="text-align:left;">
                         <label class="form-label">Upload Logo Utama (.PNG/.JPG)</label>
@@ -55,7 +55,7 @@
                     <img src="{{ asset('images/logo.png') }}" alt="Favicon Default" style="max-height:64px;object-fit:contain;">
                 </div>
                 @endif
-                <form action="{{ route('organizer.web-settings.site-favicon.update') }}" method="POST" enctype="multipart/form-data">
+                <form action="{{ route('superadmin.web-settings.site-favicon.update') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="form-group" style="text-align:left;">
                         <label class="form-label">Upload Favicon (.PNG/.ICO)</label>
@@ -70,7 +70,7 @@
         <div class="card-header">
             <h3 class="card-title">Tambah Logo Baru</h3>
         </div>
-        <form action="{{ route('organizer.web-settings.logos.store') }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('superadmin.web-settings.logos.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="form-group">
                 <label class="form-label">Tipe Logo <span class="text-danger">*</span></label>
@@ -120,7 +120,7 @@
                     <div style="position:relative;background:#fff;border:1px solid var(--color-border);border-radius:12px;padding:16px;text-align:center;box-shadow:var(--shadow-sm);">
                         <img src="{{ Storage::url($logo->image_path) }}" style="max-width:100%;max-height:60px;object-fit:contain;margin-bottom:8px;">
                         <div style="font-size:11px;font-weight:700;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $logo->name }}</div>
-                        <form action="{{ route('organizer.web-settings.logos.destroy', $logo) }}" method="POST" data-confirm="Hapus logo sponsor ini?">
+                        <form action="{{ route('superadmin.web-settings.logos.destroy', $logo) }}" method="POST" data-confirm="Hapus logo sponsor ini?">
                             @csrf @method('DELETE')
                             <button class="btn btn-danger btn-sm" style="position:absolute;top:-8px;right:-8px;width:24px;height:24px;padding:0;border-radius:50%;box-shadow:0 2px 4px rgba(220,38,38,.3);"><i class="fas fa-times" style="font-size:10px;"></i></button>
                         </form>
@@ -144,7 +144,7 @@
                     @foreach($partners as $logo)
                     <div style="position:relative;background:#fff;border:1px solid var(--color-border);border-radius:8px;padding:12px;text-align:center;">
                         <img src="{{ Storage::url($logo->image_path) }}" style="max-width:100%;max-height:40px;object-fit:contain;">
-                        <form action="{{ route('organizer.web-settings.logos.destroy', $logo) }}" method="POST" data-confirm="Hapus logo partner ini?">
+                        <form action="{{ route('superadmin.web-settings.logos.destroy', $logo) }}" method="POST" data-confirm="Hapus logo partner ini?">
                             @csrf @method('DELETE')
                             <button class="btn btn-danger btn-sm" style="position:absolute;top:-8px;right:-8px;width:20px;height:20px;padding:0;border-radius:50%;"><i class="fas fa-times" style="font-size:9px;"></i></button>
                         </form>

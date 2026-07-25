@@ -187,6 +187,9 @@ Route::middleware(['auth', 'superadmin'])->prefix('superadmin')->name('superadmi
 
     Route::get('web-settings/hero', [App\Http\Controllers\Organizer\WebSettingsController::class, 'hero'])->name('web-settings.hero');
     Route::post('web-settings/hero', [App\Http\Controllers\Organizer\WebSettingsController::class, 'updateHero'])->name('web-settings.hero.update');
+
+    // Landing Images (hero carousel)
+    Route::resource('landing-images', App\Http\Controllers\Organizer\LandingImageController::class)->only(['index', 'store', 'destroy']);
 });
 
 // ═══════════════════════════════════════════════

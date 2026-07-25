@@ -19,7 +19,7 @@
         <div class="card-header">
             <h3 class="card-title">Tambah Feed</h3>
         </div>
-        <form action="{{ route('organizer.web-settings.instagram.store') }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('superadmin.web-settings.instagram.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="form-group">
                 <label class="form-label">URL Link Postingan <span class="text-danger">*</span></label>
@@ -55,7 +55,7 @@
                         <i class="fab fa-instagram" style="color:#fff;font-size:32px;opacity:.5;"></i>
                     </div>
 
-                    <form action="{{ route('organizer.web-settings.instagram.destroy', $feed) }}" method="POST" data-confirm="Hapus feed Instagram ini?">
+                    <form action="{{ route('superadmin.web-settings.instagram.destroy', $feed) }}" method="POST" data-confirm="Hapus feed Instagram ini?">
                         @csrf @method('DELETE')
                         <button type="submit" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;padding:6px 10px;border-radius:8px;backdrop-filter:blur(4px);background:rgba(220,38,38,.8);border:1px solid rgba(255,255,255,.2);"><i class="fas fa-trash"></i></button>
                     </form>
