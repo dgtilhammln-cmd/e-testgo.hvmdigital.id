@@ -43,7 +43,9 @@
             background: linear-gradient(145deg, var(--grad-start) 0%, var(--grad-end) 100%);
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
             padding: 48px;
             position: relative;
             overflow: hidden;
@@ -74,15 +76,25 @@
         .panel-brand {
             position: relative;
             z-index: 2;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 32px;
         }
 
         .panel-brand img {
-            height: 48px;
+            max-width: 80%;
+            max-height: 120px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 16px rgba(0,0,0,0.15));
         }
 
         .panel-headline {
             position: relative;
             z-index: 2;
+            width: 100%;
         }
 
         .panel-headline h2 {
@@ -285,10 +297,9 @@
         </div>
         <div class="panel-headline">
             <h2>Kelola Olimpiade, Ujian, & Test<br>dengan <span>Mudah & Cepat</span></h2>
-            <p>Dashboard penyelenggara untuk mengelola event, soal, peserta, dan penilaian ujian ujian digital secara
-                terpusat.</p>
+            <p>Dashboard penyelenggara untuk mengelola event, soal, peserta, dan penilaian ujian digital secara terpusat.</p>
         </div>
-        <div class="panel-footer">
+        <div class="panel-footer" style="text-align:center;">
             &copy; {{ date('Y') }} E-TestGo by HVM Digital
         </div>
     </div>
