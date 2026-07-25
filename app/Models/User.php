@@ -35,7 +35,15 @@ class User extends Authenticatable
 
     // ── Helpers ──
     public function isOrganizer(): bool { return $this->role === 'organizer'; }
-    public function isParticipant(): bool { return $this->role === 'participant'; }
+    public function isParticipant()
+    {
+        return $this->role === 'participant';
+    }
+
+    public function isSuperAdmin()
+    {
+        return $this->role === 'superadmin';
+    }
 
     public function isOnline(): bool
     {

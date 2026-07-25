@@ -19,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'organizer' => \App\Http\Middleware\EnsureOrganizer::class,
             'participant' => \App\Http\Middleware\EnsureParticipant::class,
+            'superadmin' => \App\Http\Middleware\EnsureSuperAdmin::class,
         ]);
 
         // Redirect authenticated users away from guest routes based on role

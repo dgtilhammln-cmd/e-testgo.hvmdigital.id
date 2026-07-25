@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     
     <!-- SEO & Meta Tags -->
-    <title>CBT - MIS Raudlatul Ulum</title>
-    <meta name="description" content="Tingkatkan prestasimu di kompetisi sejarah peradaban Islam tingkat nasional. Uji wawasan, raih prestasi, & jadilah juara di Platform Ujian Digital MI Raudlatul Ulum.">
+    <title>Platform CBT — E-TestGo by HVM Digital</title>
+    <meta name="description" content="Platform CBT modern dan handal. Uji wawasan, raih prestasi, & jadilah juara di Platform Ujian Digital E-TestGo.">
     <meta name="keywords" content="olimpiade sejarah, sejarah islam, musabaqah tarikh islam, Platform Ujian Digital, kompetisi sejarah nasional, olimpiade islam">
-    <meta name="author" content="HM SPI MI Raudlatul Ulum">
+    <meta name="author" content="E-TestGo by HVM Digital">
     <meta name="robots" content="index, follow">
     
     <!-- Open Graph -->
@@ -291,7 +291,9 @@
             <a href="#">Ketentuan</a>
             <a href="#">Pusat Bantuan</a>
         </div>
-        <div>
+        <div style="display:flex; gap:12px; align-items:center;">
+            <a href="{{ route('organizer.register') }}" class="btn-login" style="background:transparent; color:#0f172a; border:1px solid #cbd5e1; box-shadow:none;">Daftar Penyelenggara</a>
+            <a href="{{ route('admin.login') }}" class="btn-login" style="background:#0f172a; color:#fff;">Login Penyelenggara</a>
             <a href="{{ route('login') }}" class="btn-login">Login Peserta</a>
         </div>
     </nav>
@@ -540,7 +542,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <div class="copyright">&copy; {{ date('Y') }} MIS Raudlatul Ulum. All rights reserved.</div>
+            <div class="copyright">&copy; {{ date('Y') }} E-TestGo by HVM Digital. All rights reserved.</div>
             <div class="watermark">Developed by <a href="https://hvmdigital.id/jasa-pembuatan-website-surabaya-murah" target="_blank" rel="noopener" style="color:#fff !important;font-weight:700;">hvmdigital.id</a></div>
         </div>
     </footer>

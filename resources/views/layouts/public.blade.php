@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
     <!-- SEO & Meta Tags -->
-    <title>@yield('title', 'MIS Raudlatul Ulum')</title>
+    <title>@yield('title', 'E-TestGo')</title>
     
     <!-- Favicon -->
     @php
@@ -217,7 +217,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <div class="copyright">&copy; {{ date('Y') }} MIS Raudlatul Ulum. All rights reserved.</div>
+            <div class="copyright">&copy; {{ date('Y') }} E-TestGo by HVM Digital. All rights reserved.</div>
             <div class="watermark">Developed by <a href="https://hvmdigital.id/jasa-pembuatan-website-surabaya-murah" target="_blank" rel="noopener">hvmdigital.id</a></div>
         </div>
     </footer>

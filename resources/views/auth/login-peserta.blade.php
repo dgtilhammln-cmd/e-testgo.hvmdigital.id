@@ -9,7 +9,7 @@
         $logoUrl = $siteLogoPath ? asset('storage/' . $siteLogoPath) : asset('images/logo.png');
         $faviconUrl = $siteFaviconPath ? asset('storage/' . $siteFaviconPath) : $logoUrl;
     @endphp
-    <title>Login Siswa — MIS Raudlatul Ulum</title>
+    <title>Login Peserta — E-TestGo</title>
     <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
@@ -197,7 +197,7 @@
     <!-- Panel Kiri -->
     <div class="left-panel">
         <div class="panel-brand">
-            <img src="{{ $logoUrl }}" alt="Logo MI Raudlatul Ulum">
+            <img src="{{ $logoUrl }}" alt="Logo E-TestGo">
         </div>
         <div class="panel-headline">
             <h2>Uji Wawasan,<br>Raih Prestasi,<br>& <span>Jadilah Juara</span></h2>

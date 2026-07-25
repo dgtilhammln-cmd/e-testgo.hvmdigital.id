@@ -67,17 +67,27 @@ class LoginController extends Controller
             'password' => 'required',
         ]);
 
+        // We try to authenticate without strict role first to see if credentials match
         $credentials = [
             'email' => $request->email,
             'password' => $request->password,
-            'role' => 'organizer',
             'is_active' => true,
         ];
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            $user = Auth::user();
+            if (!in_array($user->role, ['organizer', 'superadmin'])) {
+                Auth::logout();
+                return back()->withErrors(['login' => 'Akses ditolak. Anda bukan admin.'])->withInput();
+            }
+
             $request->session()->regenerate();
-            $request->session()->forget('url.intended'); // Clear any saved redirect
-            Auth::user()->update(['last_login_at' => now()]);
+            $request->session()->forget('url.intended');
+            $user->update(['last_login_at' => now()]);
+
+            if ($user->role === 'superadmin') {
+                return redirect()->route('superadmin.dashboard');
+            }
             return redirect()->route('organizer.dashboard');
         }
 
@@ -94,8 +104,7 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        // Redirect ke login masing-masing
-        if ($role === 'organizer') {
+        if (in_array($role, ['organizer', 'superadmin'])) {
             return redirect()->route('admin.login');
         }
         

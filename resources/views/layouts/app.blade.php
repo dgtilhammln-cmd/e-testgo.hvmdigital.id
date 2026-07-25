@@ -10,7 +10,7 @@
         $faviconUrl = $siteFaviconPath ? asset('storage/' . $siteFaviconPath) : ($siteLogoPath ? asset('storage/' . $siteLogoPath) : asset('images/logo.png'));
     @endphp
     <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
-    <title>@yield('title', 'MIS Raudlatul Ulum')</title>
+    <title>@yield('title', 'E-TestGo')</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/nprogress/0.2.0/nprogress.min.css" rel="stylesheet">
@@ -329,7 +329,24 @@
                 </div>
             </div>
             <nav class="sidebar-nav">
-                @if(auth()->check() && auth()->user()->isOrganizer())
+                @if(auth()->check() && auth()->user()->isSuperAdmin())
+                    <a href="{{ route('superadmin.dashboard') }}" class="nav-item {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}">
+                        <i class="fas fa-home"></i> Dashboard
+                    </a>
+                    <div class="nav-group-title" style="font-size:11px;font-weight:800;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:1px;margin:16px 20px 8px;">Kelola Website</div>
+                    <a href="{{ route('superadmin.web-settings.hero') }}" class="nav-item {{ request()->routeIs('superadmin.web-settings.hero') ? 'active' : '' }}">
+                        <i class="fas fa-paint-brush"></i> Teks Hero
+                    </a>
+                    <a href="{{ route('superadmin.web-settings.logos') }}" class="nav-item {{ request()->routeIs('superadmin.web-settings.logos') ? 'active' : '' }}">
+                        <i class="fas fa-handshake"></i> Logo & Sponsor
+                    </a>
+                    <a href="{{ route('superadmin.web-settings.instagram') }}" class="nav-item {{ request()->routeIs('superadmin.web-settings.instagram') ? 'active' : '' }}">
+                        <i class="fab fa-instagram"></i> Instagram Feeds
+                    </a>
+                    <a href="{{ route('superadmin.web-settings.footer') }}" class="nav-item {{ request()->routeIs('superadmin.web-settings.footer') ? 'active' : '' }}">
+                        <i class="fas fa-shoe-prints"></i> Footer & Kontak
+                    </a>
+                @elseif(auth()->check() && auth()->user()->isOrganizer())
                     <a href="{{ route('organizer.dashboard') }}" class="nav-item {{ request()->routeIs('organizer.dashboard') ? 'active' : '' }}">
                         <i class="fas fa-home"></i> Dashboard
                     </a>
@@ -345,15 +362,7 @@
                     <a href="{{ route('organizer.leaderboard') }}" class="nav-item {{ request()->routeIs('organizer.leaderboard') ? 'active' : '' }}">
                         <i class="fas fa-trophy"></i> Leaderboard
                     </a>
-                    <div class="nav-group-title" style="font-size:11px;font-weight:800;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:1px;margin:16px 20px 8px;">Kelola Website</div>
-                    <a href="{{ route('organizer.landing-images.index') }}" class="nav-item {{ request()->routeIs('organizer.landing-images.*') ? 'active' : '' }}">
-                        <i class="fas fa-photo-video"></i> Foto Slideshow
-                    </a>
-                    <a href="{{ route('organizer.web-settings.hero') }}" class="nav-item {{ request()->routeIs('organizer.web-settings.hero') ? 'active' : '' }}">
-                        <i class="fas fa-paint-brush"></i> Teks Hero
-                    </a>
                     
-                    {{-- Reports Menu --}}
                     <div style="margin: 20px 0 8px 16px; font-size: 11px; font-weight: 800; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 1px;">Laporan</div>
                     <a href="{{ route('organizer.tickets.index') }}" class="nav-item {{ request()->routeIs('organizer.tickets.*') ? 'active' : '' }}">
                         <i class="fas fa-headset"></i> Kendala Peserta
@@ -361,22 +370,6 @@
                         @if($openTickets > 0)
                             <span style="margin-left:auto;font-size:10px;background:#ef4444;color:#fff;padding:2px 6px;border-radius:10px;font-weight:800;">{{ $openTickets }}</span>
                         @endif
-                    </a>
-                    
-                    <a href="{{ route('organizer.artikel.index') }}" class="nav-item {{ request()->routeIs('organizer.artikel.*') ? 'active' : '' }}">
-                        <i class="fas fa-newspaper"></i> Artikel <span style="margin-left:auto;font-size:9px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:2px 6px;border-radius:4px;font-weight:800;">PRO</span>
-                    </a>
-                    <a href="{{ route('organizer.anggota.index') }}" class="nav-item {{ request()->routeIs('organizer.anggota.*') ? 'active' : '' }}">
-                        <i class="fas fa-users-cog"></i> Anggota <span style="margin-left:auto;font-size:9px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:2px 6px;border-radius:4px;font-weight:800;">PRO</span>
-                    </a>
-                    <a href="{{ route('organizer.web-settings.logos') }}" class="nav-item {{ request()->routeIs('organizer.web-settings.logos') ? 'active' : '' }}">
-                        <i class="fas fa-handshake"></i> Logo & Sponsor
-                    </a>
-                    <a href="{{ route('organizer.web-settings.instagram') }}" class="nav-item {{ request()->routeIs('organizer.web-settings.instagram') ? 'active' : '' }}">
-                        <i class="fab fa-instagram"></i> Instagram Feeds
-                    </a>
-                    <a href="{{ route('organizer.web-settings.footer') }}" class="nav-item {{ request()->routeIs('organizer.web-settings.footer') ? 'active' : '' }}">
-                        <i class="fas fa-shoe-prints"></i> Footer & Kontak
                     </a>
                 @elseif(auth()->check() && auth()->user()->isParticipant())
                     <a href="{{ route('peserta.dashboard') }}" class="nav-item {{ request()->routeIs('peserta.dashboard') ? 'active' : '' }}">

@@ -1,41 +1,39 @@
 <?php
-require __DIR__.'/vendor/autoload.php';
+
+require __DIR__.'/bootstrap/autoload.php';
 $app = require_once __DIR__.'/bootstrap/app.php';
 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 
-header('Content-Type: text/plain; charset=utf-8');
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
-// Cek apakah admin sudah ada
-$existing = DB::table('users')->where('email', 'admin@miraudlatululum')->first();
+$email = 'admin@e-testgo.hvmdigital.id';
+$password = 'etestgo123!';
+
+$existing = DB::table('users')->where('email', $email)->first();
 
 if ($existing) {
-    // Update password jika sudah ada
-    DB::table('users')->where('email', 'admin@miraudlatululum')->update([
-        'password' => bcrypt('miraudlatululum'),
-        'role' => 'organizer',
-        'is_active' => true,
-        'email_verified_at' => now(),
-        'updated_at' => now(),
+    DB::table('users')->where('email', $email)->update([
+        'password' => Hash::make($password),
+        'role' => 'superadmin',
     ]);
-    echo "✅ Admin sudah ada, password direset.\n";
-    echo "Email: admin@miraudlatululum\n";
-    echo "Password: miraudlatululum\n";
+    echo "Super Admin updated successfully!\n";
+    echo "Email: $email\n";
+    echo "Password: $password\n";
 } else {
-    // Buat baru
     DB::table('users')->insert([
-        'name' => 'Admin MI Raudlatul Ulum',
-        'email' => 'admin@miraudlatululum',
-        'password' => bcrypt('miraudlatululum'),
-        'role' => 'organizer',
+        'name' => 'Super Admin E-TestGo',
+        'email' => $email,
+        'password' => Hash::make($password),
+        'role' => 'superadmin',
         'is_active' => true,
-        'email_verified_at' => now(),
         'created_at' => now(),
         'updated_at' => now(),
     ]);
-    echo "✅ Admin baru berhasil dibuat!\n";
-    echo "Email: admin@miraudlatululum\n";
-    echo "Password: miraudlatululum\n";
+    echo "Super Admin created successfully!\n";
+    echo "Email: $email\n";
+    echo "Password: $password\n";
 }
 
 echo "\n=== Daftar semua Admin/Organizer ===\n";

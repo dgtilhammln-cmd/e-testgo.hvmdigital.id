@@ -68,9 +68,13 @@ Route::middleware('guest')->group(function () {
     Route::get('/dashboard/login', [LoginController::class, 'showParticipantLogin'])->name('login');
     Route::post('/dashboard/login', [LoginController::class, 'loginParticipant']);
 
-    // Admin / Penyelenggara
+    // Admin / Penyelenggara Login
     Route::get('/admin/login', [LoginController::class, 'showAdminLogin'])->name('admin.login');
     Route::post('/admin/login', [LoginController::class, 'loginAdmin']);
+
+    // Admin / Penyelenggara Register
+    Route::get('/organizer/register', [\App\Http\Controllers\Auth\RegisterController::class, 'showOrganizerRegister'])->name('organizer.register');
+    Route::post('/organizer/register', [\App\Http\Controllers\Auth\RegisterController::class, 'registerOrganizer'])->name('organizer.register.post');
 });
 
 Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
@@ -141,6 +145,32 @@ Route::middleware(['auth', 'organizer'])->prefix('organizer')->name('organizer.'
     Route::post('/grading/{answer}', [Organizer\EssayGradingController::class, 'grade'])->name('grading.grade');
     Route::post('/rounds/{round}/grading/publish', [Organizer\EssayGradingController::class, 'publishAll'])->name('grading.publish');
 
+
+
+    // Certificates
+    Route::get('/certificates', [Organizer\CertificateController::class, 'index'])->name('certificates.index');
+    Route::post('/certificates/import', [Organizer\CertificateController::class, 'import'])->name('certificates.import');
+    Route::put('/certificates/{participant}', [Organizer\CertificateController::class, 'update'])->name('certificates.update');
+    Route::delete('/certificates/{participant}', [Organizer\CertificateController::class, 'destroy'])->name('certificates.destroy');
+    Route::delete('/certificates/destroy-all/{event}', [Organizer\CertificateController::class, 'destroyAll'])->name('certificates.destroyAll');
+
+    // Reports
+    Route::get('/rounds/{round}/ranking', [Organizer\ReportController::class, 'ranking'])->name('reports.ranking');
+    Route::get('/rounds/{round}/violations', [Organizer\ReportController::class, 'violations'])->name('reports.violations');
+
+    // Participant Tickets
+    Route::get('/tickets', [Organizer\ParticipantTicketController::class, 'index'])->name('tickets.index');
+    Route::post('/tickets/{ticket}/close', [Organizer\ParticipantTicketController::class, 'close'])->name('tickets.close');
+});
+
+// ═══════════════════════════════════════════════
+// SUPERADMIN ROUTES
+// ═══════════════════════════════════════════════
+Route::middleware(['auth', 'superadmin'])->prefix('superadmin')->name('superadmin.')->group(function () {
+    Route::get('/dashboard', function() {
+        return view('superadmin.dashboard');
+    })->name('dashboard');
+
     // Web Settings (Logos, Instagram, Footer)
     Route::post('web-settings/site-logo', [App\Http\Controllers\Organizer\WebSettingsController::class, 'updateSiteLogo'])->name('web-settings.site-logo.update');
     Route::post('web-settings/site-favicon', [App\Http\Controllers\Organizer\WebSettingsController::class, 'updateSiteFavicon'])->name('web-settings.site-favicon.update');
@@ -157,21 +187,6 @@ Route::middleware(['auth', 'organizer'])->prefix('organizer')->name('organizer.'
 
     Route::get('web-settings/hero', [App\Http\Controllers\Organizer\WebSettingsController::class, 'hero'])->name('web-settings.hero');
     Route::post('web-settings/hero', [App\Http\Controllers\Organizer\WebSettingsController::class, 'updateHero'])->name('web-settings.hero.update');
-
-    // Certificates
-    Route::get('/certificates', [Organizer\CertificateController::class, 'index'])->name('certificates.index');
-    Route::post('/certificates/import', [Organizer\CertificateController::class, 'import'])->name('certificates.import');
-    Route::put('/certificates/{participant}', [Organizer\CertificateController::class, 'update'])->name('certificates.update');
-    Route::delete('/certificates/{participant}', [Organizer\CertificateController::class, 'destroy'])->name('certificates.destroy');
-    Route::delete('/certificates/destroy-all/{event}', [Organizer\CertificateController::class, 'destroyAll'])->name('certificates.destroyAll');
-
-    // Reports
-    Route::get('/rounds/{round}/ranking', [Organizer\ReportController::class, 'ranking'])->name('reports.ranking');
-    Route::get('/rounds/{round}/violations', [Organizer\ReportController::class, 'violations'])->name('reports.violations');
-
-    // Participant Tickets
-    Route::get('/tickets', [Organizer\ParticipantTicketController::class, 'index'])->name('tickets.index');
-    Route::post('/tickets/{ticket}/close', [Organizer\ParticipantTicketController::class, 'close'])->name('tickets.close');
 });
 
 // ═══════════════════════════════════════════════
