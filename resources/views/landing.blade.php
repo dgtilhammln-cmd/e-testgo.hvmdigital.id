@@ -63,7 +63,7 @@
             height: 64px;
             padding: 0 40px;
             display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: center;
             position: sticky;
             top: 0;
@@ -283,20 +283,22 @@
 
     <!-- Navbar -->
     <nav class="navbar">
-        <a href="/" class="nav-logo">
-            @php $siteLogo = \App\Models\WebSetting::get('site_logo'); @endphp
-            <img src="{{ $siteLogo ? asset('storage/' . $siteLogo) : asset('images/logo.png') }}" alt="Logo" style="height:36px;object-fit:contain;border-radius:8px;">
-        </a>
-        <div class="nav-links">
-            <a href="#">Beranda</a>
-            <a href="#">Panduan</a>
-            <a href="#">Ketentuan</a>
-            <a href="#">Pusat Bantuan</a>
-        </div>
-        <div style="display:flex; gap:12px; align-items:center;">
-            <a href="{{ route('organizer.register') }}" class="btn-login" style="background:transparent; color:#0f172a; border:1px solid #cbd5e1; box-shadow:none;">Daftar Penyelenggara</a>
-            <a href="{{ route('admin.login') }}" class="btn-login" style="background:#0f172a; color:#fff;">Login Penyelenggara</a>
-            <a href="{{ route('login') }}" class="btn-login">Login Peserta</a>
+        <div class="nav-container" style="max-width: 1280px; width: 100%; display: flex; justify-content: space-between; align-items: center;">
+            <a href="/" class="nav-logo">
+                @php $siteLogo = \App\Models\WebSetting::get('site_logo'); @endphp
+                <img src="{{ $siteLogo ? asset('storage/' . $siteLogo) : asset('images/logo.png') }}" alt="Logo" style="height:36px;object-fit:contain;border-radius:8px;">
+            </a>
+            <div class="nav-links">
+                <a href="#">Beranda</a>
+                <a href="#">Panduan</a>
+                <a href="#">Ketentuan</a>
+                <a href="#">Pusat Bantuan</a>
+            </div>
+            <div style="display:flex; gap:12px; align-items:center;">
+                <a href="{{ route('organizer.register') }}" class="btn-login" style="background:transparent; color:#0f172a; border:1px solid #cbd5e1; box-shadow:none;">Daftar Penyelenggara</a>
+                <a href="{{ route('admin.login') }}" class="btn-login" style="background:#0f172a; color:#fff;">Login Penyelenggara</a>
+                <a href="{{ route('login') }}" class="btn-login">Login Peserta</a>
+            </div>
         </div>
     </nav>
 
