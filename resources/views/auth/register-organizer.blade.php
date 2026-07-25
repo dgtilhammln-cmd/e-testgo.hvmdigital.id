@@ -216,19 +216,17 @@
     </div>
 
     <!-- Panel Kanan -->
-    <div class="right-panel">
-        <div class="login-header">
+    <div class="right-panel" style="padding-top: 40px; padding-bottom: 40px;">
+        <div class="login-header" style="margin-bottom: 24px;">
             <div class="admin-badge"><i class="fas fa-shield-halved"></i> Area Penyelenggara</div>
-            <h1>Login Admin</h1>
-            <p>Masuk ke dashboard penyelenggara dengan email dan password Anda.</p>
-            <h2>Daftar Akun Penyelenggara</h2>
-            <p>Mulai kelola event ujianmu sendiri dengan platform E-TestGo.</p>
+            <h1>Daftar Penyelenggara</h1>
+            <p>Mulai kelola event ujian digital dengan platform E-TestGo.</p>
         </div>
 
         @if($errors->any())
             <div class="alert-error">
                 <i class="fas fa-exclamation-circle"></i>
-                <ul>
+                <ul style="margin:0; padding-left:16px;">
                     @foreach($errors->all() as $error)
                         <li>{{ $error }}</li>
                     @endforeach
@@ -238,28 +236,28 @@
 
         <form method="POST" action="{{ route('organizer.register.post') }}">
             @csrf
-            <div class="form-group">
+            <div class="form-group" style="margin-bottom: 16px;">
                 <label class="form-label">Nama Lembaga / Penyelenggara</label>
                 <input type="text" name="name" class="form-input" placeholder="Contoh: E-TestGo" required value="{{ old('name') }}" autofocus>
             </div>
-            <div class="form-group">
+            <div class="form-group" style="margin-bottom: 16px;">
                 <label class="form-label">Email</label>
                 <input type="email" name="email" class="form-input" placeholder="admin@e-testgo.hvmdigital.id" required value="{{ old('email') }}">
             </div>
-            <div class="form-group">
+            <div class="form-group" style="margin-bottom: 16px;">
                 <label class="form-label">Password</label>
                 <input type="password" name="password" class="form-input" placeholder="••••••••" required>
             </div>
-            <div class="form-group">
+            <div class="form-group" style="margin-bottom: 24px;">
                 <label class="form-label">Konfirmasi Password</label>
                 <input type="password" name="password_confirmation" class="form-input" placeholder="••••••••" required>
             </div>
             
-            <button type="submit" class="btn-login">Daftar Sekarang <i class="fas fa-arrow-right"></i></button>
+            <button type="submit" class="btn-submit" style="width: 100%; justify-content: center; display: flex; align-items: center; gap: 8px; padding: 12px;">Daftar Sekarang <i class="fas fa-arrow-right"></i></button>
         </form>
 
-        <div class="login-footer">
-            Sudah punya akun? <a href="{{ route('admin.login') }}">Login di sini</a>
+        <div class="login-footer" style="margin-top: 24px; text-align: center;">
+            Sudah punya akun? <a href="{{ route('admin.login') }}" style="color: var(--grad-start); font-weight: 600; text-decoration: none;">Login di sini</a>
         </div>
 
         <div class="watermark">

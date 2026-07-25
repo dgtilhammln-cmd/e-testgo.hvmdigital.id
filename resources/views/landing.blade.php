@@ -101,6 +101,8 @@
         .hero-card {
             background: linear-gradient(140deg, var(--grad-start) 0%, #3abf5e 40%, var(--grad-end) 100%);
             width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
             height: 100%;
             border-radius: 28px;
             display: flex;
