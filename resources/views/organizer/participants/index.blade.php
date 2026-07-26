@@ -42,7 +42,7 @@
                 <li><strong>participant_id</strong> dan <strong>name</strong> wajib diisi. Kolom lainnya opsional.</li>
                 <li>Kosongkan <strong>access_code</strong> jika ingin sistem *generate* otomatis.</li>
             </ul>
-            <a href="{{ route('organizer.participants.export-template', $event) }}" class="btn btn-secondary btn-sm"><i class="fas fa-file-download"></i> Download Template</a>
+            <a href="{{ route('organizer.participants.template') }}" class="btn btn-secondary btn-sm"><i class="fas fa-file-download"></i> Download Template</a>
         </div>
     </div>
     <form method="POST" action="{{ route('organizer.participants.import', $event) }}" enctype="multipart/form-data" class="flex items-center gap-4">
