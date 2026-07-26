@@ -70,7 +70,8 @@ class SettingsController extends Controller
 
         $data['is_youtube_tutorial_active'] = $request->has('is_youtube_tutorial_active');
         $data['require_participant_avatar'] = $request->has('require_participant_avatar');
-        $data['youtube_tutorial_skippable'] = $request->has('youtube_tutorial_skippable');
+        // If "must watch" is checked, skippable is false (0). Otherwise true (1).
+        $data['youtube_tutorial_skippable'] = !$request->has('youtube_tutorial_must_watch');
 
         $user->update($data);
 

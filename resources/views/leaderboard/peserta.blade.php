@@ -24,36 +24,45 @@
     @php
         $ev = $p->event;
     @endphp
-    <div class="card" style="border-radius:20px;overflow:hidden;box-shadow:var(--shadow-lg);transition:.2s;border:1px solid var(--color-border);display:flex;flex-direction:column;cursor:pointer;" onmouseover="this.style.transform='translateY(-5px)';this.style.borderColor='var(--color-primary)'" onmouseout="this.style.transform='translateY(0)';this.style.borderColor='var(--color-border)'" onclick="window.location.href='{{ $ev->scoring_system === 'point' ? route('peserta.leaderboard.event', $ev) : route('peserta.bracket.show', $ev) }}'">
-        <div style="height:100px;background:{{ $ev->banner_url ? 'url('.Storage::url($ev->banner_url).') center/cover' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' }};position:relative;">
-            <div style="position:absolute;top:12px;right:12px;background:{{ $ev->scoring_system==='point'?'rgba(255,255,255,.9)':'rgba(255,255,255,.9)' }};color:{{ $ev->scoring_system==='point'?'var(--color-primary)':'#d97706' }};padding:4px 12px;border-radius:100px;font-size:11px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.1);">
+    <a href="{{ $ev->scoring_system === 'point' ? route('peserta.leaderboard.event', $ev) : route('peserta.bracket.show', $ev) }}" class="event-leaderboard-card" style="display:block;height:380px;border-radius:24px;position:relative;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.1);transition:transform 0.3s;text-decoration:none;">
+        <div class="card-bg" style="position:absolute;inset:0;background:{{ $ev->poster_image ? 'url('.asset('storage/'.$ev->poster_image).')' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' }} center/cover;transition:transform 0.5s;"></div>
+        <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.1) 100%);"></div>
+        
+        <div style="position:absolute;top:24px;left:24px;">
+            <div style="width:48px;height:48px;background:var(--grad-start);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;box-shadow:0 8px 16px rgba(29,179,73,0.4);">
                 @if($ev->scoring_system === 'point')
-                    <i class="fas fa-list-ol" style="margin-right:4px;"></i> Klasemen
+                    <i class="fas fa-list-ol"></i>
                 @else
-                    <i class="fas fa-sitemap" style="margin-right:4px;"></i> Bagan Turnamen
+                    <i class="fas fa-sitemap"></i>
                 @endif
             </div>
-            @if(in_array($ev->status, ['ongoing', 'published']))
-            <div style="position:absolute;top:12px;left:12px;background:#4ade80;color:#fff;padding:4px 12px;border-radius:100px;font-size:11px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.1);display:flex;align-items:center;gap:6px;">
-                <span style="width:6px;height:6px;background:#fff;border-radius:50%;display:inline-block;animation:pulse 1.5s infinite;"></span> Live
-            </div>
-            @endif
         </div>
-        <div class="mobile-p-4" style="padding:16px 20px;flex:1;display:flex;flex-direction:column;">
-            <h3 style="font-size:16px;font-weight:800;color:var(--color-text-primary);margin-bottom:8px;line-height:1.4;">{{ $ev->name }}</h3>
-            <div style="font-size:12px;color:var(--color-text-tertiary);margin-bottom:16px;">
-                <i class="far fa-calendar-alt" style="margin-right:6px;"></i> {{ $ev->start_date->format('d M Y') }}
-            </div>
-            <div style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;">
-                <div style="font-size:11px;font-weight:700;color:var(--color-text-secondary);background:var(--color-surface-soft);padding:6px 12px;border-radius:8px;">
-                    <i class="fas fa-hashtag" style="margin-right:4px;"></i> {{ $p->participant_code }}
+        
+        <div style="position:absolute;top:24px;right:24px;">
+            <span style="background:rgba(0,0,0,0.3);backdrop-filter:blur(8px);color:#fff;padding:6px 12px;border-radius:100px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,0.2);display:flex;align-items:center;gap:6px;">
+                @if(in_array($ev->status, ['ongoing', 'published']))
+                    <i class="fas fa-circle" style="font-size:8px;color:#4ade80;animation:pulse-lp 1.5s infinite;"></i> Live
+                @else
+                    <i class="fas fa-circle" style="font-size:8px;color:#94a3b8;"></i> Selesai
+                @endif
+            </span>
+        </div>
+        
+        <div style="position:absolute;bottom:24px;left:24px;right:24px;">
+            <h3 style="font-size:20px;font-weight:800;color:#fff;margin-bottom:8px;line-height:1.3;text-shadow:0 2px 4px rgba(0,0,0,0.5);">{{ $ev->name }}</h3>
+            <p style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:20px;display:flex;align-items:center;gap:6px;">
+                <i class="far fa-calendar-alt"></i> {{ $ev->start_date->format('d M Y') }}
+            </p>
+            <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">
+                <div style="font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);padding:4px 10px;border-radius:8px;">
+                    <i class="fas fa-hashtag" style="color:#4ade80;"></i> {{ $p->participant_code }}
                 </div>
-                <div style="color:var(--color-primary);font-size:13px;font-weight:800;">
-                    Lihat <i class="fas fa-arrow-right" style="margin-left:4px;"></i>
+                <div style="font-size:12px;font-weight:800;color:#4ade80;display:flex;align-items:center;gap:4px;text-transform:uppercase;letter-spacing:1px;">
+                    Lihat <i class="fas fa-arrow-right"></i>
                 </div>
             </div>
         </div>
-    </div>
+    </a>
     @endforeach
 </div>
 @else

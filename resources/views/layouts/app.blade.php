@@ -427,6 +427,13 @@
                     <a href="{{ route('peserta.leaderboard') }}" class="nav-item {{ request()->routeIs('peserta.leaderboard*') ? 'active' : '' }}">
                         <i class="fas fa-trophy"></i> Leaderboard
                     </a>
+                    <a href="{{ route('peserta.tickets.index') }}" class="nav-item {{ request()->routeIs('peserta.tickets.*') ? 'active' : '' }}">
+                        <i class="fas fa-comments"></i> Laporan & Kendala
+                        @php $myOpenTickets = \App\Models\ParticipantTicket::where('user_id', auth()->id())->where('status','open')->count(); @endphp
+                        @if($myOpenTickets > 0)
+                            <span style="margin-left:auto;font-size:10px;background:#ef4444;color:#fff;padding:2px 6px;border-radius:10px;font-weight:800;">{{ $myOpenTickets }}</span>
+                        @endif
+                    </a>
                 @endif
             </nav>
             <div class="sidebar-footer">
@@ -505,44 +512,72 @@
 
     {{-- HUBUNGI KAMI WIDGET (Hanya untuk Peserta) --}}
     @if(auth()->check() && auth()->user()->isParticipant())
-    <div id="contact-widget-container" style="position:fixed;bottom:30px;right:30px;z-index:9999;font-family:'Montserrat',sans-serif;">
+    <div id="contact-widget-container" style="position:fixed;bottom:80px;right:20px;z-index:9990;font-family:'Montserrat',sans-serif;">
         {{-- Floating Button --}}
-        <button id="contact-fab" onclick="toggleContactForm()" style="width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;box-shadow:0 8px 24px rgba(29,179,73,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s cubic-bezier(.4,0,.2,1);position:relative;z-index:10;">
-            <i class="fas fa-headset" style="font-size:24px;transition:.3s;" id="contact-icon"></i>
-            <span style="position:absolute;top:-4px;right:-4px;width:14px;height:14px;background:#ef4444;border-radius:50%;border:2px solid #fff;animation:pulse-lp 2s infinite;"></span>
+        <button id="contact-fab" onclick="toggleContactForm()" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;box-shadow:0 8px 24px rgba(29,179,73,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s cubic-bezier(.4,0,.2,1);position:relative;z-index:10;">
+            <i class="fas fa-headset" style="font-size:22px;transition:.3s;" id="contact-icon"></i>
+            <span style="position:absolute;top:-3px;right:-3px;width:13px;height:13px;background:#ef4444;border-radius:50%;border:2px solid #fff;animation:pulse-lp 2s infinite;"></span>
         </button>
 
-        {{-- Contact Form Form / Modal --}}
-        <div id="contact-form-card" style="position:absolute;bottom:80px;right:0;width:340px;background:#fff;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.15);border:1px solid var(--color-border);overflow:hidden;transform-origin:bottom right;transform:scale(0.8);opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.4,0,.2,1);">
-            <div style="background:linear-gradient(135deg,var(--text-dark),#1e293b);padding:20px;color:#fff;position:relative;">
+        {{-- Contact Form --}}
+        <div id="contact-form-card" style="position:absolute;bottom:70px;right:0;width:330px;max-height:80vh;overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.18);border:1px solid var(--color-border);transform-origin:bottom right;transform:scale(0.8);opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.4,0,.2,1);">
+            <div style="background:linear-gradient(135deg,#0f172a,#1e293b);padding:18px 20px;color:#fff;position:relative;border-radius:20px 20px 0 0;">
                 <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(255,255,255,.05);border-radius:50%;"></div>
-                <h4 style="font-size:16px;font-weight:800;margin-bottom:4px;display:flex;align-items:center;gap:8px;">
-                    <i class="fas fa-headset" style="color:var(--grad-start);"></i> Butuh Bantuan?
-                </h4>
-                <p style="font-size:12px;color:rgba(255,255,255,.7);margin:0;line-height:1.4;">Kirimkan kendala atau pertanyaan Anda, tim kami siap membantu.</p>
+                <div style="display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;">
+                    <div>
+                        <h4 style="font-size:15px;font-weight:800;margin:0 0 3px;display:flex;align-items:center;gap:7px;">
+                            <i class="fas fa-headset" style="color:var(--grad-start);"></i> Butuh Bantuan?
+                        </h4>
+                        <p style="font-size:11px;color:rgba(255,255,255,.6);margin:0;">Kirim laporan ke penyelenggara atau platform.</p>
+                    </div>
+                    <a href="{{ route('peserta.tickets.index') }}" title="Lihat Riwayat" style="color:rgba(255,255,255,.6);font-size:13px;text-decoration:none;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.6)'">
+                        <i class="fas fa-history"></i>
+                    </a>
+                </div>
             </div>
-            <div style="padding:20px;">
+            <div style="padding:18px 18px 16px;">
                 <form id="contact-form" action="{{ route('peserta.tickets.store') }}" method="POST">
                     @csrf
-                    <div style="margin-bottom:12px;">
+
+                    {{-- Recipient Selector --}}
+                    <div style="margin-bottom:14px;">
+                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:7px;">Kirimkan ke</label>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <label style="cursor:pointer;">
+                                <input type="radio" name="recipient_type" value="organizer" checked style="display:none;" class="fab-rt-radio">
+                                <div class="fab-rt-card" id="fab-org-card" style="padding:10px 8px;border:2px solid var(--color-primary);border-radius:10px;background:linear-gradient(135deg,rgba(29,179,73,.08),rgba(29,179,73,.02));text-align:center;transition:.2s;font-size:11px;">
+                                    <i class="fas fa-user-tie" style="color:var(--color-primary);font-size:16px;display:block;margin-bottom:4px;"></i>
+                                    <span style="font-weight:700;color:var(--color-text-primary);">Penyelenggara</span>
+                                </div>
+                            </label>
+                            <label style="cursor:pointer;">
+                                <input type="radio" name="recipient_type" value="superadmin" style="display:none;" class="fab-rt-radio">
+                                <div class="fab-rt-card" id="fab-super-card" style="padding:10px 8px;border:2px solid var(--color-border);border-radius:10px;background:var(--color-surface-soft);text-align:center;transition:.2s;font-size:11px;">
+                                    <i class="fas fa-shield-alt" style="color:#3b82f6;font-size:16px;display:block;margin-bottom:4px;"></i>
+                                    <span style="font-weight:700;color:var(--color-text-primary);">Tim Platform</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom:10px;">
                         <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Nama Lengkap</label>
-                        <input type="text" name="name" required style="width:100%;padding:10px 14px;border:1px solid var(--color-border);border-radius:10px;font-size:13px;font-family:inherit;" placeholder="Masukkan nama" value="{{ auth()->user()->name }}">
+                        <input type="text" name="name" required style="width:100%;padding:9px 12px;border:1px solid var(--color-border);border-radius:9px;font-size:12px;font-family:inherit;box-sizing:border-box;" placeholder="Masukkan nama" value="{{ auth()->user()->name }}">
                     </div>
-                    <div style="margin-bottom:12px;">
+                    <div style="margin-bottom:10px;">
                         <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Nomor WhatsApp</label>
-                        <input type="text" name="wa_number" required style="width:100%;padding:10px 14px;border:1px solid var(--color-border);border-radius:10px;font-size:13px;font-family:inherit;" placeholder="08...">
+                        <input type="text" name="wa_number" required style="width:100%;padding:9px 12px;border:1px solid var(--color-border);border-radius:9px;font-size:12px;font-family:inherit;box-sizing:border-box;" placeholder="08..." value="{{ auth()->user()->phone ?? '' }}">
                     </div>
-                    
+
                     @php
-                        $userEvents = [];
-                        if (auth()->check() && auth()->user()->isParticipant()) {
-                            $userEvents = \App\Models\Participant::where('user_id', auth()->id())->with('event')->get()->pluck('event')->unique('id')->filter();
-                        }
+                        $userEvents = auth()->check() && auth()->user()->isParticipant()
+                            ? \App\Models\Participant::where('user_id', auth()->id())->with('event:id,name')->get()->pluck('event')->unique('id')->filter()
+                            : collect();
                     @endphp
-                    
-                    <div style="margin-bottom:12px;">
+
+                    <div style="margin-bottom:10px;">
                         <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Pilih Event Terkait</label>
-                        <select name="event_id" required style="width:100%;padding:10px 14px;border:1px solid var(--color-border);border-radius:10px;font-size:13px;font-family:inherit;background:#fff;">
+                        <select name="event_id" required style="width:100%;padding:9px 12px;border:1px solid var(--color-border);border-radius:9px;font-size:12px;font-family:inherit;background:#fff;box-sizing:border-box;">
                             <option value="">-- Pilih Event --</option>
                             @foreach($userEvents as $evt)
                                 <option value="{{ $evt->id }}">{{ $evt->name }}</option>
@@ -551,21 +586,22 @@
                         </select>
                     </div>
 
-                    <div style="margin-bottom:12px;">
+                    <div style="margin-bottom:10px;">
                         <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Kebutuhan</label>
-                        <select name="needs" required style="width:100%;padding:10px 14px;border:1px solid var(--color-border);border-radius:10px;font-size:13px;font-family:inherit;background:#fff;">
+                        <select name="needs" required style="width:100%;padding:9px 12px;border:1px solid var(--color-border);border-radius:9px;font-size:12px;font-family:inherit;background:#fff;box-sizing:border-box;">
                             <option value="Kendala Login / Ujian">Kendala Login / Ujian</option>
                             <option value="Pertanyaan Seputar Event">Pertanyaan Seputar Event</option>
                             <option value="Perubahan Data">Perubahan Data</option>
+                            <option value="Masalah Teknis Platform">Masalah Teknis Platform</option>
                             <option value="Lainnya">Lainnya</option>
                         </select>
                     </div>
-                    <div style="margin-bottom:16px;">
+                    <div style="margin-bottom:14px;">
                         <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Pesan / Kendala</label>
-                        <textarea name="message" required rows="3" style="width:100%;padding:10px 14px;border:1px solid var(--color-border);border-radius:10px;font-size:13px;font-family:inherit;resize:none;" placeholder="Tuliskan pesan Anda secara detail..."></textarea>
+                        <textarea name="message" required rows="3" style="width:100%;padding:9px 12px;border:1px solid var(--color-border);border-radius:9px;font-size:12px;font-family:inherit;resize:none;box-sizing:border-box;" placeholder="Tuliskan pesan Anda secara detail..."></textarea>
                     </div>
-                    <button type="submit" id="btn-submit-ticket" style="width:100%;padding:12px;background:var(--grad-start);color:#fff;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;">
-                        <i class="fab fa-whatsapp" style="font-size:16px;"></i> Kirim Pesan
+                    <button type="submit" id="btn-submit-ticket" style="width:100%;padding:11px;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;">
+                        <i class="fas fa-paper-plane"></i> Kirim Laporan
                     </button>
                 </form>
             </div>
@@ -600,6 +636,24 @@
             fab.style.transform = 'rotate(0deg)';
         }
     }
+
+    // Toggle styling for floating widget recipient type
+    document.querySelectorAll('.fab-rt-radio').forEach(function(radio) {
+        radio.addEventListener('change', function() {
+            document.getElementById('fab-org-card').style.borderColor = 'var(--color-border)';
+            document.getElementById('fab-org-card').style.background = 'var(--color-surface-soft)';
+            document.getElementById('fab-super-card').style.borderColor = 'var(--color-border)';
+            document.getElementById('fab-super-card').style.background = 'var(--color-surface-soft)';
+
+            if (this.value === 'organizer' && this.checked) {
+                document.getElementById('fab-org-card').style.borderColor = 'var(--color-primary)';
+                document.getElementById('fab-org-card').style.background = 'linear-gradient(135deg,rgba(29,179,73,.08),rgba(29,179,73,.02))';
+            } else if (this.value === 'superadmin' && this.checked) {
+                document.getElementById('fab-super-card').style.borderColor = '#3b82f6';
+                document.getElementById('fab-super-card').style.background = 'linear-gradient(135deg,rgba(59,130,246,.08),rgba(59,130,246,.02))';
+            }
+        });
+    });
 
     document.getElementById('contact-form')?.addEventListener('submit', function(e) {
         e.preventDefault();
@@ -840,8 +894,8 @@ setInterval(fetchNotifications, 60000);
             <a href="{{ route('peserta.leaderboard') }}" class="bnav-item {{ request()->routeIs('peserta.leaderboard*') ? 'active' : '' }}">
                 <i class="fas fa-trophy"></i><span>Leaderboard</span>
             </a>
-            <a href="javascript:void(0)" onclick="document.querySelector('.btn-logout').click()" class="bnav-item">
-                <i class="fas fa-sign-out-alt"></i><span>Keluar</span>
+            <a href="{{ route('peserta.tickets.index') }}" class="bnav-item {{ request()->routeIs('peserta.tickets.*') ? 'active' : '' }}">
+                <i class="fas fa-comments"></i><span>Laporan</span>
             </a>
         @endif
     </div>

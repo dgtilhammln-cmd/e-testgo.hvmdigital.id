@@ -173,6 +173,7 @@ Route::middleware(['auth', 'organizer'])->prefix('organizer')->name('organizer.'
     // Participant Tickets
     Route::get('/tickets', [Organizer\ParticipantTicketController::class, 'index'])->name('tickets.index');
     Route::post('/tickets/{ticket}/close', [Organizer\ParticipantTicketController::class, 'close'])->name('tickets.close');
+    Route::post('/tickets/{ticket}/reply', [Organizer\ParticipantTicketController::class, 'reply'])->name('tickets.reply');
 });
 
 // ═══════════════════════════════════════════════
@@ -219,6 +220,7 @@ Route::middleware(['auth', 'superadmin'])->prefix('superadmin')->name('superadmi
     // Tickets
     Route::get('tickets', [App\Http\Controllers\Superadmin\ParticipantTicketController::class, 'index'])->name('tickets.index');
     Route::post('tickets/{ticket}/close', [App\Http\Controllers\Superadmin\ParticipantTicketController::class, 'close'])->name('tickets.close');
+    Route::post('tickets/{ticket}/reply', [App\Http\Controllers\Superadmin\ParticipantTicketController::class, 'reply'])->name('tickets.reply');
 });
 
 // ═══════════════════════════════════════════════
@@ -245,6 +247,7 @@ Route::middleware(['auth', 'participant'])->prefix('peserta')->name('peserta.')-
     Route::get('/result/{session}', [Participant\ResultController::class, 'show'])->name('result');
     Route::get('/certificate/{certificate}/download', [Participant\ResultController::class, 'downloadCertificate'])->name('certificate.download');
 
-    // Contact
+    // Contact / Tickets
+    Route::get('/tickets', [Participant\TicketController::class, 'index'])->name('tickets.index');
     Route::post('/tickets/store', [Participant\TicketController::class, 'store'])->name('tickets.store');
 });

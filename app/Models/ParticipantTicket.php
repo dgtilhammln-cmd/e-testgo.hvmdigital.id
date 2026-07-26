@@ -10,6 +10,7 @@ class ParticipantTicket extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'name',
         'wa_number',
         'needs',
@@ -17,6 +18,13 @@ class ParticipantTicket extends Model
         'status',
         'organizer_id',
         'event_id',
+        'recipient_type',
+        'reply',
+        'replied_at',
+    ];
+
+    protected $casts = [
+        'replied_at' => 'datetime',
     ];
 
     public function organizer()
@@ -27,5 +35,10 @@ class ParticipantTicket extends Model
     public function event()
     {
         return $this->belongsTo(Event::class, 'event_id');
+    }
+
+    public function sender()
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 }

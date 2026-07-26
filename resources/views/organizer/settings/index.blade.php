@@ -7,11 +7,7 @@
     <p style="color: var(--color-text-tertiary); font-size: 0.875rem; margin: 0;">Kelola profil akun dan preferensi peserta event Anda.</p>
 </div>
 
-@if(session('success'))
-<div style="background: #F0FDF4; border-left: 4px solid #16A34A; padding: 1rem; margin-bottom: 1.5rem; border-radius: 8px;">
-    <p style="margin: 0; color: #166534; font-size: 0.875rem; font-weight: 700;">{{ session('success') }}</p>
-</div>
-@endif
+
 
 <form action="{{ route('organizer.settings.update') }}" method="POST" enctype="multipart/form-data">
     @csrf
@@ -84,10 +80,12 @@
 
             <div class="form-group" style="margin-top: 0.75rem; background:#fffbeb; border: 1px solid #fde68a; border-radius:10px; padding:12px 14px;">
                 <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
-                    <input type="checkbox" name="youtube_tutorial_skippable" value="1" {{ old('youtube_tutorial_skippable', $user->youtube_tutorial_skippable ?? true) ? 'checked' : '' }} style="width: 1.25rem; height: 1.25rem; border-radius: 4px; border: 1px solid var(--color-border); flex-shrink:0; margin-top:2px;">
+                    {{-- Note: In database it's "youtube_tutorial_skippable", so we inverse it here. 
+                         If the user checks "must watch", it means skippable = 0. --}}
+                    <input type="checkbox" name="youtube_tutorial_must_watch" value="1" {{ old('youtube_tutorial_must_watch', !($user->youtube_tutorial_skippable ?? true)) ? 'checked' : '' }} style="width: 1.25rem; height: 1.25rem; border-radius: 4px; border: 1px solid var(--color-border); flex-shrink:0; margin-top:2px;">
                     <div>
-                        <span style="font-weight: 700; font-size: 0.875rem; color:#92400e;">Peserta Boleh Skip / Lewati Video</span>
-                        <p style="font-size:0.75rem; color:#b45309; margin:4px 0 0;">Jika <b>tidak</b> dicentang, peserta <b>diwajibkan</b> menonton penuh sebelum dapat menutup pop-up.</p>
+                        <span style="font-weight: 700; font-size: 0.875rem; color:#92400e;">Wajib Tonton Panduan (Tidak Bisa Di-Skip)</span>
+                        <p style="font-size:0.75rem; color:#b45309; margin:4px 0 0;">Jika <b>dicentang</b>, peserta <b>diwajibkan</b> menonton video selama 60 detik sebelum dapat menutup pop-up. (Fitur Anti-Skip)</p>
                     </div>
                 </label>
             </div>
