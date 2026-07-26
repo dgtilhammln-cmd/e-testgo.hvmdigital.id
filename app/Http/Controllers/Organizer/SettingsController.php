@@ -70,6 +70,7 @@ class SettingsController extends Controller
 
         $data['is_youtube_tutorial_active'] = $request->has('is_youtube_tutorial_active');
         $data['require_participant_avatar'] = $request->has('require_participant_avatar');
+        $data['youtube_tutorial_skippable'] = $request->has('youtube_tutorial_skippable');
 
         $user->update($data);
 

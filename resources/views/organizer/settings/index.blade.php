@@ -81,6 +81,16 @@
                     <span style="font-weight: 600; font-size: 0.875rem;">Aktifkan Video Panduan</span>
                 </label>
             </div>
+
+            <div class="form-group" style="margin-top: 0.75rem; background:#fffbeb; border: 1px solid #fde68a; border-radius:10px; padding:12px 14px;">
+                <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
+                    <input type="checkbox" name="youtube_tutorial_skippable" value="1" {{ old('youtube_tutorial_skippable', $user->youtube_tutorial_skippable ?? true) ? 'checked' : '' }} style="width: 1.25rem; height: 1.25rem; border-radius: 4px; border: 1px solid var(--color-border); flex-shrink:0; margin-top:2px;">
+                    <div>
+                        <span style="font-weight: 700; font-size: 0.875rem; color:#92400e;">Peserta Boleh Skip / Lewati Video</span>
+                        <p style="font-size:0.75rem; color:#b45309; margin:4px 0 0;">Jika <b>tidak</b> dicentang, peserta <b>diwajibkan</b> menonton penuh sebelum dapat menutup pop-up.</p>
+                    </div>
+                </label>
+            </div>
             
             <hr style="border: none; border-top: 1px solid var(--color-border); margin: 2rem 0;">
 

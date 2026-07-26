@@ -14,7 +14,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name', 'institution_name', 'phone', 'email', 'participant_id', 'password', 'role', 'is_active', 'last_login_at',
         'last_seen_at', 'avatar_path', 'subscription_plan', 'subscription_expires_at', 'register_ip', 'last_login_ip',
-        'youtube_tutorial_url', 'is_youtube_tutorial_active', 'require_participant_avatar'
+        'youtube_tutorial_url', 'is_youtube_tutorial_active', 'require_participant_avatar', 'youtube_tutorial_skippable'
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -28,6 +28,9 @@ class User extends Authenticatable
             'subscription_expires_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'is_youtube_tutorial_active' => 'boolean',
+            'require_participant_avatar' => 'boolean',
+            'youtube_tutorial_skippable' => 'boolean',
         ];
     }
 

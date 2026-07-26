@@ -149,17 +149,27 @@
             @endif
 
             @if($event->organizer && $event->organizer->is_youtube_tutorial_active && $event->organizer->youtube_tutorial_url)
-            <div class="mobile-p-4 mobile-center" style="padding:16px 28px;background:#fef2f2;border-top:1px solid #fecaca;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            @php
+                $ytUrl = $event->organizer->youtube_tutorial_url;
+                $ytSkippable = $event->organizer->youtube_tutorial_skippable ?? true;
+                // Convert watch URL to embed URL
+                preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]+)/', $ytUrl, $matches);
+                $ytEmbedId = $matches[1] ?? null;
+                $ytEmbedUrl = $ytEmbedId ? "https://www.youtube.com/embed/{$ytEmbedId}?enablejsapi=1&rel=0" : $ytUrl;
+            @endphp
+            <div class="mobile-p-4 mobile-center" style="padding:16px 28px;background:linear-gradient(135deg,#fef2f2,#fff5f5);border-top:1px solid #fecaca;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
                 <div style="display:flex;align-items:center;gap:12px;">
-                    <i class="fab fa-youtube" style="font-size:28px;color:#ef4444;"></i>
+                    <div style="width:44px;height:44px;background:#ef4444;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fab fa-youtube" style="font-size:22px;color:#fff;"></i>
+                    </div>
                     <div>
                         <div style="font-weight:800;font-size:14px;color:#991b1b;">Panduan Ujian Penyelenggara</div>
                         <div style="font-size:12px;color:#b91c1c;">Tonton video panduan ini sebelum Anda memulai ujian.</div>
                     </div>
                 </div>
-                <a href="{{ $event->organizer->youtube_tutorial_url }}" target="_blank" class="btn btn-sm" style="background:#ef4444;color:#fff;font-weight:700;border:none;box-shadow:0 4px 12px rgba(239,68,68,.2);">
-                    <i class="fas fa-play-circle" style="margin-right:6px;"></i> Tonton Video
-                </a>
+                <button type="button" onclick="openYtModal('{{ $ytEmbedUrl }}', {{ $ytSkippable ? 'true' : 'false' }})" class="btn btn-sm" style="background:#ef4444;color:#fff;font-weight:700;border:none;box-shadow:0 4px 12px rgba(239,68,68,.2);">
+                    <i class="fas fa-play-circle" style="margin-right:6px;"></i> Tonton Video Panduan
+                </button>
             </div>
             @endif
         </div>
@@ -560,3 +570,97 @@ function previewAvatar(input) {
 @endpush
 
 @include('components.id-card-modal')
+
+{{-- YouTube Tutorial Popup Modal --}}
+<div id="ytModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;flex-direction:column;gap:16px;">
+    {{-- Top bar --}}
+    <div style="width:100%;max-width:900px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;background:#ef4444;border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                <i class="fab fa-youtube" style="color:#fff;font-size:18px;"></i>
+            </div>
+            <div>
+                <div style="font-size:14px;font-weight:800;color:#fff;">Panduan Ujian</div>
+                <div style="font-size:11px;color:rgba(255,255,255,.5);">Tonton video dari penyelenggara</div>
+            </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <button id="ytSkipBtn" onclick="closeYtModal()" style="display:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 18px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;" onmouseover="this.style.background='rgba(255,255,255,.2)'" onmouseout="this.style.background='rgba(255,255,255,.1)'">
+                <i class="fas fa-forward" style="margin-right:6px;"></i>Lewati Video
+            </button>
+            <button id="ytCloseBtn" onclick="closeYtModal()" style="display:none;width:40px;height:40px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;font-size:16px;cursor:pointer;transition:.2s;" onmouseover="this.style.background='rgba(239,68,68,.5)'" onmouseout="this.style.background='rgba(255,255,255,.1)'" title="Tutup (ESC)">
+                <i class="fas fa-times"></i>
+            </button>
+            <button id="ytMustWatchLabel" style="display:none;background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.4);color:#fca5a5;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:default;">
+                <i class="fas fa-lock" style="margin-right:6px;"></i>Wajib Ditonton
+            </button>
+        </div>
+    </div>
+
+    {{-- Video container --}}
+    <div style="width:100%;max-width:900px;padding:0 16px;position:relative;">
+        <div style="position:relative;padding-bottom:56.25%;height:0;background:#000;border-radius:16px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.6);">
+            <iframe id="ytIframe" src="" frameborder="0" allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture;fullscreen" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border-radius:16px;"></iframe>
+        </div>
+    </div>
+
+    {{-- Countdown for non-skippable --}}
+    <div id="ytCountdownWrap" style="display:none;text-align:center;">
+        <div style="font-size:12px;color:rgba(255,255,255,.5);margin-bottom:4px;">Tombol tutup akan muncul setelah video selesai</div>
+        <div id="ytCountdownTimer" style="font-size:20px;font-weight:900;color:#fca5a5;font-family:monospace;"></div>
+    </div>
+</div>
+
+<script>
+let ytModalOpen = false;
+let ytCountdownInterval = null;
+let ytSkippable = true;
+
+function openYtModal(embedUrl, skippable) {
+    ytSkippable = skippable;
+    document.getElementById('ytIframe').src = embedUrl + '&autoplay=1';
+    document.getElementById('ytModal').style.display = 'flex';
+    ytModalOpen = true;
+
+    if (skippable) {
+        document.getElementById('ytSkipBtn').style.display = 'inline-flex';
+        document.getElementById('ytCloseBtn').style.display = 'inline-flex';
+        document.getElementById('ytMustWatchLabel').style.display = 'none';
+        document.getElementById('ytCountdownWrap').style.display = 'none';
+    } else {
+        document.getElementById('ytSkipBtn').style.display = 'none';
+        document.getElementById('ytCloseBtn').style.display = 'none';
+        document.getElementById('ytMustWatchLabel').style.display = 'inline-flex';
+        document.getElementById('ytCountdownWrap').style.display = 'block';
+
+        // Show close button after 60 seconds for non-skippable
+        let secondsLeft = 60;
+        const timerEl = document.getElementById('ytCountdownTimer');
+        timerEl.textContent = '00:' + String(secondsLeft).padStart(2,'0');
+        ytCountdownInterval = setInterval(() => {
+            secondsLeft--;
+            timerEl.textContent = '00:' + String(secondsLeft).padStart(2,'0');
+            if (secondsLeft <= 0) {
+                clearInterval(ytCountdownInterval);
+                document.getElementById('ytCountdownWrap').style.display = 'none';
+                document.getElementById('ytMustWatchLabel').style.display = 'none';
+                document.getElementById('ytCloseBtn').style.display = 'inline-flex';
+            }
+        }, 1000);
+    }
+}
+
+function closeYtModal() {
+    document.getElementById('ytModal').style.display = 'none';
+    document.getElementById('ytIframe').src = '';
+    ytModalOpen = false;
+    if (ytCountdownInterval) { clearInterval(ytCountdownInterval); ytCountdownInterval = null; }
+}
+
+// ESC key to close (only when skippable)
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' && ytModalOpen && ytSkippable) {
+        closeYtModal();
+    }
+});
+</script>
