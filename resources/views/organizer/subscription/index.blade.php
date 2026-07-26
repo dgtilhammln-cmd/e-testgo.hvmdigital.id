@@ -271,11 +271,11 @@
         <div class="plan-desc">Untuk instansi dengan kebutuhan khusus dan branding mandiri.</div>
         
         <ul class="features-list">
-            <li><i class="fas fa-check-circle"></i> <strong style="color:var(--color-primary)">Unlimited</strong> Event</li>
-            <li><i class="fas fa-check-circle"></i> <strong style="color:var(--color-primary)">Unlimited</strong> Peserta</li>
-            <li><i class="fas fa-check-circle"></i> Sistem Penilaian Otomatis</li>
-            <li><i class="fas fa-check-circle"></i> Fitur Anti-Kecurangan</li>
-            <li><i class="fas fa-check-circle"></i> White-label Domain / Server</li>
+            <li><i class="fas fa-bullseye" style="color:var(--color-primary)"></i> Kustomisasi Sesuai Kebutuhan</li>
+            <li><i class="fas fa-server" style="color:var(--color-primary)"></i> Setup Server & Domain Mandiri</li>
+            <li><i class="fas fa-paint-brush" style="color:var(--color-primary)"></i> White-Label & Branding Khusus</li>
+            <li><i class="fas fa-headset" style="color:var(--color-primary)"></i> Dukungan Teknis Prioritas</li>
+            <li><i class="fas fa-comments" style="color:var(--color-primary)"></i> Perlu Diskusi Lebih Lanjut</li>
         </ul>
 
         <a href="https://wa.me/6285179982373?text=Halo%20Admin%2C%20saya%20tertarik%20dengan%20paket%20CUSTOM%20E-TestGo.%20Bisa%20berdiskusi%20lebih%20lanjut%3F" target="_blank" class="btn-plan btn-outline-plan">Hubungi Kami</a>

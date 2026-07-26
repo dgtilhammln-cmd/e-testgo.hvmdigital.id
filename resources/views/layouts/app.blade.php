@@ -441,6 +441,29 @@
             <header class="topbar">
                 <div class="topbar-title">@yield('page-title', 'Dashboard')</div>
                 <div style="display:flex;align-items:center;gap:16px;">
+                    @if(auth()->check() && auth()->user()->isOrganizer())
+                        @php
+                            $plan = strtoupper(auth()->user()->subscription_plan);
+                            $isLifetime = in_array($plan, ['PRO', 'CUSTOM']);
+                            $expiresAt = auth()->user()->subscription_expires_at ? auth()->user()->subscription_expires_at->format('d M Y') : '-';
+                            
+                            $badgeColor = match($plan) {
+                                'PRO' => 'background:linear-gradient(135deg, #fbbf24, #d97706); color:#fff;',
+                                'CUSTOM' => 'background:linear-gradient(135deg, #1d4ed8, #1e3a8a); color:#fff;',
+                                'STARTER' => 'background:linear-gradient(135deg, #60a5fa, #2563eb); color:#fff;',
+                                default => 'background:linear-gradient(135deg, #9ca3af, #4b5563); color:#fff;'
+                            };
+                        @endphp
+                        <div class="mobile-hide" style="display:flex; flex-direction:column; align-items:flex-end; margin-right:8px; line-height:1.2;">
+                            <span style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px; {{ $badgeColor }}">
+                                Paket {{ $plan }}
+                            </span>
+                            <span style="font-size:10px;color:var(--color-text-tertiary);margin-top:4px;font-weight:600;">
+                                {{ $isLifetime ? 'Aktif Selamanya' : 'Berlaku s/d ' . $expiresAt }}
+                            </span>
+                        </div>
+                    @endif
+
                     {{-- Notification Bell --}}
                     <div style="position:relative;" id="notif-wrapper">
                         <button id="notif-bell" onclick="toggleNotifPanel()" style="background:var(--color-surface-soft);border:1px solid var(--color-border);border-radius:14px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.2s;" title="Notifikasi">
