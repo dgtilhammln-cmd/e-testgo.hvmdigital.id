@@ -40,11 +40,15 @@
             onmouseover="this.style.background='var(--color-surface-hover)'" onmouseout="this.style.background='transparent'">
 
             {{-- Avatar icon --}}
-            <div style="width:48px;height:48px;border-radius:50%;background:{{ $isSuper ? 'linear-gradient(135deg,#1d4ed8,#3b82f6)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px {{ $isSuper ? 'rgba(59,130,246,.3)' : 'rgba(29,179,73,.25)' }};">
+            <div style="width:48px;height:48px;border-radius:50%;background:{{ $isSuper ? 'linear-gradient(135deg,#1d4ed8,#3b82f6)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 4px 12px {{ $isSuper ? 'rgba(59,130,246,.3)' : 'rgba(29,179,73,.25)' }};">
                 @if($isSuper)
-                    <img src="{{ asset('assets/images/logo.png') }}" style="height:14px;filter:brightness(0) invert(1);">
+                    <img src="{{ \App\Models\WebSetting::get('site_favicon') ? asset('storage/' . \App\Models\WebSetting::get('site_favicon')) : asset('images/logo.png') }}" style="height:14px;filter:brightness(0) invert(1);">
                 @else
-                    <i class="fas fa-user-tie" style="color:#fff;font-size:18px;"></i>
+                    @if($ticket->organizer && $ticket->organizer->getAvatarUrl())
+                        <img src="{{ $ticket->organizer->getAvatarUrl() }}" style="width:100%;height:100%;object-fit:cover;">
+                    @else
+                        <i class="fas fa-user-tie" style="color:#fff;font-size:18px;"></i>
+                    @endif
                 @endif
             </div>
 
@@ -110,11 +114,15 @@
                 @if($isReplied)
                 <div style="display:flex;flex-direction:column;align-items:flex-start;">
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-                        <div style="width:28px;height:28px;border-radius:50%;background:{{ $isSuper ? 'linear-gradient(135deg,#1d4ed8,#3b82f6)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' }};display:flex;align-items:center;justify-content:center;">
+                        <div style="width:28px;height:28px;border-radius:50%;background:{{ $isSuper ? 'linear-gradient(135deg,#1d4ed8,#3b82f6)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' }};display:flex;align-items:center;justify-content:center;overflow:hidden;">
                             @if($isSuper)
-                                <img src="{{ asset('assets/images/logo.png') }}" style="height:9px;filter:brightness(0) invert(1);">
+                                <img src="{{ \App\Models\WebSetting::get('site_favicon') ? asset('storage/' . \App\Models\WebSetting::get('site_favicon')) : asset('images/logo.png') }}" style="height:9px;filter:brightness(0) invert(1);">
                             @else
-                                <i class="fas fa-user-tie" style="color:#fff;font-size:11px;"></i>
+                                @if($ticket->organizer && $ticket->organizer->getAvatarUrl())
+                                    <img src="{{ $ticket->organizer->getAvatarUrl() }}" style="width:100%;height:100%;object-fit:cover;">
+                                @else
+                                    <i class="fas fa-user-tie" style="color:#fff;font-size:11px;"></i>
+                                @endif
                             @endif
                         </div>
                         <span style="font-size:10px;font-weight:700;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.5px;">
@@ -193,7 +201,7 @@
                         <label style="cursor:pointer;display:block;" id="rt-super-label">
                             <input type="radio" name="recipient_type" value="superadmin" class="rt-radio" style="display:none;">
                             <div class="rt-card" id="rt-super-card" style="padding:16px 12px;border:2px solid var(--color-border);border-radius:14px;background:var(--color-surface-soft);text-align:center;transition:.2s;">
-                                <img src="{{ asset('assets/images/logo.png') }}" style="height:22px;margin-bottom:8px;display:inline-block;filter:grayscale(100%);opacity:0.6;transition:all .2s;" class="rt-logo-img">
+                                <img src="{{ \App\Models\WebSetting::get('site_favicon') ? asset('storage/' . \App\Models\WebSetting::get('site_favicon')) : asset('images/logo.png') }}" style="height:22px;margin-bottom:8px;display:inline-block;filter:grayscale(100%);opacity:0.6;transition:all .2s;" class="rt-logo-img">
                                 <div style="font-size:13px;font-weight:800;color:var(--color-text-primary);">E-TestGo</div>
                                 <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:3px;">Masalah teknis / akun</div>
                             </div>

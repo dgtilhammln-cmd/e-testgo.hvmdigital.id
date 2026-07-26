@@ -520,8 +520,8 @@
         </button>
 
         {{-- Contact Form --}}
-        <div id="contact-form-card" class="contact-card-custom" style="position:absolute;bottom:70px;right:0;width:330px;max-height:calc(100vh - 140px);overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.18);border:1px solid var(--color-border);transform-origin:bottom right;transform:scale(0.8);opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.4,0,.2,1);">
-            <div style="background:linear-gradient(135deg,#0f172a,#1e293b);padding:18px 20px;color:#fff;position:relative;border-radius:20px 20px 0 0;">
+        <div id="contact-form-card" class="contact-card-custom" style="position:absolute;bottom:70px;right:0;width:320px;max-height:calc(100vh - 100px);overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.18);border:1px solid var(--color-border);transform-origin:bottom right;transform:scale(0.8);opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.4,0,.2,1);">
+            <div style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));padding:16px 20px;color:#fff;position:relative;border-radius:20px 20px 0 0;">
                 <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(255,255,255,.05);border-radius:50%;"></div>
                 <div style="display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;">
                     <div>
@@ -535,7 +535,7 @@
                     </a>
                 </div>
             </div>
-            <div style="padding:18px 18px 16px;">
+            <div style="padding:14px 16px;">
                 <form id="contact-form" action="{{ route('peserta.tickets.store') }}" method="POST">
                     @csrf
 
@@ -545,28 +545,28 @@
                         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                             <label style="cursor:pointer;">
                                 <input type="radio" name="recipient_type" value="organizer" checked style="display:none;" class="fab-rt-radio">
-                                <div class="fab-rt-card" id="fab-org-card" style="padding:10px 8px;border:2px solid var(--color-primary);border-radius:10px;background:linear-gradient(135deg,rgba(29,179,73,.08),rgba(29,179,73,.02));text-align:center;transition:.2s;font-size:11px;">
+                                <div class="fab-rt-card" id="fab-org-card" style="padding:8px 6px;border:2px solid var(--color-primary);border-radius:10px;background:linear-gradient(135deg,rgba(29,179,73,.08),rgba(29,179,73,.02));text-align:center;transition:.2s;font-size:11px;">
                                     <i class="fas fa-user-tie" style="color:var(--color-primary);font-size:16px;display:block;margin-bottom:4px;"></i>
                                     <span style="font-weight:700;color:var(--color-text-primary);">Penyelenggara</span>
                                 </div>
                             </label>
                             <label style="cursor:pointer;">
                                 <input type="radio" name="recipient_type" value="superadmin" style="display:none;" class="fab-rt-radio">
-                                <div class="fab-rt-card" id="fab-super-card" style="padding:10px 8px;border:2px solid var(--color-border);border-radius:10px;background:var(--color-surface-soft);text-align:center;transition:.2s;font-size:11px;">
-                                    <img src="{{ asset('assets/images/logo.png') }}" style="height:18px;margin-bottom:4px;display:inline-block;filter:grayscale(100%);opacity:0.6;transition:all .2s;" class="fab-logo-img">
+                                <div class="fab-rt-card" id="fab-super-card" style="padding:8px 6px;border:2px solid var(--color-border);border-radius:10px;background:var(--color-surface-soft);text-align:center;transition:.2s;font-size:11px;">
+                                    <img src="{{ \App\Models\WebSetting::get('site_favicon') ? asset('storage/' . \App\Models\WebSetting::get('site_favicon')) : asset('images/logo.png') }}" style="height:18px;margin-bottom:4px;display:inline-block;filter:grayscale(100%);opacity:0.6;transition:all .2s;" class="fab-logo-img">
                                     <span style="font-weight:700;color:var(--color-text-primary);display:block;">E-TestGo</span>
                                 </div>
                             </label>
                         </div>
                     </div>
 
-                    <div style="margin-bottom:10px;">
-                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Nama Lengkap</label>
-                        <input type="text" name="name" required style="width:100%;padding:9px 12px;border:1px solid var(--color-border);border-radius:9px;font-size:12px;font-family:inherit;box-sizing:border-box;" placeholder="Masukkan nama" value="{{ auth()->user()->name }}">
+                    <div style="margin-bottom:8px;">
+                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:2px;">Nama Lengkap</label>
+                        <input type="text" name="name" required style="width:100%;padding:8px 10px;border:1px solid var(--color-border);border-radius:8px;font-size:12px;font-family:inherit;box-sizing:border-box;" placeholder="Masukkan nama" value="{{ auth()->user()->name }}">
                     </div>
-                    <div style="margin-bottom:10px;">
-                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Nomor WhatsApp</label>
-                        <input type="text" name="wa_number" required style="width:100%;padding:9px 12px;border:1px solid var(--color-border);border-radius:9px;font-size:12px;font-family:inherit;box-sizing:border-box;" placeholder="08..." value="{{ auth()->user()->phone ?? '' }}">
+                    <div style="margin-bottom:8px;">
+                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:2px;">Nomor WhatsApp</label>
+                        <input type="text" name="wa_number" required style="width:100%;padding:8px 10px;border:1px solid var(--color-border);border-radius:8px;font-size:12px;font-family:inherit;box-sizing:border-box;" placeholder="08..." value="{{ auth()->user()->phone ?? '' }}">
                     </div>
 
                     @php
@@ -575,9 +575,9 @@
                             : collect();
                     @endphp
 
-                    <div style="margin-bottom:10px;">
-                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Pilih Event Terkait</label>
-                        <select name="event_id" required style="width:100%;padding:9px 12px;border:1px solid var(--color-border);border-radius:9px;font-size:12px;font-family:inherit;background:#fff;box-sizing:border-box;">
+                    <div style="margin-bottom:8px;">
+                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:2px;">Pilih Event Terkait</label>
+                        <select name="event_id" required style="width:100%;padding:8px 10px;border:1px solid var(--color-border);border-radius:8px;font-size:12px;font-family:inherit;background:#fff;box-sizing:border-box;">
                             <option value="">-- Pilih Event --</option>
                             @foreach($userEvents as $evt)
                                 <option value="{{ $evt->id }}">{{ $evt->name }}</option>
@@ -586,9 +586,9 @@
                         </select>
                     </div>
 
-                    <div style="margin-bottom:10px;">
-                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Kebutuhan</label>
-                        <select name="needs" required style="width:100%;padding:9px 12px;border:1px solid var(--color-border);border-radius:9px;font-size:12px;font-family:inherit;background:#fff;box-sizing:border-box;">
+                    <div style="margin-bottom:8px;">
+                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:2px;">Kebutuhan</label>
+                        <select name="needs" required style="width:100%;padding:8px 10px;border:1px solid var(--color-border);border-radius:8px;font-size:12px;font-family:inherit;background:#fff;box-sizing:border-box;">
                             <option value="Kendala Login / Ujian">Kendala Login / Ujian</option>
                             <option value="Pertanyaan Seputar Event">Pertanyaan Seputar Event</option>
                             <option value="Perubahan Data">Perubahan Data</option>
@@ -596,11 +596,11 @@
                             <option value="Lainnya">Lainnya</option>
                         </select>
                     </div>
-                    <div style="margin-bottom:14px;">
-                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Pesan / Kendala</label>
-                        <textarea name="message" required rows="3" style="width:100%;padding:9px 12px;border:1px solid var(--color-border);border-radius:9px;font-size:12px;font-family:inherit;resize:none;box-sizing:border-box;" placeholder="Tuliskan pesan Anda secara detail..."></textarea>
+                    <div style="margin-bottom:12px;">
+                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:2px;">Pesan / Kendala</label>
+                        <textarea name="message" required rows="2" style="width:100%;padding:8px 10px;border:1px solid var(--color-border);border-radius:8px;font-size:12px;font-family:inherit;resize:none;box-sizing:border-box;" placeholder="Tuliskan pesan Anda secara detail..."></textarea>
                     </div>
-                    <button type="submit" id="btn-submit-ticket" style="width:100%;padding:11px;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;">
+                    <button type="submit" id="btn-submit-ticket" style="width:100%;padding:10px;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;">
                         <i class="fas fa-paper-plane"></i> Kirim Pesan
                     </button>
                 </form>
@@ -612,9 +612,9 @@
     @keyframes pulse-lp { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
     #contact-widget-container.active #contact-form-card { transform:scale(1);opacity:1;pointer-events:auto; }
     #contact-widget-container.active #contact-fab { transform:rotate(90deg);background:var(--color-surface);color:var(--color-text-primary);box-shadow:0 4px 12px rgba(0,0,0,.1); }
-    .contact-card-custom::-webkit-scrollbar { width: 5px; }
+    .contact-card-custom::-webkit-scrollbar { width: 4px; }
     .contact-card-custom::-webkit-scrollbar-track { background: transparent; }
-    .contact-card-custom::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .contact-card-custom::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     .contact-card-custom::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 
