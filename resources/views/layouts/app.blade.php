@@ -337,6 +337,13 @@
                     <a href="{{ route('superadmin.dashboard') }}" class="nav-item {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}">
                         <i class="fas fa-home"></i> Dashboard
                     </a>
+                    <div class="nav-group-title" style="font-size:11px;font-weight:800;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:1px;margin:16px 20px 8px;">Organizer Management</div>
+                    <a href="{{ route('superadmin.organizers.index') }}" class="nav-item {{ request()->routeIs('superadmin.organizers.*') ? 'active' : '' }}">
+                        <i class="fas fa-users-cog"></i> Semua Organizer
+                    </a>
+                    <a href="{{ route('superadmin.events.all') }}" class="nav-item {{ request()->routeIs('superadmin.events.*') ? 'active' : '' }}">
+                        <i class="fas fa-calendar-check"></i> Semua Event
+                    </a>
                     <div class="nav-group-title" style="font-size:11px;font-weight:800;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:1px;margin:16px 20px 8px;">Kelola Website</div>
                     <a href="{{ route('superadmin.web-settings.hero') }}" class="nav-item {{ request()->routeIs('superadmin.web-settings.hero') ? 'active' : '' }}">
                         <i class="fas fa-paint-brush"></i> Teks Hero

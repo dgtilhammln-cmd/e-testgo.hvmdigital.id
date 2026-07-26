@@ -197,6 +197,11 @@ Route::middleware(['auth', 'superadmin'])->prefix('superadmin')->name('superadmi
 
     // Artikel (Blog)
     Route::resource('artikel', App\Http\Controllers\Superadmin\ArticleController::class);
+
+    // Organizer Management
+    Route::get('organizers', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'index'])->name('organizers.index');
+    Route::get('organizers/{organizer}', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'show'])->name('organizers.show');
+    Route::get('events', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'allEvents'])->name('events.all');
 });
 
 // ═══════════════════════════════════════════════
