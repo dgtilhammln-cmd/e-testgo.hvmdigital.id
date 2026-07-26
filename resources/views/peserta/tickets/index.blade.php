@@ -35,12 +35,12 @@
     <div style="border-bottom:1px solid var(--color-border);">
 
         {{-- Thread Header (clickable) --}}
-        <div class="ticket-header" data-target="thread-{{ $tidx }}"
+        <div class="ticket-header" onclick="toggleTicket('{{ $tidx }}')"
             style="padding:18px 24px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:background .15s;position:relative;"
             onmouseover="this.style.background='var(--color-surface-hover)'" onmouseout="this.style.background='transparent'">
 
             {{-- Avatar icon --}}
-            <div style="width:48px;height:48px;border-radius:50%;background:{{ $isSuper ? 'linear-gradient(135deg,#1d4ed8,#3b82f6)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 4px 12px {{ $isSuper ? 'rgba(59,130,246,.3)' : 'rgba(29,179,73,.25)' }};">
+            <div style="width:48px;height:48px;border-radius:50%;background:{{ $isSuper ? 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' : 'linear-gradient(135deg,#94a3b8,#cbd5e1)' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.1);">
                 @if($isSuper)
                     <img src="{{ \App\Models\WebSetting::get('site_favicon') ? asset('storage/' . \App\Models\WebSetting::get('site_favicon')) : asset('images/logo.png') }}" style="height:14px;filter:brightness(0) invert(1);">
                 @else
@@ -86,7 +86,7 @@
             {{-- Right side --}}
             <div style="text-align:right;flex-shrink:0;min-width:70px;">
                 <div style="font-size:11px;color:var(--color-text-tertiary);">{{ $ticket->created_at->diffForHumans() }}</div>
-                <i class="fas fa-chevron-down ticket-chevron" style="font-size:11px;color:var(--color-text-tertiary);margin-top:8px;display:block;transition:transform .25s;"></i>
+                <i class="fas fa-chevron-down ticket-chevron-{{ $tidx }}" style="font-size:11px;color:var(--color-text-tertiary);margin-top:8px;display:block;transition:transform .25s;"></i>
             </div>
         </div>
 
@@ -282,17 +282,14 @@
 @push('scripts')
 <script>
 // Toggle ticket threads
-document.querySelectorAll('.ticket-header').forEach(function(header) {
-    header.addEventListener('click', function() {
-        const targetId = this.dataset.target;
-        const body = document.getElementById(targetId);
-        const chevron = this.querySelector('.ticket-chevron');
-        if (!body) return;
-        const isOpen = body.style.display === 'flex' || body.style.display === 'block';
-        body.style.display = isOpen ? 'none' : 'block';
-        if (chevron) chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
-    });
-});
+window.toggleTicket = function(id) {
+    const body = document.getElementById('thread-' + id);
+    const chevron = document.querySelector('.ticket-chevron-' + id);
+    if (!body) return;
+    const isOpen = body.style.display === 'flex' || body.style.display === 'block';
+    body.style.display = isOpen ? 'none' : 'block';
+    if (chevron) chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+};
 
 // Modal backdrop close
 document.getElementById('newTicketModal').addEventListener('click', function(e) {

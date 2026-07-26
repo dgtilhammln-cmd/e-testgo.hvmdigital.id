@@ -429,9 +429,17 @@
                     </a>
                     <a href="{{ route('peserta.tickets.index') }}" class="nav-item {{ request()->routeIs('peserta.tickets.*') ? 'active' : '' }}">
                         <i class="fas fa-comments"></i> Pesan & Bantuan
-                        @php $myOpenTickets = \App\Models\ParticipantTicket::where('user_id', auth()->id())->where('status','open')->count(); @endphp
-                        @if($myOpenTickets > 0)
-                            <span style="margin-left:auto;font-size:10px;background:#ef4444;color:#fff;padding:2px 6px;border-radius:10px;font-weight:800;">{{ $myOpenTickets }}</span>
+                        @php
+                            $unreadTickets = \App\Models\ParticipantTicket::where('user_id', auth()->id())
+                                ->where('status', 'open')
+                                ->where(function($q) {
+                                    $q->whereNotNull('reply')
+                                      ->orWhereHas('messages', fn($m) => $m->whereIn('sender_role', ['organizer', 'superadmin']));
+                                })
+                                ->count();
+                        @endphp
+                        @if($unreadTickets > 0)
+                            <span style="background:var(--color-danger);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;margin-left:auto;">{{ $unreadTickets }}</span>
                         @endif
                     </a>
                 @endif
