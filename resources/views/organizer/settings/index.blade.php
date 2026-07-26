@@ -13,16 +13,6 @@
 </div>
 @endif
 
-@if ($errors->any())
-<div style="background: #FEF2F2; border-left: 4px solid #EF4444; padding: 1rem; margin-bottom: 1.5rem; border-radius: 8px;">
-    <ul style="margin: 0; padding-left: 1.5rem; color: #991B1B; font-size: 0.875rem;">
-        @foreach ($errors->all() as $error)
-            <li>{{ $error }}</li>
-        @endforeach
-    </ul>
-</div>
-@endif
-
 <form action="{{ route('organizer.settings.update') }}" method="POST" enctype="multipart/form-data">
     @csrf
 

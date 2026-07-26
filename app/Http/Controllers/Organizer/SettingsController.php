@@ -28,6 +28,13 @@ class SettingsController extends Controller
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'password' => 'nullable|string|min:8|confirmed',
             'youtube_tutorial_url' => 'nullable|url',
+        ], [
+            'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
+            'password.min' => 'Password baru minimal 8 karakter.',
+            'avatar.max' => 'Ukuran foto maksimal 2MB.',
+            'avatar.image' => 'File harus berupa gambar.',
+            'email.unique' => 'Email sudah digunakan oleh akun lain.',
+            'youtube_tutorial_url.url' => 'Format URL YouTube tidak valid.'
         ]);
 
         $data = $request->only(['name', 'phone', 'email', 'institution_name', 'youtube_tutorial_url']);
