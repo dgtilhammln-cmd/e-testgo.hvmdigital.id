@@ -35,7 +35,7 @@
             font-family: 'Montserrat', sans-serif;
             min-height: 100vh;
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 420px 1fr;
         }
 
         /* Panel Kiri */
@@ -83,8 +83,8 @@
         }
 
         .panel-brand img {
-            max-width: 80%;
-            max-height: 120px;
+            max-width: 70%;
+            max-height: 80px;
             width: auto;
             height: auto;
             object-fit: contain;
@@ -99,11 +99,11 @@
 
         .panel-headline h2 {
             color: #fff;
-            font-size: 36px;
+            font-size: 26px;
             font-weight: 300;
-            line-height: 1.3;
+            line-height: 1.35;
             letter-spacing: -0.5px;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .panel-headline h2 span {
@@ -112,7 +112,7 @@
 
         .panel-headline p {
             color: rgba(255, 255, 255, 0.8);
-            font-size: 15px;
+            font-size: 13px;
             font-weight: 300;
             line-height: 1.6;
         }
@@ -346,6 +346,12 @@
                 <i class="fas fa-lock"></i> &nbsp;Masuk Dashboard
             </button>
         </form>
+
+        <div style="text-align:center; margin-top:20px; padding-top:20px; border-top: 1px solid #E2E8F0;">
+            <p style="font-size:13px; color:#64748b;">Belum punya akun? 
+                <a href="{{ route('organizer.register') }}" style="color:var(--grad-start); font-weight:700; text-decoration:none;">Daftar Sekarang &rarr;</a>
+            </p>
+        </div>
 
         <a href="/" class="back-link">
             <i class="fas fa-arrow-left"></i> Kembali ke Beranda
