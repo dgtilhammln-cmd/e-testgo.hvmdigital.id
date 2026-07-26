@@ -15,5 +15,17 @@ class ParticipantTicket extends Model
         'needs',
         'message',
         'status',
+        'organizer_id',
+        'event_id',
     ];
+
+    public function organizer()
+    {
+        return $this->belongsTo(User::class, 'organizer_id');
+    }
+
+    public function event()
+    {
+        return $this->belongsTo(Event::class, 'event_id');
+    }
 }

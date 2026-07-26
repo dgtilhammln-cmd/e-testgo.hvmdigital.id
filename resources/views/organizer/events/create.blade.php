@@ -132,11 +132,18 @@
 
                 {{-- Anti-Cheat Detector --}}
                 <div class="form-group" style="grid-column:1/-1">
-                    <label style="display:flex;align-items:center;gap:12px;cursor:pointer;padding:16px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface-hover);">
-                        <input type="checkbox" name="anti_cheat_enabled" value="1" {{ old('anti_cheat_enabled','1')?'checked':'' }}
+                    @php $hasAntiCheat = auth()->user()->hasAntiCheat(); @endphp
+                    <label style="display:flex;align-items:center;gap:12px;cursor:{{ $hasAntiCheat ? 'pointer' : 'not-allowed' }};padding:16px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface-hover);opacity:{{ $hasAntiCheat ? '1' : '0.6' }};">
+                        <input type="checkbox" name="anti_cheat_enabled" value="1" {{ old('anti_cheat_enabled','1') && $hasAntiCheat ? 'checked' : '' }}
+                               {{ $hasAntiCheat ? '' : 'disabled' }}
                                style="width:20px;height:20px;accent-color:var(--color-primary);flex-shrink:0;">
                         <div>
-                            <div style="font-weight:700;font-size:14px;"><i class="fas fa-shield-halved" style="color:var(--color-primary);margin-right:6px;"></i> Aktifkan Anti-Kecurangan (Anti-Cheat)</div>
+                            <div style="font-weight:700;font-size:14px;">
+                                <i class="fas fa-shield-halved" style="color:var(--color-primary);margin-right:6px;"></i> Aktifkan Anti-Kecurangan (Anti-Cheat)
+                                @if(!$hasAntiCheat)
+                                    <span style="font-size:10px;background:#ef4444;color:#fff;padding:2px 6px;border-radius:10px;margin-left:8px;font-weight:800;text-transform:uppercase;"><i class="fas fa-lock"></i> Upgrade PRO</span>
+                                @endif
+                            </div>
                             <div style="font-size:12px;color:var(--color-text-tertiary);margin-top:2px;">Deteksi pindah tab, copy-paste, dan hilangnya fokus layar saat ujian</div>
                         </div>
                     </label>

@@ -207,6 +207,10 @@ Route::middleware(['auth', 'superadmin'])->prefix('superadmin')->name('superadmi
     Route::get('organizers/{organizer}', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'show'])->name('organizers.show');
     Route::put('organizers/{organizer}', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'update'])->name('organizers.update');
     Route::get('events', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'allEvents'])->name('events.all');
+
+    // Tickets
+    Route::get('tickets', [App\Http\Controllers\Superadmin\ParticipantTicketController::class, 'index'])->name('tickets.index');
+    Route::post('tickets/{ticket}/close', [App\Http\Controllers\Superadmin\ParticipantTicketController::class, 'close'])->name('tickets.close');
 });
 
 // ═══════════════════════════════════════════════

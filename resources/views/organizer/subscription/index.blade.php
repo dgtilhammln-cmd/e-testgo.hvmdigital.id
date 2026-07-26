@@ -69,6 +69,7 @@
         padding: 4px 12px;
         border-radius: 20px;
         letter-spacing: 1px;
+        white-space: nowrap;
     }
 
     .plan-name {

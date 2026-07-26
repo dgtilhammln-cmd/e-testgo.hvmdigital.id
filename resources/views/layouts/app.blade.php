@@ -360,6 +360,14 @@
                     <a href="{{ route('superadmin.artikel.index') }}" class="nav-item {{ request()->routeIs('superadmin.artikel.*') ? 'active' : '' }}">
                         <i class="fas fa-newspaper"></i> Artikel (Blog)
                     </a>
+                    <div style="margin: 20px 0 8px 16px; font-size: 11px; font-weight: 800; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 1px;">Laporan</div>
+                    <a href="{{ route('superadmin.tickets.index') }}" class="nav-item {{ request()->routeIs('superadmin.tickets.*') ? 'active' : '' }}">
+                        <i class="fas fa-headset"></i> Kendala Peserta
+                        @php $openTicketsAll = \App\Models\ParticipantTicket::where('status', 'open')->count(); @endphp
+                        @if($openTicketsAll > 0)
+                            <span style="margin-left:auto;font-size:10px;background:#ef4444;color:#fff;padding:2px 6px;border-radius:10px;font-weight:800;">{{ $openTicketsAll }}</span>
+                        @endif
+                    </a>
                 @elseif(auth()->check() && auth()->user()->isOrganizer())
                     <a href="{{ route('organizer.dashboard') }}" class="nav-item {{ request()->routeIs('organizer.dashboard') ? 'active' : '' }}">
                         <i class="fas fa-home"></i> Dashboard
@@ -383,7 +391,7 @@
                     <div style="margin: 20px 0 8px 16px; font-size: 11px; font-weight: 800; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 1px;">Laporan</div>
                     <a href="{{ route('organizer.tickets.index') }}" class="nav-item {{ request()->routeIs('organizer.tickets.*') ? 'active' : '' }}">
                         <i class="fas fa-headset"></i> Kendala Peserta
-                        @php $openTickets = \App\Models\ParticipantTicket::where('status', 'open')->count(); @endphp
+                        @php $openTickets = \App\Models\ParticipantTicket::where('organizer_id', auth()->id())->where('status', 'open')->count(); @endphp
                         @if($openTickets > 0)
                             <span style="margin-left:auto;font-size:10px;background:#ef4444;color:#fff;padding:2px 6px;border-radius:10px;font-weight:800;">{{ $openTickets }}</span>
                         @endif
@@ -480,6 +488,25 @@
                         <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Nomor WhatsApp</label>
                         <input type="text" name="wa_number" required style="width:100%;padding:10px 14px;border:1px solid var(--color-border);border-radius:10px;font-size:13px;font-family:inherit;" placeholder="08...">
                     </div>
+                    
+                    @php
+                        $userEvents = [];
+                        if (auth()->check() && auth()->user()->isParticipant()) {
+                            $userEvents = \App\Models\Participant::where('user_id', auth()->id())->with('event')->get()->pluck('event')->unique('id')->filter();
+                        }
+                    @endphp
+                    
+                    <div style="margin-bottom:12px;">
+                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Pilih Event Terkait</label>
+                        <select name="event_id" required style="width:100%;padding:10px 14px;border:1px solid var(--color-border);border-radius:10px;font-size:13px;font-family:inherit;background:#fff;">
+                            <option value="">-- Pilih Event --</option>
+                            @foreach($userEvents as $evt)
+                                <option value="{{ $evt->id }}">{{ $evt->name }}</option>
+                            @endforeach
+                            <option value="general">Lainnya / Pertanyaan Umum</option>
+                        </select>
+                    </div>
+
                     <div style="margin-bottom:12px;">
                         <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Kebutuhan</label>
                         <select name="needs" required style="width:100%;padding:10px 14px;border:1px solid var(--color-border);border-radius:10px;font-size:13px;font-family:inherit;background:#fff;">

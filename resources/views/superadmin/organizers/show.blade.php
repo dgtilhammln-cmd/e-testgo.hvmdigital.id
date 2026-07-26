@@ -16,8 +16,10 @@
 
 <div style="display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; align-items: start;">
     
-    {{-- PROFILE CARD --}}
-    <div class="card" style="text-align: center;">
+    {{-- LEFT COLUMN --}}
+    <div>
+        {{-- PROFILE CARD --}}
+        <div class="card" style="text-align: center;">
         <div style="margin-bottom: 1.5rem;">
             @if($organizer->avatar_path)
             <img src="{{ $organizer->getAvatarUrl() }}" alt="Avatar" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin: 0 auto; display: block; border: 4px solid #F1F5F9;">
@@ -90,6 +92,7 @@
             
             <button type="submit" class="btn btn-primary" style="width: 100%; font-weight: 700;">Simpan Perubahan</button>
         </form>
+    </div>
     </div>
     
     {{-- EVENT LIST --}}
