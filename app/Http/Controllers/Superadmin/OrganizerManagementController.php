@@ -67,4 +67,24 @@ class OrganizerManagementController extends Controller
         
         return view('superadmin.organizers.events', compact('events'));
     }
+
+    /**
+     * Memperbarui data berlangganan dan status organizer.
+     */
+    public function update(Request $request, User $organizer)
+    {
+        if (!$organizer->isOrganizer()) {
+            abort(404);
+        }
+
+        $validated = $request->validate([
+            'subscription_plan' => 'required|in:free,starter,pro,custom',
+            'subscription_expires_at' => 'nullable|date',
+            'is_active' => 'required|boolean',
+        ]);
+
+        $organizer->update($validated);
+
+        return redirect()->back()->with('success', 'Data Organizer dan Langganan berhasil diperbarui.');
+    }
 }

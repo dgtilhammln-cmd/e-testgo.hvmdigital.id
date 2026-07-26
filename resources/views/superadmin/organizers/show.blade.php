@@ -57,6 +57,41 @@
         </div>
     </div>
     
+    {{-- MANAGEMENT CARD --}}
+    <div class="card" style="margin-top: 1.5rem;">
+        <h3 style="font-size: 1.1rem; font-weight: 700; margin: 0 0 1rem; color: var(--color-text);">Manajemen Akun</h3>
+        <form action="{{ route('superadmin.organizers.update', $organizer) }}" method="POST">
+            @csrf
+            @method('PUT')
+            
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label class="form-label" style="font-size: 0.85rem; font-weight: 600; color: #64748B;">Paket Langganan</label>
+                <select name="subscription_plan" class="form-select" style="width: 100%; padding: 0.5rem; border: 1px solid #E2E8F0; border-radius: 6px;">
+                    <option value="free" {{ $organizer->subscription_plan == 'free' ? 'selected' : '' }}>Free</option>
+                    <option value="starter" {{ $organizer->subscription_plan == 'starter' ? 'selected' : '' }}>Starter</option>
+                    <option value="pro" {{ $organizer->subscription_plan == 'pro' ? 'selected' : '' }}>Pro</option>
+                    <option value="custom" {{ $organizer->subscription_plan == 'custom' ? 'selected' : '' }}>Custom</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label class="form-label" style="font-size: 0.85rem; font-weight: 600; color: #64748B;">Batas Aktif Langganan</label>
+                <input type="date" name="subscription_expires_at" class="form-input" value="{{ $organizer->subscription_expires_at ? $organizer->subscription_expires_at->format('Y-m-d') : '' }}" style="width: 100%; padding: 0.5rem; border: 1px solid #E2E8F0; border-radius: 6px;">
+                <small style="color: #94A3B8; font-size: 0.75rem;">Kosongkan jika paket berlaku selamanya (seperti Free).</small>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 1.5rem;">
+                <label class="form-label" style="font-size: 0.85rem; font-weight: 600; color: #64748B;">Status Akun</label>
+                <select name="is_active" class="form-select" style="width: 100%; padding: 0.5rem; border: 1px solid #E2E8F0; border-radius: 6px;">
+                    <option value="1" {{ $organizer->is_active ? 'selected' : '' }}>Aktif</option>
+                    <option value="0" {{ !$organizer->is_active ? 'selected' : '' }}>Nonaktif / Suspend</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%; font-weight: 700;">Simpan Perubahan</button>
+        </form>
+    </div>
+    
     {{-- EVENT LIST --}}
     <div class="card">
         <h3 style="font-size: 1.1rem; font-weight: 700; margin: 0 0 1.5rem; color: var(--color-text);">Event yang Dikelola</h3>

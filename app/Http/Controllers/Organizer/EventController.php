@@ -19,8 +19,14 @@ class EventController extends Controller
         return view('organizer.events.index', compact('events'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
+        $user = $request->user();
+        if ($user->events()->count() >= $user->getMaxEvents()) {
+            return redirect()->route('organizer.upgrade')
+                ->with('error', 'Anda telah mencapai batas maksimal pembuatan Event untuk paket Anda. Silakan Upgrade.');
+        }
+
         return view('organizer.events.create');
     }
 
@@ -45,14 +51,22 @@ class EventController extends Controller
             $validated['poster_image'] = $request->file('poster_image')->store('events/posters', 'public');
         }
 
+        $user = $request->user();
+        if ($user->events()->count() >= $user->getMaxEvents()) {
+            return redirect()->route('organizer.upgrade')
+                ->with('error', 'Gagal membuat Event. Anda telah mencapai batas maksimal pembuatan Event.');
+        }
+
         $validated['leaderboard_visible'] = $request->boolean('leaderboard_visible', true);
+
+        $isAntiCheat = $request->has('anti_cheat_enabled') && $user->hasAntiCheat();
 
         $validated['settings'] = [
             'show_score_immediately'   => true,
             'show_answer_review'       => false,
             'essay_review_hours'       => 24,
             'certificate_auto_publish' => true,
-            'anti_cheat_enabled'       => $request->has('anti_cheat_enabled'),
+            'anti_cheat_enabled'       => $isAntiCheat,
         ];
 
         $event = Event::create($validated);
@@ -108,7 +122,7 @@ class EventController extends Controller
         $validated['leaderboard_visible'] = $request->boolean('leaderboard_visible', true);
         
         $settings = $event->settings ?? [];
-        $settings['anti_cheat_enabled'] = $request->has('anti_cheat_enabled');
+        $settings['anti_cheat_enabled'] = $request->has('anti_cheat_enabled') && $request->user()->hasAntiCheat();
         $validated['settings'] = $settings;
 
         $event->update($validated);

@@ -88,6 +88,12 @@ class ParticipantController extends Controller
         } catch (\Exception $e) {
             return back()->withErrors(['file' => 'Gagal membaca file: ' . $e->getMessage()]);
         }
+        
+        $user = $request->user();
+        if ($event->participants()->count() + count($rows) > $user->getMaxParticipants()) {
+            return redirect()->route('organizer.upgrade')
+                ->with('error', 'Gagal import. Jumlah peserta melebihi batas maksimal paket Anda (' . $user->getMaxParticipants() . ' peserta per event).');
+        }
 
         // Process import
         $importService = new ImportService();

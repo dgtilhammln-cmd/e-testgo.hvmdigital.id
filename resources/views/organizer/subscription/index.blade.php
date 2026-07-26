@@ -1,0 +1,284 @@
+@extends('layouts.app')
+
+@section('title', 'Langganan & Tagihan — Organizer')
+@section('page-title', 'Langganan & Tagihan')
+
+@section('content')
+<style>
+    .pricing-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    .pricing-header h2 {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--color-text-primary);
+        margin-bottom: 12px;
+    }
+    .pricing-header p {
+        font-size: 15px;
+        color: var(--color-text-secondary);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .pricing-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+        align-items: stretch;
+    }
+    
+    @media (max-width: 1024px) {
+        .pricing-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+        .pricing-grid { grid-template-columns: 1fr; }
+    }
+
+    .pricing-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 32px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        transition: 0.3s;
+    }
+    .pricing-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+    }
+    
+    .pricing-card.popular {
+        border: 2px solid var(--color-primary);
+        box-shadow: 0 10px 25px -5px rgba(29, 179, 73, 0.15);
+    }
+    .popular-badge {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, var(--color-primary), #a5cf36);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 4px 12px;
+        border-radius: 20px;
+        letter-spacing: 1px;
+    }
+
+    .plan-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--color-text-primary);
+        margin-bottom: 8px;
+    }
+    .plan-price {
+        font-size: 32px;
+        font-weight: 800;
+        color: var(--color-text-primary);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: baseline;
+    }
+    .plan-price span {
+        font-size: 14px;
+        font-weight: 500;
+        color: var(--color-text-secondary);
+        margin-left: 4px;
+    }
+    .plan-desc {
+        font-size: 13px;
+        color: var(--color-text-secondary);
+        margin-bottom: 24px;
+        line-height: 1.5;
+    }
+
+    .features-list {
+        list-style: none;
+        margin: 0 0 32px 0;
+        padding: 0;
+        flex: 1;
+    }
+    .features-list li {
+        font-size: 13px;
+        color: var(--color-text-primary);
+        margin-bottom: 16px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .features-list li i.fa-check-circle {
+        color: var(--color-primary);
+        font-size: 16px;
+        margin-top: 2px;
+    }
+    .features-list li i.fa-times-circle {
+        color: #cbd5e1;
+        font-size: 16px;
+        margin-top: 2px;
+    }
+    .features-list li.disabled {
+        color: #94a3b8;
+    }
+
+    .btn-plan {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        text-align: center;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+    .btn-primary-plan {
+        background: var(--color-primary);
+        color: #fff;
+    }
+    .btn-primary-plan:hover {
+        background: #16933c;
+    }
+    .btn-outline-plan {
+        background: #fff;
+        color: var(--color-primary);
+        border: 1px solid var(--color-primary);
+    }
+    .btn-outline-plan:hover {
+        background: #f0fdf4;
+    }
+    .btn-current {
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+
+    .current-plan-banner {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px 24px;
+        margin-bottom: 32px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .current-plan-info h4 {
+        margin: 0 0 4px 0;
+        font-size: 15px;
+        color: var(--color-text-primary);
+    }
+    .current-plan-info p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--color-text-secondary);
+    }
+</style>
+
+<div class="current-plan-banner">
+    <div class="current-plan-info">
+        <h4>Paket Anda Saat Ini: <span style="color:var(--color-primary); text-transform:uppercase;">{{ $user->subscription_plan }}</span></h4>
+        <p>Tingkatkan paket Anda untuk mendapatkan lebih banyak kapasitas dan fitur anti-kecurangan.</p>
+    </div>
+</div>
+
+<div class="pricing-header">
+    <h2>Pilih Paket Sesuai Kebutuhan Anda</h2>
+    <p>Harga transparan, tanpa biaya tersembunyi. Skalakan ujian Anda bersama E-TestGo.</p>
+</div>
+
+@if(session('error'))
+    <div class="alert alert-danger" style="margin-bottom: 24px; background: #fef2f2; color: #dc2626; padding: 16px; border-radius: 8px; border: 1px solid #fecaca;">
+        <i class="fas fa-exclamation-circle" style="margin-right: 8px;"></i> {{ session('error') }}
+    </div>
+@endif
+
+<div class="pricing-grid">
+    {{-- FREE --}}
+    <div class="pricing-card">
+        <div class="plan-name">Free</div>
+        <div class="plan-price">Rp 0<span>/ selamanya</span></div>
+        <div class="plan-desc">Cocok untuk mencoba sistem atau event skala sangat kecil.</div>
+        
+        <ul class="features-list">
+            <li><i class="fas fa-check-circle"></i> Maksimal 2 Event</li>
+            <li><i class="fas fa-check-circle"></i> Maksimal 10 Peserta</li>
+            <li><i class="fas fa-check-circle"></i> Sistem Penilaian Otomatis</li>
+            <li class="disabled"><i class="fas fa-times-circle"></i> Fitur Anti-Kecurangan</li>
+            <li class="disabled"><i class="fas fa-times-circle"></i> White-label Domain</li>
+        </ul>
+
+        @if($user->subscription_plan === 'free')
+            <button class="btn-plan btn-current">Paket Saat Ini</button>
+        @else
+            <button class="btn-plan btn-current" disabled>Tidak Tersedia</button>
+        @endif
+    </div>
+
+    {{-- STARTER --}}
+    <div class="pricing-card">
+        <div class="plan-name">Starter</div>
+        <div class="plan-price">Rp 99K<span>/ bulan</span></div>
+        <div class="plan-desc">Ideal untuk sekolah atau lembaga bimbingan belajar menengah.</div>
+        
+        <ul class="features-list">
+            <li><i class="fas fa-check-circle"></i> Maksimal 5 Event</li>
+            <li><i class="fas fa-check-circle"></i> Maksimal 50 Peserta</li>
+            <li><i class="fas fa-check-circle"></i> Sistem Penilaian Otomatis</li>
+            <li><i class="fas fa-check-circle"></i> Fitur Anti-Kecurangan</li>
+            <li class="disabled"><i class="fas fa-times-circle"></i> White-label Domain</li>
+        </ul>
+
+        @if($user->subscription_plan === 'starter')
+            <button class="btn-plan btn-current">Paket Saat Ini</button>
+        @else
+            <a href="https://wa.me/6285179982373?text=Halo%20Admin%2C%20saya%20ingin%20upgrade%20akun%20E-TestGo%20saya%20ke%20paket%20STARTER.%0A%0AEmail%3A%20{{ $user->email }}" target="_blank" class="btn-plan btn-outline-plan">Upgrade ke Starter</a>
+        @endif
+    </div>
+
+    {{-- PRO --}}
+    <div class="pricing-card popular">
+        <div class="popular-badge">Paling Populer</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">Rp 299K<span>/ bulan</span></div>
+        <div class="plan-desc">Solusi lengkap untuk event berskala besar tanpa batasan.</div>
+        
+        <ul class="features-list">
+            <li><i class="fas fa-check-circle"></i> <strong style="color:var(--color-primary)">Unlimited</strong> Event</li>
+            <li><i class="fas fa-check-circle"></i> <strong style="color:var(--color-primary)">Unlimited</strong> Peserta</li>
+            <li><i class="fas fa-check-circle"></i> Sistem Penilaian Otomatis</li>
+            <li><i class="fas fa-check-circle"></i> Fitur Anti-Kecurangan</li>
+            <li class="disabled"><i class="fas fa-times-circle"></i> White-label Domain</li>
+        </ul>
+
+        @if($user->subscription_plan === 'pro')
+            <button class="btn-plan btn-current">Paket Saat Ini</button>
+        @else
+            <a href="https://wa.me/6285179982373?text=Halo%20Admin%2C%20saya%20ingin%20upgrade%20akun%20E-TestGo%20saya%20ke%20paket%20PRO.%0A%0AEmail%3A%20{{ $user->email }}" target="_blank" class="btn-plan btn-primary-plan">Upgrade ke Pro</a>
+        @endif
+    </div>
+
+    {{-- CUSTOM --}}
+    <div class="pricing-card">
+        <div class="plan-name">Custom</div>
+        <div class="plan-price">Kontak<span> Kami</span></div>
+        <div class="plan-desc">Untuk instansi dengan kebutuhan khusus dan branding mandiri.</div>
+        
+        <ul class="features-list">
+            <li><i class="fas fa-check-circle"></i> <strong style="color:var(--color-primary)">Unlimited</strong> Event</li>
+            <li><i class="fas fa-check-circle"></i> <strong style="color:var(--color-primary)">Unlimited</strong> Peserta</li>
+            <li><i class="fas fa-check-circle"></i> Sistem Penilaian Otomatis</li>
+            <li><i class="fas fa-check-circle"></i> Fitur Anti-Kecurangan</li>
+            <li><i class="fas fa-check-circle"></i> White-label Domain / Server</li>
+        </ul>
+
+        <a href="https://wa.me/6285179982373?text=Halo%20Admin%2C%20saya%20tertarik%20dengan%20paket%20CUSTOM%20E-TestGo.%20Bisa%20berdiskusi%20lebih%20lanjut%3F" target="_blank" class="btn-plan btn-outline-plan">Hubungi Kami</a>
+    </div>
+</div>
+
+@endsection

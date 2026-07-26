@@ -13,7 +13,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name', 'institution_name', 'phone', 'email', 'participant_id', 'password', 'role', 'is_active', 'last_login_at',
-        'last_seen_at', 'avatar_path',
+        'last_seen_at', 'avatar_path', 'subscription_plan', 'subscription_expires_at',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -24,6 +24,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
             'last_seen_at' => 'datetime',
+            'subscription_expires_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
         ];
@@ -43,6 +44,29 @@ class User extends Authenticatable
     public function isSuperAdmin()
     {
         return $this->role === 'superadmin';
+    }
+
+    public function getMaxEvents(): int
+    {
+        return match ($this->subscription_plan) {
+            'custom', 'pro' => 999999,
+            'starter' => 5,
+            default => 2, // free
+        };
+    }
+
+    public function getMaxParticipants(): int
+    {
+        return match ($this->subscription_plan) {
+            'custom', 'pro' => 999999,
+            'starter' => 50,
+            default => 10, // free
+        };
+    }
+
+    public function hasAntiCheat(): bool
+    {
+        return in_array($this->subscription_plan, ['starter', 'pro', 'custom']);
     }
 
     public function isOnline(): bool

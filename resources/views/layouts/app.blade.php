@@ -376,6 +376,9 @@
                     <a href="{{ route('organizer.leaderboard') }}" class="nav-item {{ request()->routeIs('organizer.leaderboard') ? 'active' : '' }}">
                         <i class="fas fa-trophy"></i> Leaderboard
                     </a>
+                    <a href="{{ route('organizer.upgrade') }}" class="nav-item {{ request()->routeIs('organizer.upgrade') ? 'active' : '' }}" style="color:var(--color-primary);">
+                        <i class="fas fa-crown" style="color:#d97706;"></i> Langganan & Tagihan
+                    </a>
                     
                     <div style="margin: 20px 0 8px 16px; font-size: 11px; font-weight: 800; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 1px;">Laporan</div>
                     <a href="{{ route('organizer.tickets.index') }}" class="nav-item {{ request()->routeIs('organizer.tickets.*') ? 'active' : '' }}">

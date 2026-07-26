@@ -98,8 +98,12 @@ Route::middleware('auth')->prefix('api/notifications')->name('notifications.')->
 Route::middleware(['auth', 'organizer'])->prefix('organizer')->name('organizer.')->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\Organizer\DashboardController::class, 'index'])->name('dashboard');
     Route::get('/statistik', [App\Http\Controllers\Organizer\StatisticController::class, 'index'])->name('statistik.index');
-    Route::get('/artikel', function() { return view('organizer.upgrade', ['feature' => 'Artikel']); })->name('artikel.index');
-    Route::get('/anggota', function() { return view('organizer.upgrade', ['feature' => 'Anggota']); })->name('anggota.index');
+    Route::get('/upgrade', [App\Http\Controllers\Organizer\SubscriptionController::class, 'index'])->name('upgrade');
+    
+    // Redirect old placeholders to new upgrade page
+    Route::get('/artikel', function() { return redirect()->route('organizer.upgrade'); })->name('artikel.index');
+    Route::get('/anggota', function() { return redirect()->route('organizer.upgrade'); })->name('anggota.index');
+    
     Route::resource('landing-images', Organizer\LandingImageController::class)->only(['index', 'store', 'destroy']);
 
     // Events
@@ -201,6 +205,7 @@ Route::middleware(['auth', 'superadmin'])->prefix('superadmin')->name('superadmi
     // Organizer Management
     Route::get('organizers', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'index'])->name('organizers.index');
     Route::get('organizers/{organizer}', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'show'])->name('organizers.show');
+    Route::put('organizers/{organizer}', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'update'])->name('organizers.update');
     Route::get('events', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'allEvents'])->name('events.all');
 });
 
