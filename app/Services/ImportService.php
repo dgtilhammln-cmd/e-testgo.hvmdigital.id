@@ -78,6 +78,7 @@ class ImportService
                 $user = $existingUser ?? User::create([
                     'name' => $name,
                     'participant_id' => $participantId,
+                    'phone' => trim($row['wa_number'] ?? ''),
                     'password' => Hash::make($accessCode),
                     'role' => 'participant',
                     'is_active' => true,
@@ -87,6 +88,7 @@ class ImportService
                     // Update password jika user sudah ada tapi belum di event ini
                     $user->update([
                         'name' => $name,
+                        'phone' => trim($row['wa_number'] ?? '') ?: $existingUser->phone,
                         'password' => Hash::make($accessCode),
                     ]);
                 }
@@ -108,6 +110,7 @@ class ImportService
                     'participant_id' => $participantId,
                     'name' => $name,
                     'access_code' => $accessCode,
+                    'wa_number' => trim($row['wa_number'] ?? ''),
                     'institution' => trim($row['institution'] ?? ''),
                 ];
 

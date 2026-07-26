@@ -155,7 +155,7 @@
                 // Convert watch URL to embed URL
                 preg_match('/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([\w-]+)/', $ytUrl, $matches);
                 $ytEmbedId = $matches[1] ?? null;
-                $ytEmbedUrl = $ytEmbedId ? "https://www.youtube.com/embed/{$ytEmbedId}?enablejsapi=1&rel=0" : $ytUrl;
+                $ytEmbedUrl = $ytEmbedId ? "https://www.youtube.com/embed/{$ytEmbedId}?enablejsapi=1&rel=0&controls=0&modestbranding=1" : $ytUrl;
             @endphp
             <div class="mobile-p-4 mobile-center" style="padding:16px 28px;background:linear-gradient(135deg,#fef2f2,#fff5f5);border-top:1px solid #fecaca;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
                 <div style="display:flex;align-items:center;gap:12px;">
@@ -574,7 +574,7 @@ function previewAvatar(input) {
 {{-- YouTube Tutorial Popup Modal --}}
 <div id="ytModal" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);align-items:center;justify-content:center;flex-direction:column;gap:16px;">
     {{-- Top bar --}}
-    <div style="width:100%;max-width:900px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="width:100%;max-width:900px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
         <div style="display:flex;align-items:center;gap:10px;">
             <div style="width:36px;height:36px;background:#ef4444;border-radius:10px;display:flex;align-items:center;justify-content:center;">
                 <i class="fab fa-youtube" style="color:#fff;font-size:18px;"></i>
@@ -585,13 +585,13 @@ function previewAvatar(input) {
             </div>
         </div>
         <div style="display:flex;gap:10px;align-items:center;">
-            <button id="ytSkipBtn" onclick="closeYtModal()" style="display:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 18px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;transition:.2s;" onmouseover="this.style.background='rgba(255,255,255,.2)'" onmouseout="this.style.background='rgba(255,255,255,.1)'">
+            <button id="ytSkipBtn" onclick="closeYtModal()" style="display:none;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;transition:.2s;white-space:nowrap;" onmouseover="this.style.background='rgba(255,255,255,.2)'" onmouseout="this.style.background='rgba(255,255,255,.1)'">
                 <i class="fas fa-forward" style="margin-right:6px;"></i>Lewati Video
             </button>
-            <button id="ytCloseBtn" onclick="closeYtModal()" style="display:none;width:40px;height:40px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;font-size:16px;cursor:pointer;transition:.2s;" onmouseover="this.style.background='rgba(239,68,68,.5)'" onmouseout="this.style.background='rgba(255,255,255,.1)'" title="Tutup (ESC)">
+            <button id="ytCloseBtn" onclick="closeYtModal()" style="display:none;width:36px;height:36px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;font-size:16px;cursor:pointer;transition:.2s;flex-shrink:0;" onmouseover="this.style.background='rgba(239,68,68,.5)'" onmouseout="this.style.background='rgba(255,255,255,.1)'" title="Tutup (ESC)">
                 <i class="fas fa-times"></i>
             </button>
-            <button id="ytMustWatchLabel" style="display:none;background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.4);color:#fca5a5;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:default;">
+            <button id="ytMustWatchLabel" style="display:none;background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.4);color:#fca5a5;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:700;cursor:default;white-space:nowrap;">
                 <i class="fas fa-lock" style="margin-right:6px;"></i>Wajib Ditonton
             </button>
         </div>
@@ -623,8 +623,16 @@ function openYtModal(embedUrl, skippable) {
     ytModalOpen = true;
 
     if (skippable) {
-        document.getElementById('ytSkipBtn').style.display = 'inline-flex';
-        document.getElementById('ytCloseBtn').style.display = 'inline-flex';
+        const skipBtn = document.getElementById('ytSkipBtn');
+        skipBtn.style.display = 'flex';
+        skipBtn.style.alignItems = 'center';
+        skipBtn.style.justifyContent = 'center';
+
+        const closeBtn = document.getElementById('ytCloseBtn');
+        closeBtn.style.display = 'flex';
+        closeBtn.style.alignItems = 'center';
+        closeBtn.style.justifyContent = 'center';
+
         document.getElementById('ytMustWatchLabel').style.display = 'none';
         document.getElementById('ytCountdownWrap').style.display = 'none';
     } else {
@@ -644,7 +652,11 @@ function openYtModal(embedUrl, skippable) {
                 clearInterval(ytCountdownInterval);
                 document.getElementById('ytCountdownWrap').style.display = 'none';
                 document.getElementById('ytMustWatchLabel').style.display = 'none';
-                document.getElementById('ytCloseBtn').style.display = 'inline-flex';
+                
+                const closeBtn = document.getElementById('ytCloseBtn');
+                closeBtn.style.display = 'flex';
+                closeBtn.style.alignItems = 'center';
+                closeBtn.style.justifyContent = 'center';
             }
         }, 1000);
     }

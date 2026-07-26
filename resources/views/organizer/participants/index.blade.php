@@ -18,6 +18,7 @@
                         <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">participant_id</th>
                         <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">name</th>
                         <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">access_code</th>
+                        <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">wa_number</th>
                         <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">institution</th>
                         <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">grade</th>
                         <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">major</th>
@@ -28,6 +29,7 @@
                         <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">P001</td>
                         <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">Ahmad Subarjo</td>
                         <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">AC-AHM123</td>
+                        <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">081234567890</td>
                         <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">SMAN 1 SBY</td>
                         <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">12</td>
                         <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">IPA</td>
@@ -35,10 +37,13 @@
                 </tbody>
             </table>
         </div>
-        <ul style="font-size:12px;color:var(--color-text-tertiary);margin-top:12px;padding-left:16px;line-height:1.6;">
-            <li><strong>participant_id</strong> dan <strong>name</strong> wajib diisi. Kolom lainnya opsional.</li>
-            <li>Kosongkan <strong>access_code</strong> jika ingin sistem *generate* otomatis.</li>
-        </ul>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+            <ul style="font-size:12px;color:var(--color-text-tertiary);margin-top:12px;padding-left:16px;line-height:1.6;">
+                <li><strong>participant_id</strong> dan <strong>name</strong> wajib diisi. Kolom lainnya opsional.</li>
+                <li>Kosongkan <strong>access_code</strong> jika ingin sistem *generate* otomatis.</li>
+            </ul>
+            <a href="{{ route('organizer.participants.export-template', $event) }}" class="btn btn-secondary btn-sm"><i class="fas fa-file-download"></i> Download Template</a>
+        </div>
     </div>
     <form method="POST" action="{{ route('organizer.participants.import', $event) }}" enctype="multipart/form-data" class="flex items-center gap-4">
         @csrf
@@ -103,7 +108,7 @@
             <table>
                 <thead><tr>
                     <th>ID Peserta</th>
-                    <th>Nama</th>
+                    <th>Nama & WA</th>
                     <th>Institusi / Asal</th>
                     <th>Jurusan</th>
                     <th>Kode Akses</th>
@@ -114,7 +119,14 @@
                     @foreach($participants as $p)
                     <tr id="row-{{ $p->id }}">
                         <td style="font-family:monospace;color:var(--color-accent);font-weight:700;">{{ $p->participant_code }}</td>
-                        <td style="color:var(--color-text-primary);font-weight:700">{{ $p->user->name }}</td>
+                        <td>
+                            <div style="color:var(--color-text-primary);font-weight:700">{{ $p->user->name }}</div>
+                            @if($p->user->phone)
+                            <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:2px;">
+                                <i class="fab fa-whatsapp" style="color:#25d366;"></i> {{ $p->user->phone }}
+                            </div>
+                            @endif
+                        </td>
                         <td>{{ $p->institution ?? '—' }}</td>
                         <td>{{ $p->major ?? '—' }}</td>
                         <td>

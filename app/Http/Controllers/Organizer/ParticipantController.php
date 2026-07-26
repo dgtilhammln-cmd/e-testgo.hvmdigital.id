@@ -29,9 +29,9 @@ class ParticipantController extends Controller
         $callback = function () {
             $file = fopen('php://output', 'w');
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF)); // BOM for Excel UTF-8
-            fputcsv($file, ['participant_id', 'name', 'access_code', 'institution', 'grade', 'major']);
-            fputcsv($file, ['MHS001', 'Budi Santoso', '', 'Universitas Indonesia', 'S1', 'Ilmu Komputer']);
-            fputcsv($file, ['MHS002', 'Siti Aminah', 'SITI123', 'Institut Teknologi Bandung', 'S1', 'Sistem Informasi']);
+            fputcsv($file, ['participant_id', 'name', 'access_code', 'wa_number', 'institution', 'grade', 'major']);
+            fputcsv($file, ['MHS001', 'Budi Santoso', '', '081234567890', 'Universitas Indonesia', 'S1', 'Ilmu Komputer']);
+            fputcsv($file, ['MHS002', 'Siti Aminah', 'SITI123', '08987654321', 'Institut Teknologi Bandung', 'S1', 'Sistem Informasi']);
             fclose($file);
         };
 
@@ -64,6 +64,7 @@ class ParticipantController extends Controller
                 'participant_id' => $this->findHeaderIndex($header, ['participant_id', 'id_peserta', 'id peserta', 'no_peserta', 'kode_peserta']),
                 'name' => $this->findHeaderIndex($header, ['name', 'nama', 'nama_peserta', 'nama peserta']),
                 'access_code' => $this->findHeaderIndex($header, ['access_code', 'kode_akses', 'kode akses', 'password']),
+                'wa_number' => $this->findHeaderIndex($header, ['wa_number', 'no_wa', 'no wa', 'whatsapp', 'nomor_wa', 'nomor wa', 'phone', 'telepon']),
                 'institution' => $this->findHeaderIndex($header, ['institution', 'institusi', 'asal', 'sekolah', 'universitas']),
                 'grade' => $this->findHeaderIndex($header, ['grade', 'kelas', 'tingkat', 'angkatan']),
             ];
@@ -81,6 +82,7 @@ class ParticipantController extends Controller
                     'participant_id' => $row[$headerMap['participant_id']] ?? '',
                     'name' => $row[$headerMap['name']] ?? '',
                     'access_code' => $headerMap['access_code'] !== null ? ($row[$headerMap['access_code']] ?? '') : '',
+                    'wa_number' => $headerMap['wa_number'] !== null ? ($row[$headerMap['wa_number']] ?? '') : '',
                     'institution' => $headerMap['institution'] !== null ? ($row[$headerMap['institution']] ?? '') : '',
                     'grade' => $headerMap['grade'] !== null ? ($row[$headerMap['grade']] ?? '') : '',
                 ];
@@ -125,7 +127,7 @@ class ParticipantController extends Controller
             $file = fopen('php://output', 'w');
             // BOM for Excel UTF-8
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($file, ['No', 'ID Peserta', 'Nama', 'Kode Akses', 'Institusi']);
+            fputcsv($file, ['No', 'ID Peserta', 'Nama', 'Kode Akses', 'No WA', 'Institusi']);
 
             foreach ($importLog->access_codes as $i => $row) {
                 fputcsv($file, [
@@ -133,6 +135,7 @@ class ParticipantController extends Controller
                     $row['participant_id'],
                     $row['name'],
                     $row['access_code'],
+                    $row['wa_number'] ?? '',
                     $row['institution'] ?? '',
                 ]);
             }
