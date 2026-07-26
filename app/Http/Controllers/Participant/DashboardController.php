@@ -36,6 +36,7 @@ class DashboardController extends Controller
             ->with(['event.rounds' => function ($query) {
                 $query->orderBy('sequence');
             }, 'examSessions'])
+            ->orderBy('created_at', 'desc')
             ->get();
 
         return view('peserta.dashboard', compact('participants'));

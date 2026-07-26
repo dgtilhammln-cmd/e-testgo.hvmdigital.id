@@ -344,6 +344,14 @@
                     <a href="{{ route('superadmin.events.all') }}" class="nav-item {{ request()->routeIs('superadmin.events.*') ? 'active' : '' }}">
                         <i class="fas fa-calendar-check"></i> Semua Event
                     </a>
+
+                    <div class="nav-group-title" style="font-size:11px;font-weight:800;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:1px;margin:16px 20px 8px;">Master Data</div>
+                    <a href="{{ route('superadmin.master.participants') }}" class="nav-item {{ request()->routeIs('superadmin.master.participants') ? 'active' : '' }}">
+                        <i class="fas fa-user-graduate"></i> Data Peserta
+                    </a>
+                    <a href="{{ route('superadmin.master.questions') }}" class="nav-item {{ request()->routeIs('superadmin.master.questions') ? 'active' : '' }}">
+                        <i class="fas fa-book-open"></i> Data Soal
+                    </a>
                     <div class="nav-group-title" style="font-size:11px;font-weight:800;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:1px;margin:16px 20px 8px;">Kelola Website</div>
                     <a href="{{ route('superadmin.web-settings.hero') }}" class="nav-item {{ request()->routeIs('superadmin.web-settings.hero') ? 'active' : '' }}">
                         <i class="fas fa-paint-brush"></i> Teks Hero
