@@ -250,4 +250,5 @@ Route::middleware(['auth', 'participant'])->prefix('peserta')->name('peserta.')-
     // Contact / Tickets
     Route::get('/tickets', [Participant\TicketController::class, 'index'])->name('tickets.index');
     Route::post('/tickets/store', [Participant\TicketController::class, 'store'])->name('tickets.store');
+    Route::post('/tickets/{ticket}/reply', [Participant\TicketController::class, 'reply'])->name('tickets.reply');
 });

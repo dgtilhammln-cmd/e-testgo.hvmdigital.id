@@ -90,63 +90,70 @@
             </div>
         </div>
 
-        {{-- Thread Body (Messenger Chat Bubbles) --}}
-        <div id="thread-{{ $tidx }}" class="ticket-thread-body" style="display:none;background:{{ $isReplied ? 'var(--color-surface-soft)' : 'var(--color-surface-soft)' }};border-top:1px solid var(--color-border);">
-            <div style="padding:20px 24px 20px 88px;display:flex;flex-direction:column;gap:16px;">
+        {{-- Thread Body (Multi-message chat) --}}
+        <div id="thread-{{ $tidx }}" class="ticket-thread-body" style="display:none;border-top:1px solid var(--color-border);">
 
-                {{-- Sent bubble (aligned right) --}}
-                <div style="display:flex;flex-direction:column;align-items:flex-end;">
-                    <div style="font-size:10px;font-weight:700;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">
-                        Anda · {{ $ticket->created_at->format('d M Y, H:i') }}
-                    </div>
-                    <div style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;padding:14px 18px;border-radius:18px 4px 18px 18px;font-size:13px;line-height:1.7;max-width:75%;box-shadow:0 4px 16px rgba(29,179,73,.2);">
-                        <div style="font-size:10px;font-weight:800;opacity:.8;margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:6px;">
-                            <i class="fas fa-tag" style="margin-right:4px;"></i>{{ $ticket->needs }}
-                        </div>
-                        {!! nl2br(e($ticket->message)) !!}
-                    </div>
-                    <div style="font-size:10px;color:var(--color-text-tertiary);margin-top:5px;">
-                        <i class="fab fa-whatsapp" style="color:#25d366;"></i> WA: {{ $ticket->wa_number }}
-                    </div>
-                </div>
+            {{-- Messages --}}
+            <div style="padding:14px 16px;max-height:360px;overflow-y:auto;background:#f8fafc;display:flex;flex-direction:column;gap:10px;" id="p-msgs-{{ $tidx }}">
 
-                {{-- Reply bubble (aligned left) --}}
-                @if($isReplied)
-                <div style="display:flex;flex-direction:column;align-items:flex-start;">
-                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-                        <div style="width:28px;height:28px;border-radius:50%;background:{{ $isSuper ? 'linear-gradient(135deg,#1d4ed8,#3b82f6)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' }};display:flex;align-items:center;justify-content:center;overflow:hidden;">
-                            @if($isSuper)
-                                <img src="{{ \App\Models\WebSetting::get('site_favicon') ? asset('storage/' . \App\Models\WebSetting::get('site_favicon')) : asset('images/logo.png') }}" style="height:9px;filter:brightness(0) invert(1);">
-                            @else
-                                @if($ticket->organizer && $ticket->organizer->getAvatarUrl())
-                                    <img src="{{ $ticket->organizer->getAvatarUrl() }}" style="width:100%;height:100%;object-fit:cover;">
-                                @else
-                                    <i class="fas fa-user-tie" style="color:#fff;font-size:11px;"></i>
-                                @endif
-                            @endif
+                @php $msgList = $ticket->messages; @endphp
+
+                @if($msgList->count() > 0)
+                    @foreach($msgList as $msg)
+                    @php
+                        $isSelf = $msg->sender_role === 'participant';
+                        $senderLabel = $isSelf ? 'Anda' : ($isSuper ? 'E-TestGo' : 'Penyelenggara');
+                        $time = $msg->created_at->format('d M, H:i');
+                    @endphp
+                    <div style="display:flex;flex-direction:column;align-items:{{ $isSelf ? 'flex-end' : 'flex-start' }};">
+                        <div style="font-size:10px;color:#94a3b8;margin-bottom:3px;font-weight:600;">{{ $senderLabel }} · {{ $time }}</div>
+                        <div style="max-width:78%;padding:10px 14px;border-radius:{{ $isSelf ? '14px 4px 14px 14px' : '4px 14px 14px 14px' }};font-size:13px;line-height:1.6;word-break:break-word;
+                            {{ $isSelf ? 'background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;box-shadow:0 4px 12px rgba(29,179,73,.18);' : 'background:#fff;border:1px solid #e2e8f0;color:var(--color-text-primary);' }}">
+                            {!! nl2br(e($msg->body)) !!}
                         </div>
-                        <span style="font-size:10px;font-weight:700;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.5px;">
-                            {{ $isSuper ? 'E-TestGo' : 'Penyelenggara' }} · {{ $ticket->replied_at?->format('d M Y, H:i') }}
-                        </span>
                     </div>
-                    <div style="background:#fff;border:1px solid var(--color-border);color:var(--color-text-primary);padding:14px 18px;border-radius:4px 18px 18px 18px;font-size:13px;line-height:1.7;max-width:75%;box-shadow:0 2px 8px rgba(0,0,0,.06);">
-                        {!! nl2br(e($ticket->reply)) !!}
-                    </div>
-                </div>
+                    @endforeach
                 @else
-                {{-- Typing indicator / waiting --}}
-                <div style="display:flex;align-items:center;gap:10px;padding:12px 16px;background:#fff;border:1px solid var(--color-border);border-radius:12px;align-self:flex-start;max-width:75%;">
-                    <div style="display:flex;gap:4px;align-items:center;">
-                        <span style="width:8px;height:8px;border-radius:50%;background:var(--color-text-tertiary);animation:dot-bounce 1.4s infinite .0s;"></span>
-                        <span style="width:8px;height:8px;border-radius:50%;background:var(--color-text-tertiary);animation:dot-bounce 1.4s infinite .2s;"></span>
-                        <span style="width:8px;height:8px;border-radius:50%;background:var(--color-text-tertiary);animation:dot-bounce 1.4s infinite .4s;"></span>
+                    {{-- Fallback for old tickets without ticket_messages --}}
+                    <div style="display:flex;flex-direction:column;align-items:flex-end;">
+                        <div style="font-size:10px;color:#94a3b8;margin-bottom:3px;font-weight:600;">Anda · {{ $ticket->created_at->format('d M, H:i') }}</div>
+                        <div style="max-width:78%;padding:10px 14px;border-radius:14px 4px 14px 14px;font-size:13px;line-height:1.6;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;box-shadow:0 4px 12px rgba(29,179,73,.18);">
+                            {!! nl2br(e($ticket->message)) !!}
+                        </div>
                     </div>
-                    <span style="font-size:12px;color:var(--color-text-secondary);">{{ $isSuper ? 'Tim E-TestGo' : 'Penyelenggara' }} akan segera merespons via WA</span>
-                </div>
+                    @if($ticket->reply)
+                    <div style="display:flex;flex-direction:column;align-items:flex-start;">
+                        <div style="font-size:10px;color:#94a3b8;margin-bottom:3px;font-weight:600;">{{ $isSuper ? 'E-TestGo' : 'Penyelenggara' }} · {{ $ticket->replied_at?->format('d M, H:i') }}</div>
+                        <div style="max-width:78%;padding:10px 14px;border-radius:4px 14px 14px 14px;font-size:13px;line-height:1.6;background:#fff;border:1px solid #e2e8f0;color:var(--color-text-primary);">
+                            {!! nl2br(e($ticket->reply)) !!}
+                        </div>
+                    </div>
+                    @else
+                    <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;align-self:flex-start;">
+                        <div style="display:flex;gap:3px;">
+                            <span style="width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:dot-bounce 1.4s infinite .0s;"></span>
+                            <span style="width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:dot-bounce 1.4s infinite .2s;"></span>
+                            <span style="width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:dot-bounce 1.4s infinite .4s;"></span>
+                        </div>
+                        <span style="font-size:12px;color:#64748b;">{{ $isSuper ? 'Tim E-TestGo' : 'Penyelenggara' }} akan segera merespons</span>
+                    </div>
+                    @endif
                 @endif
 
             </div>
+
+            {{-- Reply bar --}}
+            <div style="padding:10px 14px;border-top:1px solid var(--color-border);background:#fff;">
+                <form action="{{ route('peserta.tickets.reply', $ticket) }}" method="POST" style="display:flex;gap:8px;align-items:flex-end;">
+                    @csrf
+                    <textarea name="body" rows="2" required placeholder="Ketik pesan lanjutan..." style="flex:1;padding:9px 12px;border:1px solid var(--color-border);border-radius:12px;font-size:13px;font-family:inherit;resize:none;outline:none;box-sizing:border-box;transition:border .2s;" onfocus="this.style.borderColor='var(--color-primary)'" onblur="this.style.borderColor='var(--color-border)'"></textarea>
+                    <button type="submit" style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;border-radius:12px;padding:10px 14px;cursor:pointer;flex-shrink:0;font-size:14px;">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
         </div>
+
     </div>
     @empty
     <div style="text-align:center;padding:72px 40px;">

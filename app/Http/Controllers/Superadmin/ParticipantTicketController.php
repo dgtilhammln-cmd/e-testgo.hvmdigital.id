@@ -4,20 +4,14 @@ namespace App\Http\Controllers\Superadmin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ParticipantTicket;
+use App\Models\TicketMessage;
 use Illuminate\Http\Request;
 
 class ParticipantTicketController extends Controller
 {
     public function index()
     {
-        $tickets = ParticipantTicket::with(['organizer:id,name', 'event:id,name', 'sender:id,name'])
-            ->where('recipient_type', 'superadmin')
-            ->orWhereNull('recipient_type')
-            ->latest()
-            ->paginate(20);
-
-        // Actually show all tickets to superadmin
-        $tickets = ParticipantTicket::with(['organizer:id,name', 'event:id,name', 'sender:id,name'])
+        $tickets = ParticipantTicket::with(['organizer:id,name', 'event:id,name', 'sender:id,name', 'messages.sender'])
             ->latest()
             ->paginate(20);
 
@@ -27,19 +21,26 @@ class ParticipantTicketController extends Controller
     public function close(ParticipantTicket $ticket)
     {
         $ticket->update(['status' => 'closed']);
-        return back()->with('success', 'Tiket kendala berhasil ditutup.');
+        return back()->with('success', 'Percakapan berhasil ditutup.');
     }
 
     public function reply(Request $request, ParticipantTicket $ticket)
     {
-        $request->validate(['reply' => 'required|string|max:2000']);
+        $request->validate(['body' => 'required|string|max:3000']);
 
-        $ticket->update([
-            'reply'      => $request->reply,
-            'replied_at' => now(),
-            'status'     => 'closed',
+        TicketMessage::create([
+            'ticket_id'   => $ticket->id,
+            'sender_id'   => auth()->id(),
+            'sender_role' => 'superadmin',
+            'body'        => $request->body,
         ]);
 
-        return back()->with('success', 'Balasan berhasil dikirim.');
+        $ticket->update([
+            'reply'      => $request->body,
+            'replied_at' => now(),
+            'status'     => 'open',
+        ]);
+
+        return back()->with('success', 'Balasan terkirim.');
     }
 }

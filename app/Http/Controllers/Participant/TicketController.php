@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Participant;
 
 use App\Http\Controllers\Controller;
 use App\Models\ParticipantTicket;
+use App\Models\TicketMessage;
 use Illuminate\Http\Request;
 
 class TicketController extends Controller
@@ -15,7 +16,7 @@ class TicketController extends Controller
     {
         $user = auth()->user();
         $tickets = ParticipantTicket::where('user_id', $user->id)
-            ->with(['event:id,name'])
+            ->with(['event:id,name', 'messages.sender'])
             ->latest()
             ->get();
 
@@ -43,7 +44,7 @@ class TicketController extends Controller
             }
         }
 
-        ParticipantTicket::create([
+        $ticket = ParticipantTicket::create([
             'user_id'        => auth()->id(),
             'name'           => $request->name,
             'wa_number'      => $request->wa_number,
@@ -55,6 +56,37 @@ class TicketController extends Controller
             'recipient_type' => $request->recipient_type,
         ]);
 
+        // Save first message to ticket_messages table
+        TicketMessage::create([
+            'ticket_id'   => $ticket->id,
+            'sender_id'   => auth()->id(),
+            'sender_role' => 'participant',
+            'body'        => $request->message,
+        ]);
+
         return response()->json(['success' => true, 'redirect' => null]);
+    }
+
+    /**
+     * Peserta reply back to organizer/superadmin on an existing ticket
+     */
+    public function reply(Request $request, ParticipantTicket $ticket)
+    {
+        abort_if($ticket->user_id !== auth()->id(), 403);
+        $request->validate(['body' => 'required|string|max:3000']);
+
+        TicketMessage::create([
+            'ticket_id'   => $ticket->id,
+            'sender_id'   => auth()->id(),
+            'sender_role' => 'participant',
+            'body'        => $request->body,
+        ]);
+
+        // Re-open ticket if it was closed
+        if ($ticket->status === 'closed') {
+            $ticket->update(['status' => 'open']);
+        }
+
+        return back()->with('success', 'Pesan terkirim.');
     }
 }

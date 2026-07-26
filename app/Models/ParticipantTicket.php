@@ -41,4 +41,14 @@ class ParticipantTicket extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function messages()
+    {
+        return $this->hasMany(TicketMessage::class, 'ticket_id')->orderBy('created_at');
+    }
+
+    public function hasReplied(): bool
+    {
+        return $this->messages()->where('sender_role', '!=', 'participant')->exists();
+    }
 }
