@@ -68,7 +68,7 @@
                         </span>
                     @endif
                     @if($isReplied)
-                        <span style="background:#eff6ff;color:#1d4ed8;font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;">
+                        <span style="background:#dcfce7;color:#16a34a;font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;">
                             <i class="fas fa-reply" style="margin-right:2px;"></i>Ada Balasan
                         </span>
                     @endif

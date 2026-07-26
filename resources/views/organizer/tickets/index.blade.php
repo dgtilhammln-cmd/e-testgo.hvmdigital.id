@@ -31,6 +31,7 @@
         {{-- Ticket header --}}
         <div class="ticket-header" data-target="org-thread-{{ $ticket->id }}"
             style="padding:20px 24px;display:flex;gap:16px;align-items:flex-start;cursor:pointer;transition:background .15s;position:relative;"
+            onclick="toggleTicket(this)"
             onmouseover="this.style.background='var(--color-surface-hover)'" onmouseout="this.style.background='transparent'">
 
             {{-- Status dot / avatar --}}
@@ -45,12 +46,12 @@
                     @if($isOpen && !$isReplied)
                         <span style="background:#fefce8;color:#ca8a04;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;border:1px solid #fef08a;"><i class="fas fa-circle" style="font-size:6px;margin-right:3px;"></i>Open</span>
                     @elseif($isReplied)
-                        <span style="background:#eff6ff;color:#1d4ed8;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;border:1px solid #bfdbfe;"><i class="fas fa-reply" style="margin-right:3px;"></i>Dibalas</span>
+                        <span style="background:#f0fdf4;color:#16a34a;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;border:1px solid #bbf7d0;"><i class="fas fa-reply" style="margin-right:3px;"></i>Dibalas</span>
                     @else
-                        <span style="background:#f1f5f9;color:#64748b;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;border:1px solid #e2e8f0;"><i class="fas fa-check" style="margin-right:3px;"></i>Closed</span>
+                        <span style="background:#f1f5f9;color:#64748b;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;border:1px solid #e2e8f0;"><i class="fas fa-check" style="margin-right:3px;"></i>Selesai</span>
                     @endif
                     @if($isSuper)
-                        <span style="background:#ede9fe;color:#7c3aed;padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;border:1px solid #c4b5fd;"><i class="fas fa-shield-alt" style="margin-right:3px;"></i>Dikirim ke Platform</span>
+                        <span style="background:#f0fdf4;color:var(--color-primary);padding:3px 10px;border-radius:100px;font-size:10px;font-weight:700;border:1px solid #bbf7d0;"><img src="{{ \App\Models\WebSetting::get('site_favicon') ? asset('storage/' . \App\Models\WebSetting::get('site_favicon')) : asset('images/logo.png') }}" style="height:10px;vertical-align:middle;margin-right:3px;">Dikirim ke E-TestGo</span>
                     @endif
                 </div>
                 <div style="font-size:12px;color:var(--color-text-tertiary);display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px;">
@@ -148,25 +149,30 @@
 
 @push('scripts')
 <script>
+function toggleTicket(header) {
+    const targetId = header.dataset.target;
+    const body = document.getElementById(targetId);
+    const chevron = header.querySelector('.ticket-chevron');
+    if (!body) return;
+    const isOpen = body.style.display === 'flex' || body.style.display === 'block';
+    body.style.display = isOpen ? 'none' : 'block';
+    if (chevron) chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+    const textSpan = header.querySelector('.ticket-btn-text');
+    if (textSpan) textSpan.innerText = isOpen ? 'Buka Pesan' : 'Tutup Pesan';
+    const btnContainer = header.querySelector('.ticket-btn-container');
+    if (btnContainer) {
+        btnContainer.style.background = isOpen ? 'var(--color-surface-hover)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))';
+        btnContainer.style.color = isOpen ? 'var(--color-text-secondary)' : '#fff';
+        btnContainer.style.borderColor = isOpen ? 'var(--color-border)' : 'transparent';
+        if(chevron) chevron.style.color = isOpen ? 'var(--color-text-tertiary)' : '#fff';
+    }
+}
 document.querySelectorAll('.ticket-header').forEach(function(header) {
-    header.addEventListener('click', function() {
-        const targetId = this.dataset.target;
-        const body = document.getElementById(targetId);
-        const chevron = this.querySelector('.ticket-chevron');
-        if (!body) return;
-        const isOpen = body.style.display === 'flex' || body.style.display === 'block';
-        body.style.display = isOpen ? 'none' : 'block';
-        if (chevron) chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
-        const textSpan = this.querySelector('.ticket-btn-text');
-        if (textSpan) textSpan.innerText = isOpen ? 'Buka Pesan' : 'Tutup Pesan';
-        const btnContainer = this.querySelector('.ticket-btn-container');
-        if (btnContainer) {
-            btnContainer.style.background = isOpen ? 'var(--color-surface-hover)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))';
-            btnContainer.style.color = isOpen ? 'var(--color-text-secondary)' : '#fff';
-            btnContainer.style.borderColor = isOpen ? 'var(--color-border)' : 'transparent';
-            if(chevron) chevron.style.color = isOpen ? 'var(--color-text-tertiary)' : '#fff';
-        }
-    });
+    header.addEventListener('click', function() { toggleTicket(this); });
+});
+// Also make the Buka Pesan button not double-trigger
+document.querySelectorAll('.ticket-btn-container').forEach(function(btn) {
+    btn.addEventListener('click', function(e) { e.stopPropagation(); toggleTicket(this.closest('.ticket-header')); });
 });
 </script>
 @endpush
