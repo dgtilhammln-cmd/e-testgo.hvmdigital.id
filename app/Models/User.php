@@ -12,7 +12,7 @@ class User extends Authenticatable
     use HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
-        'name', 'email', 'participant_id', 'password', 'role', 'is_active', 'last_login_at',
+        'name', 'institution_name', 'phone', 'email', 'participant_id', 'password', 'role', 'is_active', 'last_login_at',
         'last_seen_at', 'avatar_path',
     ];
 

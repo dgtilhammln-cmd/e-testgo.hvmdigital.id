@@ -134,6 +134,17 @@
         }
         .form-input::placeholder { color: #cbd5e1; }
 
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        @media (max-width: 640px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
         .btn-submit {
             width: 100%;
             padding: 16px;
@@ -240,41 +251,56 @@
         <form method="POST" action="{{ route('organizer.register.post') }}">
             @csrf
             <div class="form-group">
-                <label class="form-label">Nama Lengkap / Instansi</label>
-                <input type="text" name="name" class="form-input" placeholder="Masukkan nama Anda atau instansi" required value="{{ old('name') }}" autofocus>
+                <label class="form-label">Nama PIC / Pengelola</label>
+                <input type="text" name="name" class="form-input" placeholder="Nama Anda" required value="{{ old('name') }}" autofocus>
             </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Nama Instansi / Sekolah</label>
+                    <input type="text" name="institution_name" class="form-input" placeholder="Contoh: SMA 1 Merdeka" required value="{{ old('institution_name') }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">No. WhatsApp</label>
+                    <input type="text" name="phone" class="form-input" placeholder="0812xxxxxx" required value="{{ old('phone') }}">
+                </div>
+            </div>
+
             <div class="form-group">
                 <label class="form-label">Email Aktif</label>
                 <input type="email" name="email" class="form-input" placeholder="contoh@sekolah.com" required value="{{ old('email') }}">
             </div>
-            <div class="form-group">
-                <label class="form-label">Password</label>
-                <div style="position:relative;">
-                    <input type="password" name="password" id="password-input" class="form-input" placeholder="Minimal 8 karakter" required style="padding-right:48px;">
-                    <button type="button" onclick="togglePassword('password-input', 'eye-icon', 'eye-off-icon')" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94a3b8;padding:4px;display:flex;align-items:center;" title="Tampilkan/Sembunyikan Password">
-                        <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-                        </svg>
-                        <svg id="eye-off-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
-                            <line x1="1" y1="1" x2="23" y2="23"/>
-                        </svg>
-                    </button>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <div style="position:relative;">
+                        <input type="password" name="password" id="password-input" class="form-input" placeholder="Minimal 8 karakter" required style="padding-right:48px;">
+                        <button type="button" onclick="togglePassword('password-input', 'eye-icon', 'eye-off-icon')" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94a3b8;padding:4px;display:flex;align-items:center;" title="Tampilkan/Sembunyikan Password">
+                            <svg id="eye-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <svg id="eye-off-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                <line x1="1" y1="1" x2="23" y2="23"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Konfirmasi Password</label>
-                <div style="position:relative;">
-                    <input type="password" name="password_confirmation" id="password-confirm-input" class="form-input" placeholder="Ketik ulang password" required style="padding-right:48px;">
-                    <button type="button" onclick="togglePassword('password-confirm-input', 'eye-icon-confirm', 'eye-off-icon-confirm')" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94a3b8;padding:4px;display:flex;align-items:center;" title="Tampilkan/Sembunyikan Password">
-                        <svg id="eye-icon-confirm" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-                        </svg>
-                        <svg id="eye-off-icon-confirm" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-                            <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
-                            <line x1="1" y1="1" x2="23" y2="23"/>
-                        </svg>
-                    </button>
+                <div class="form-group">
+                    <label class="form-label">Konfirmasi Password</label>
+                    <div style="position:relative;">
+                        <input type="password" name="password_confirmation" id="password-confirm-input" class="form-input" placeholder="Ketik ulang password" required style="padding-right:48px;">
+                        <button type="button" onclick="togglePassword('password-confirm-input', 'eye-icon-confirm', 'eye-off-icon-confirm')" style="position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#94a3b8;padding:4px;display:flex;align-items:center;" title="Tampilkan/Sembunyikan Password">
+                            <svg id="eye-icon-confirm" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                            <svg id="eye-off-icon-confirm" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+                                <line x1="1" y1="1" x2="23" y2="23"/>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
             
