@@ -131,7 +131,7 @@
     </div>
 
     <div style="margin-top:24px;">{{ $events->links() }}</div>
-
+@endif
 
 <script>
 function toggleMenu(id) {
