@@ -328,13 +328,9 @@
 <body>
     <div class="app-container">
         <aside class="sidebar" id="sidebar">
-            <div class="sidebar-brand">
+            <div class="sidebar-brand" style="justify-content:center; padding: 1rem;">
                 @php $sidebarLogo = \App\Models\WebSetting::get('site_logo'); @endphp
-                <img src="{{ $sidebarLogo ? asset('storage/' . $sidebarLogo) : asset('images/logo.png') }}" alt="Logo">
-                <div class="sidebar-brand-text">
-                    <h2>E-TestGo</h2>
-                    <small>by HVM Digital</small>
-                </div>
+                <img src="{{ $sidebarLogo ? asset('storage/' . $sidebarLogo) : asset('images/logo.png') }}" alt="Logo" style="height: 45px; width: auto;">
             </div>
             <nav class="sidebar-nav">
                 @if(auth()->check() && auth()->user()->isSuperAdmin())

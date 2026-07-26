@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 @section('title', isset($artikel) ? 'Edit Artikel' : 'Tulis Artikel Baru')
 @section('content')
 @php $a = $artikel ?? null; @endphp

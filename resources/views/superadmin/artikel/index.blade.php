@@ -1,4 +1,4 @@
-﻿@extends('layouts.app')
+@extends('layouts.app')
 @section('title', 'Kelola Artikel')
 @section('content')
 <div style="max-width:1100px;margin:0 auto;">
