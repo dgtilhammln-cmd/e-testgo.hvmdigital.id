@@ -1,5 +1,10 @@
 @extends('layouts.app')
 
+@php
+    $user = auth()->user();
+    $hasAvatar = (bool) $user->avatar_path;
+@endphp
+
 @section('title', 'Dashboard Peserta')
 @section('page-title', 'Dashboard Peserta')
 
@@ -142,6 +147,21 @@
                 </a>
             </div>
             @endif
+
+            @if($event->organizer && $event->organizer->is_youtube_tutorial_active && $event->organizer->youtube_tutorial_url)
+            <div class="mobile-p-4 mobile-center" style="padding:16px 28px;background:#fef2f2;border-top:1px solid #fecaca;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <i class="fab fa-youtube" style="font-size:28px;color:#ef4444;"></i>
+                    <div>
+                        <div style="font-weight:800;font-size:14px;color:#991b1b;">Panduan Ujian Penyelenggara</div>
+                        <div style="font-size:12px;color:#b91c1c;">Tonton video panduan ini sebelum Anda memulai ujian.</div>
+                    </div>
+                </div>
+                <a href="{{ $event->organizer->youtube_tutorial_url }}" target="_blank" class="btn btn-sm" style="background:#ef4444;color:#fff;font-weight:700;border:none;box-shadow:0 4px 12px rgba(239,68,68,.2);">
+                    <i class="fas fa-play-circle" style="margin-right:6px;"></i> Tonton Video
+                </a>
+            </div>
+            @endif
         </div>
 
         @if($participant->is_champion)
@@ -262,7 +282,10 @@
                                     <i class="fas fa-play"></i> Lanjutkan
                                 </a>
                             @elseif($isOpen)
-                                <form method="POST" action="{{ route('peserta.exam.start', $round) }}" onsubmit="confirmStart(event, this)">
+                                @php
+                                    $requireAvatar = $event->organizer && $event->organizer->require_participant_avatar;
+                                @endphp
+                                <form method="POST" action="{{ route('peserta.exam.start', $round) }}" onsubmit="confirmStart(event, this, {{ $requireAvatar ? 'true' : 'false' }}, {{ $hasAvatar ? 'true' : 'false' }})">
                                     @csrf
                                     <button type="submit" class="btn btn-primary btn-sm" style="font-weight:700;">
                                         <i class="fas fa-play-circle"></i> Mulai Ujian
@@ -414,8 +437,19 @@ document.querySelectorAll('[data-time]').forEach(el => {
     setInterval(tick, 1000);
 });
 
-function confirmStart(e, form) {
+function confirmStart(e, form, requireAvatar, hasAvatar) {
     e.preventDefault();
+
+    if (requireAvatar && !hasAvatar) {
+        document.getElementById('avatarUploadModal').style.display = 'flex';
+        if (typeof showAlert === 'function') {
+            showAlert('Wajib Foto Profil', 'Penyelenggara mewajibkan Anda untuk mengunggah foto profil terlebih dahulu sebelum dapat memulai ujian.', 'warning');
+        } else {
+            alert('Wajib Foto Profil! Penyelenggara mewajibkan Anda untuk mengunggah foto profil terlebih dahulu.');
+        }
+        return;
+    }
+
     const msg = `<div style="text-align:left;line-height:1.6;font-size:14px;color:var(--color-text-secondary);">
         Mulai ujian sekarang? Timer akan langsung berjalan setelah Anda menekan tombol.<br><br>
         @if($event->getSetting('anti_cheat_enabled', true))

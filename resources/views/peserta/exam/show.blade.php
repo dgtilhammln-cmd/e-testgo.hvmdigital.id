@@ -366,7 +366,6 @@
         }
 
         document.addEventListener('visibilitychange', ()=>{ if(document.hidden) reportViolation('tab_switch'); });
-        window.addEventListener('blur', ()=> reportViolation('window_blur'));
         document.addEventListener('fullscreenchange', ()=>{
             if(!document.fullscreenElement) reportViolation('fullscreen_exit');
         });

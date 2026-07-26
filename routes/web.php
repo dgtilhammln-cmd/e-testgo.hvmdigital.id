@@ -104,6 +104,10 @@ Route::middleware(['auth', 'organizer'])->prefix('organizer')->name('organizer.'
     Route::get('/artikel', function() { return redirect()->route('organizer.upgrade'); })->name('artikel.index');
     Route::get('/anggota', function() { return redirect()->route('organizer.upgrade'); })->name('anggota.index');
     
+    // Settings
+    Route::get('/settings', [App\Http\Controllers\Organizer\SettingsController::class, 'index'])->name('settings.index');
+    Route::post('/settings', [App\Http\Controllers\Organizer\SettingsController::class, 'update'])->name('settings.update');
+
     Route::resource('landing-images', Organizer\LandingImageController::class)->only(['index', 'store', 'destroy']);
 
     // Events

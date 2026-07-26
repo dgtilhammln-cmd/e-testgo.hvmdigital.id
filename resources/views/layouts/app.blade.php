@@ -392,8 +392,13 @@
                     <a href="{{ route('organizer.leaderboard') }}" class="nav-item {{ request()->routeIs('organizer.leaderboard') ? 'active' : '' }}">
                         <i class="fas fa-trophy"></i> Leaderboard
                     </a>
-                    <a href="{{ route('organizer.upgrade') }}" class="nav-item upgrade-nav-item {{ request()->routeIs('organizer.upgrade') ? 'active' : '' }}">
-                        <i class="fas fa-crown"></i> Langganan & Tagihan
+                    <div class="nav-group-title" style="font-size:11px;font-weight:800;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:1px;margin:16px 20px 8px;">Pengaturan</div>
+                    <a href="{{ route('organizer.settings.index') }}" class="nav-item {{ request()->routeIs('organizer.settings.index') ? 'active' : '' }}">
+                        <i class="fas fa-cog"></i> Pengaturan Akun
+                    </a>
+                    
+                    <a href="{{ route('organizer.upgrade') }}" class="nav-item {{ request()->routeIs('organizer.upgrade') ? 'active' : '' }}" style="margin-top:20px;background:linear-gradient(135deg,var(--color-primary),#15803d);color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;gap:8px;box-shadow:0 4px 12px rgba(22,163,74,.2);">
+                        <i class="fas fa-crown" style="color:#fef08a;"></i> Langganan & Tagihan
                     </a>
                     <style>
                         .upgrade-nav-item { color: var(--color-primary); }
