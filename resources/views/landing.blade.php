@@ -480,6 +480,51 @@
     </section>
     @endif
 
+    {{-- LATEST ARTICLES SECTION --}}
+    @if(isset($latestArticles) && $latestArticles->isNotEmpty())
+    <section style="padding:100px 0;background:var(--bg-light);">
+        <div style="max-width:1200px;margin:0 auto;padding:0 24px;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;flex-wrap:wrap;gap:24px;">
+                <div style="max-width:600px;">
+                    <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(29,179,73,0.1);color:var(--grad-start);padding:6px 16px;border-radius:100px;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:16px;">
+                        <i class="fas fa-newspaper"></i> PUSAT INFORMASI
+                    </div>
+                    <h2 style="font-size:clamp(28px,4vw,36px);font-weight:900;color:#0f172a;margin-bottom:12px;letter-spacing:-0.5px;">Berita & Artikel Terbaru</h2>
+                    <p style="font-size:16px;color:#64748b;line-height:1.6;">Dapatkan informasi terkini seputar platform, panduan ujian, dan tips bermanfaat lainnya.</p>
+                </div>
+                <div>
+                    <a href="{{ route('artikel.index') }}" style="display:inline-flex;align-items:center;gap:8px;background:var(--grad-start);color:#fff;padding:12px 24px;border-radius:12px;font-weight:700;text-decoration:none;transition:0.2s;box-shadow:0 8px 16px rgba(29,179,73,0.2);" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 12px 24px rgba(29,179,73,0.3)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 8px 16px rgba(29,179,73,0.2)'">
+                        Lihat Semua Artikel <i class="fas fa-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:32px;">
+                @foreach($latestArticles as $art)
+                <a href="{{ $art->getPublicUrl() }}" style="display:flex;flex-direction:column;background:#fff;border-radius:24px;overflow:hidden;text-decoration:none;border:1px solid rgba(0,0,0,0.05);transition:0.3s;box-shadow:0 4px 12px rgba(0,0,0,0.02);" onmouseover="this.style.transform='translateY(-8px)';this.style.boxShadow='0 20px 40px rgba(0,0,0,0.08)';this.style.borderColor='var(--grad-start)'" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 12px rgba(0,0,0,0.02)';this.style.borderColor='rgba(0,0,0,0.05)'">
+                    <div style="position:relative;aspect-ratio:16/10;overflow:hidden;background:#F8FAFC;">
+                        <span style="position:absolute;top:16px;left:16px;background:rgba(15,23,42,0.8);backdrop-filter:blur(4px);color:#fff;padding:4px 12px;border-radius:50px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;z-index:2;">{{ $art->getCategoryLabel() }}</span>
+                        <img src="{{ $art->getThumbnailUrl() }}" alt="{{ $art->title }}" style="width:100%;height:100%;object-fit:cover;transition:0.5s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                    </div>
+                    <div style="padding:24px;display:flex;flex-direction:column;flex-grow:1;">
+                        <div style="display:flex;align-items:center;gap:12px;font-size:12px;color:#94a3b8;font-weight:500;margin-bottom:12px;">
+                            <span><i class="far fa-calendar-alt"></i> {{ $art->published_at->format('d M Y') }}</span>
+                            <span style="opacity:0.3;">•</span>
+                            <span><i class="far fa-eye"></i> {{ number_format($art->views) }}x dibaca</span>
+                        </div>
+                        <h3 style="font-size:18px;font-weight:800;color:#0f172a;line-height:1.4;margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">{{ $art->title }}</h3>
+                        <p style="font-size:14px;color:#64748b;line-height:1.6;margin-bottom:20px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;flex-grow:1;">{{ Str::limit(strip_tags($art->excerpt ?? $art->content), 120) }}</p>
+                        <div style="color:var(--grad-start);font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;">
+                            Baca Selengkapnya <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+    @endif
+
     {{-- INSTAGRAM FEEDS SECTION --}}
     @if(isset($instagramFeeds) && $instagramFeeds->isNotEmpty())
     <section style="padding:80px 0;background:#fff;overflow:hidden;">

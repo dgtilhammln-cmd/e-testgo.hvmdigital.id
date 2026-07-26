@@ -51,6 +51,9 @@ class LandingController extends Controller
             ->take(3)
             ->get();
 
-        return view('landing', compact('leftImages', 'rightImages', 'featuredEvents', 'footer', 'partners', 'sponsors', 'instagramFeeds', 'hero'));
+        // Latest Articles
+        $latestArticles = \App\Models\Article::published()->orderByDesc('published_at')->take(3)->get();
+
+        return view('landing', compact('leftImages', 'rightImages', 'featuredEvents', 'footer', 'partners', 'sponsors', 'instagramFeeds', 'hero', 'latestArticles'));
     }
 }

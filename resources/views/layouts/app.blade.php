@@ -354,6 +354,9 @@
                     <a href="{{ route('superadmin.web-settings.footer') }}" class="nav-item {{ request()->routeIs('superadmin.web-settings.footer') ? 'active' : '' }}">
                         <i class="fas fa-shoe-prints"></i> Footer & Kontak
                     </a>
+                    <a href="{{ route('superadmin.artikel.index') }}" class="nav-item {{ request()->routeIs('superadmin.artikel.*') ? 'active' : '' }}">
+                        <i class="fas fa-newspaper"></i> Artikel (Blog)
+                    </a>
                 @elseif(auth()->check() && auth()->user()->isOrganizer())
                     <a href="{{ route('organizer.dashboard') }}" class="nav-item {{ request()->routeIs('organizer.dashboard') ? 'active' : '' }}">
                         <i class="fas fa-home"></i> Dashboard

@@ -55,6 +55,10 @@ Route::get('/sitemap.xml', function() {
     return response()->view('sitemap')->header('Content-Type', 'text/xml');
 });
 
+// Public Articles
+Route::get('/artikel', [App\Http\Controllers\ArticleController::class, 'index'])->name('artikel.index');
+Route::get('/artikel/{slug}', [App\Http\Controllers\ArticleController::class, 'show'])->name('artikel.show');
+
 // Public Leaderboard (Standalone)
 Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard.index');
 Route::get('/leaderboard/{event:slug}', [LeaderboardController::class, 'public'])->name('leaderboard.public');
@@ -190,6 +194,9 @@ Route::middleware(['auth', 'superadmin'])->prefix('superadmin')->name('superadmi
 
     // Landing Images (hero carousel)
     Route::resource('landing-images', App\Http\Controllers\Organizer\LandingImageController::class)->only(['index', 'store', 'destroy']);
+
+    // Artikel (Blog)
+    Route::resource('artikel', App\Http\Controllers\Superadmin\ArticleController::class);
 });
 
 // ═══════════════════════════════════════════════
