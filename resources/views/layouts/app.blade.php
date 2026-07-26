@@ -428,7 +428,7 @@
                         <i class="fas fa-trophy"></i> Leaderboard
                     </a>
                     <a href="{{ route('peserta.tickets.index') }}" class="nav-item {{ request()->routeIs('peserta.tickets.*') ? 'active' : '' }}">
-                        <i class="fas fa-comments"></i> Laporan & Kendala
+                        <i class="fas fa-comments"></i> Pesan & Bantuan
                         @php $myOpenTickets = \App\Models\ParticipantTicket::where('user_id', auth()->id())->where('status','open')->count(); @endphp
                         @if($myOpenTickets > 0)
                             <span style="margin-left:auto;font-size:10px;background:#ef4444;color:#fff;padding:2px 6px;border-radius:10px;font-weight:800;">{{ $myOpenTickets }}</span>
@@ -520,7 +520,7 @@
         </button>
 
         {{-- Contact Form --}}
-        <div id="contact-form-card" style="position:absolute;bottom:70px;right:0;width:330px;max-height:80vh;overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.18);border:1px solid var(--color-border);transform-origin:bottom right;transform:scale(0.8);opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.4,0,.2,1);">
+        <div id="contact-form-card" class="contact-card-custom" style="position:absolute;bottom:70px;right:0;width:330px;max-height:calc(100vh - 140px);overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.18);border:1px solid var(--color-border);transform-origin:bottom right;transform:scale(0.8);opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.4,0,.2,1);">
             <div style="background:linear-gradient(135deg,#0f172a,#1e293b);padding:18px 20px;color:#fff;position:relative;border-radius:20px 20px 0 0;">
                 <div style="position:absolute;top:-20px;right:-20px;width:80px;height:80px;background:rgba(255,255,255,.05);border-radius:50%;"></div>
                 <div style="display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;">
@@ -528,7 +528,7 @@
                         <h4 style="font-size:15px;font-weight:800;margin:0 0 3px;display:flex;align-items:center;gap:7px;">
                             <i class="fas fa-headset" style="color:var(--grad-start);"></i> Butuh Bantuan?
                         </h4>
-                        <p style="font-size:11px;color:rgba(255,255,255,.6);margin:0;">Kirim laporan ke penyelenggara atau platform.</p>
+                        <p style="font-size:11px;color:rgba(255,255,255,.6);margin:0;">Kirim pesan ke penyelenggara atau E-TestGo.</p>
                     </div>
                     <a href="{{ route('peserta.tickets.index') }}" title="Lihat Riwayat" style="color:rgba(255,255,255,.6);font-size:13px;text-decoration:none;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='rgba(255,255,255,.6)'">
                         <i class="fas fa-history"></i>
@@ -553,8 +553,8 @@
                             <label style="cursor:pointer;">
                                 <input type="radio" name="recipient_type" value="superadmin" style="display:none;" class="fab-rt-radio">
                                 <div class="fab-rt-card" id="fab-super-card" style="padding:10px 8px;border:2px solid var(--color-border);border-radius:10px;background:var(--color-surface-soft);text-align:center;transition:.2s;font-size:11px;">
-                                    <i class="fas fa-shield-alt" style="color:#3b82f6;font-size:16px;display:block;margin-bottom:4px;"></i>
-                                    <span style="font-weight:700;color:var(--color-text-primary);">Tim Platform</span>
+                                    <img src="{{ asset('assets/images/logo.png') }}" style="height:18px;margin-bottom:4px;display:inline-block;filter:grayscale(100%);opacity:0.6;transition:all .2s;" class="fab-logo-img">
+                                    <span style="font-weight:700;color:var(--color-text-primary);display:block;">E-TestGo</span>
                                 </div>
                             </label>
                         </div>
@@ -601,7 +601,7 @@
                         <textarea name="message" required rows="3" style="width:100%;padding:9px 12px;border:1px solid var(--color-border);border-radius:9px;font-size:12px;font-family:inherit;resize:none;box-sizing:border-box;" placeholder="Tuliskan pesan Anda secara detail..."></textarea>
                     </div>
                     <button type="submit" id="btn-submit-ticket" style="width:100%;padding:11px;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;">
-                        <i class="fas fa-paper-plane"></i> Kirim Laporan
+                        <i class="fas fa-paper-plane"></i> Kirim Pesan
                     </button>
                 </form>
             </div>
@@ -612,6 +612,10 @@
     @keyframes pulse-lp { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
     #contact-widget-container.active #contact-form-card { transform:scale(1);opacity:1;pointer-events:auto; }
     #contact-widget-container.active #contact-fab { transform:rotate(90deg);background:var(--color-surface);color:var(--color-text-primary);box-shadow:0 4px 12px rgba(0,0,0,.1); }
+    .contact-card-custom::-webkit-scrollbar { width: 5px; }
+    .contact-card-custom::-webkit-scrollbar-track { background: transparent; }
+    .contact-card-custom::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .contact-card-custom::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
     </style>
 
     <script>
@@ -644,13 +648,22 @@
             document.getElementById('fab-org-card').style.background = 'var(--color-surface-soft)';
             document.getElementById('fab-super-card').style.borderColor = 'var(--color-border)';
             document.getElementById('fab-super-card').style.background = 'var(--color-surface-soft)';
+            const logoImg = document.querySelector('.fab-logo-img');
+            if (logoImg) {
+                logoImg.style.filter = 'grayscale(100%)';
+                logoImg.style.opacity = '0.6';
+            }
 
             if (this.value === 'organizer' && this.checked) {
                 document.getElementById('fab-org-card').style.borderColor = 'var(--color-primary)';
                 document.getElementById('fab-org-card').style.background = 'linear-gradient(135deg,rgba(29,179,73,.08),rgba(29,179,73,.02))';
             } else if (this.value === 'superadmin' && this.checked) {
-                document.getElementById('fab-super-card').style.borderColor = '#3b82f6';
-                document.getElementById('fab-super-card').style.background = 'linear-gradient(135deg,rgba(59,130,246,.08),rgba(59,130,246,.02))';
+                document.getElementById('fab-super-card').style.borderColor = 'var(--color-primary)';
+                document.getElementById('fab-super-card').style.background = 'linear-gradient(135deg,rgba(29,179,73,.08),rgba(29,179,73,.02))';
+                if (logoImg) {
+                    logoImg.style.filter = 'none';
+                    logoImg.style.opacity = '1';
+                }
             }
         });
     });
@@ -895,7 +908,7 @@ setInterval(fetchNotifications, 60000);
                 <i class="fas fa-trophy"></i><span>Leaderboard</span>
             </a>
             <a href="{{ route('peserta.tickets.index') }}" class="bnav-item {{ request()->routeIs('peserta.tickets.*') ? 'active' : '' }}">
-                <i class="fas fa-comments"></i><span>Laporan</span>
+                <i class="fas fa-comments"></i><span>Pesan</span>
             </a>
         @endif
     </div>

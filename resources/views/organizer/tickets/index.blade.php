@@ -10,10 +10,10 @@
             <h1 style="font-size:24px;font-weight:900;color:#fff;margin-bottom:6px;">Laporan Kendala Peserta</h1>
             <p style="color:rgba(255,255,255,.7);font-size:13px;">Inbox pesan yang dikirimkan peserta kepada Anda.</p>
         </div>
-        <div style="background:rgba(255,255,255,.15);border-radius:14px;padding:12px 20px;text-align:center;">
-            <div style="font-size:24px;font-weight:900;color:#fff;">{{ $tickets->total() }}</div>
-            <div style="font-size:11px;color:rgba(255,255,255,.7);">Total Tiket</div>
-        </div>
+            <div style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:12px 20px;text-align:center;min-width:100px;">
+                <h3 style="font-size:24px;font-weight:900;margin:0;color:#fff;">{{ $tickets->total() }}</h3>
+                <span style="font-size:11px;font-weight:700;color:rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.5px;">Total Pesan</span>
+            </div>
     </div>
 </div>
 
@@ -62,8 +62,10 @@
                     <i class="fas fa-tag"></i> {{ $ticket->needs }}
                 </div>
             </div>
-
-            <i class="fas fa-chevron-down ticket-chevron" style="font-size:11px;color:var(--color-text-tertiary);margin-top:4px;flex-shrink:0;transition:transform .25s;"></i>
+            <div class="ticket-btn-container" style="background:var(--color-surface-hover);padding:8px 14px;border-radius:10px;font-size:11px;font-weight:800;color:var(--color-text-secondary);display:flex;align-items:center;gap:6px;flex-shrink:0;border:1px solid var(--color-border);transition:.2s;">
+                <span class="ticket-btn-text">Buka Pesan</span>
+                <i class="fas fa-chevron-down ticket-chevron" style="font-size:10px;transition:transform .25s;"></i>
+            </div>
         </div>
 
         {{-- Thread Body --}}
@@ -102,7 +104,7 @@
                     @endif
 
                     @if($isOpen)
-                    <form action="{{ route('organizer.tickets.close', $ticket) }}" method="POST" style="display:inline;" data-confirm="Tutup tiket kendala ini?">
+                    <form action="{{ request()->is('superadmin*') ? route('superadmin.tickets.close', $ticket) : route('organizer.tickets.close', $ticket) }}" method="POST" style="display:inline;" data-confirm="Tutup tiket kendala ini?">
                         @csrf
                         <button type="submit" class="btn btn-sm" style="background:var(--color-surface-hover);color:var(--color-text-secondary);border:1px solid var(--color-border);">
                             <i class="fas fa-check"></i> Tandai Selesai
@@ -114,7 +116,7 @@
                 {{-- Reply form (inline) --}}
                 @if(!$isReplied)
                 <div id="reply-form-{{ $ticket->id }}" style="display:none;margin-top:4px;">
-                    <form action="{{ route('organizer.tickets.reply', $ticket) }}" method="POST">
+                    <form action="{{ request()->is('superadmin*') ? route('superadmin.tickets.reply', $ticket) : route('organizer.tickets.reply', $ticket) }}" method="POST">
                         @csrf
                         <div style="margin-bottom:10px;">
                             <textarea name="reply" rows="3" required placeholder="Ketik balasan Anda..." style="width:100%;padding:12px 14px;border:1px solid var(--color-border);border-radius:12px;font-size:13px;font-family:inherit;resize:none;background:#fff;box-sizing:border-box;"></textarea>
@@ -152,9 +154,18 @@ document.querySelectorAll('.ticket-header').forEach(function(header) {
         const body = document.getElementById(targetId);
         const chevron = this.querySelector('.ticket-chevron');
         if (!body) return;
-        const isOpen = body.style.display === 'block';
+        const isOpen = body.style.display === 'flex' || body.style.display === 'block';
         body.style.display = isOpen ? 'none' : 'block';
         if (chevron) chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+        const textSpan = this.querySelector('.ticket-btn-text');
+        if (textSpan) textSpan.innerText = isOpen ? 'Buka Pesan' : 'Tutup Pesan';
+        const btnContainer = this.querySelector('.ticket-btn-container');
+        if (btnContainer) {
+            btnContainer.style.background = isOpen ? 'var(--color-surface-hover)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))';
+            btnContainer.style.color = isOpen ? 'var(--color-text-secondary)' : '#fff';
+            btnContainer.style.borderColor = isOpen ? 'var(--color-border)' : 'transparent';
+            if(chevron) chevron.style.color = isOpen ? 'var(--color-text-tertiary)' : '#fff';
+        }
     });
 });
 </script>

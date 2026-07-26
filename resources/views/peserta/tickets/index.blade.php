@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Laporan Saya')
-@section('page-title', 'Laporan & Kendala Saya')
+@section('title', 'Pesan & Bantuan')
+@section('page-title', 'Pesan & Bantuan')
 
 @section('content')
 
@@ -10,13 +10,13 @@
     <div style="position:absolute;bottom:-20px;left:60px;width:100px;height:100px;background:rgba(255,255,255,.04);border-radius:50%;"></div>
     <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
         <div>
-            <h1 style="font-size:22px;font-weight:900;color:#fff;margin-bottom:4px;"><i class="fas fa-comments" style="margin-right:10px;opacity:.9;"></i>Laporan & Kendala Saya</h1>
-            <p style="color:rgba(255,255,255,.7);font-size:13px;margin:0;">Riwayat pesan yang Anda kirimkan ke penyelenggara atau platform.</p>
+            <h1 style="font-size:22px;font-weight:900;color:#fff;margin-bottom:4px;"><i class="fas fa-comments" style="margin-right:10px;opacity:.9;"></i>Pesan & Bantuan</h1>
+            <p style="color:rgba(255,255,255,.7);font-size:13px;margin:0;">Riwayat pesan yang Anda kirimkan ke penyelenggara atau E-TestGo.</p>
         </div>
         <button onclick="document.getElementById('newTicketModal').style.display='flex'"
             style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:10px 20px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;backdrop-filter:blur(4px);transition:.2s;white-space:nowrap;"
             onmouseover="this.style.background='rgba(255,255,255,.25)'" onmouseout="this.style.background='rgba(255,255,255,.15)'">
-            <i class="fas fa-plus" style="margin-right:8px;"></i>Kirim Laporan Baru
+            <i class="fas fa-plus" style="margin-right:8px;"></i>Kirim Pesan Baru
         </button>
     </div>
 </div>
@@ -41,14 +41,18 @@
 
             {{-- Avatar icon --}}
             <div style="width:48px;height:48px;border-radius:50%;background:{{ $isSuper ? 'linear-gradient(135deg,#1d4ed8,#3b82f6)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px {{ $isSuper ? 'rgba(59,130,246,.3)' : 'rgba(29,179,73,.25)' }};">
-                <i class="{{ $isSuper ? 'fas fa-shield-alt' : 'fas fa-user-tie' }}" style="color:#fff;font-size:18px;"></i>
+                @if($isSuper)
+                    <img src="{{ asset('assets/images/logo.png') }}" style="height:14px;filter:brightness(0) invert(1);">
+                @else
+                    <i class="fas fa-user-tie" style="color:#fff;font-size:18px;"></i>
+                @endif
             </div>
 
             {{-- Text content --}}
             <div style="flex:1;min-width:0;">
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap;">
                     <span style="font-weight:800;font-size:14px;color:var(--color-text-primary);">
-                        {{ $isSuper ? 'Tim Platform (Developer)' : 'Penyelenggara Event' }}
+                        {{ $isSuper ? 'E-TestGo' : 'Penyelenggara Event' }}
                     </span>
                     @if(!$isOpen)
                         <span style="background:#dcfce7;color:#16a34a;font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;">
@@ -107,10 +111,14 @@
                 <div style="display:flex;flex-direction:column;align-items:flex-start;">
                     <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
                         <div style="width:28px;height:28px;border-radius:50%;background:{{ $isSuper ? 'linear-gradient(135deg,#1d4ed8,#3b82f6)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' }};display:flex;align-items:center;justify-content:center;">
-                            <i class="{{ $isSuper ? 'fas fa-shield-alt' : 'fas fa-user-tie' }}" style="color:#fff;font-size:11px;"></i>
+                            @if($isSuper)
+                                <img src="{{ asset('assets/images/logo.png') }}" style="height:9px;filter:brightness(0) invert(1);">
+                            @else
+                                <i class="fas fa-user-tie" style="color:#fff;font-size:11px;"></i>
+                            @endif
                         </div>
                         <span style="font-size:10px;font-weight:700;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.5px;">
-                            {{ $isSuper ? 'Tim Platform' : 'Penyelenggara' }} · {{ $ticket->replied_at?->format('d M Y, H:i') }}
+                            {{ $isSuper ? 'E-TestGo' : 'Penyelenggara' }} · {{ $ticket->replied_at?->format('d M Y, H:i') }}
                         </span>
                     </div>
                     <div style="background:#fff;border:1px solid var(--color-border);color:var(--color-text-primary);padding:14px 18px;border-radius:4px 18px 18px 18px;font-size:13px;line-height:1.7;max-width:75%;box-shadow:0 2px 8px rgba(0,0,0,.06);">
@@ -125,7 +133,7 @@
                         <span style="width:8px;height:8px;border-radius:50%;background:var(--color-text-tertiary);animation:dot-bounce 1.4s infinite .2s;"></span>
                         <span style="width:8px;height:8px;border-radius:50%;background:var(--color-text-tertiary);animation:dot-bounce 1.4s infinite .4s;"></span>
                     </div>
-                    <span style="font-size:12px;color:var(--color-text-secondary);">{{ $isSuper ? 'Tim platform' : 'Penyelenggara' }} akan segera merespons via WA</span>
+                    <span style="font-size:12px;color:var(--color-text-secondary);">{{ $isSuper ? 'Tim E-TestGo' : 'Penyelenggara' }} akan segera merespons via WA</span>
                 </div>
                 @endif
 
@@ -137,11 +145,11 @@
         <div style="width:80px;height:80px;background:var(--color-surface-soft);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
             <i class="fas fa-inbox" style="font-size:32px;color:#cbd5e1;"></i>
         </div>
-        <h3 style="font-size:18px;font-weight:800;color:var(--color-text-secondary);margin-bottom:8px;">Belum Ada Laporan</h3>
-        <p style="margin:0 0 24px;font-size:14px;color:var(--color-text-tertiary);">Anda belum pernah mengirimkan laporan kendala apapun.</p>
+        <h3 style="font-size:18px;font-weight:800;color:var(--color-text-secondary);margin-bottom:8px;">Belum Ada Pesan</h3>
+        <p style="margin:0 0 24px;font-size:14px;color:var(--color-text-tertiary);">Anda belum pernah mengirimkan pesan apapun ke penyelenggara atau E-TestGo.</p>
         <button onclick="document.getElementById('newTicketModal').style.display='flex'"
             style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;padding:12px 24px;border-radius:12px;font-weight:700;cursor:pointer;font-size:13px;">
-            <i class="fas fa-plus" style="margin-right:8px;"></i>Kirim Laporan Pertama
+            <i class="fas fa-plus" style="margin-right:8px;"></i>Kirim Pesan Pertama
         </button>
     </div>
     @endforelse
@@ -156,7 +164,7 @@
             <div style="position:absolute;top:-20px;right:-20px;width:120px;height:120px;background:rgba(255,255,255,.07);border-radius:50%;"></div>
             <div style="display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;">
                 <div>
-                    <h3 style="font-size:18px;font-weight:900;margin:0 0 4px;"><i class="fas fa-paper-plane" style="margin-right:8px;"></i>Kirim Laporan</h3>
+                    <h3 style="font-size:18px;font-weight:900;margin:0 0 4px;"><i class="fas fa-paper-plane" style="margin-right:8px;"></i>Kirim Pesan</h3>
                     <p style="font-size:12px;opacity:.7;margin:0;">Pilih tujuan dan isi form berikut.</p>
                 </div>
                 <button onclick="document.getElementById('newTicketModal').style.display='none'"
@@ -185,8 +193,8 @@
                         <label style="cursor:pointer;display:block;" id="rt-super-label">
                             <input type="radio" name="recipient_type" value="superadmin" class="rt-radio" style="display:none;">
                             <div class="rt-card" id="rt-super-card" style="padding:16px 12px;border:2px solid var(--color-border);border-radius:14px;background:var(--color-surface-soft);text-align:center;transition:.2s;">
-                                <i class="fas fa-shield-alt" style="font-size:22px;color:#3b82f6;margin-bottom:8px;display:block;"></i>
-                                <div style="font-size:13px;font-weight:800;color:var(--color-text-primary);">Tim Platform</div>
+                                <img src="{{ asset('assets/images/logo.png') }}" style="height:22px;margin-bottom:8px;display:inline-block;filter:grayscale(100%);opacity:0.6;transition:all .2s;" class="rt-logo-img">
+                                <div style="font-size:13px;font-weight:800;color:var(--color-text-primary);">E-TestGo</div>
                                 <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:3px;">Masalah teknis / akun</div>
                             </div>
                         </label>
@@ -242,7 +250,7 @@
                 </div>
 
                 <button type="submit" id="btn-inbox-submit" style="width:100%;padding:14px;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:.2s;box-shadow:0 6px 20px rgba(29,179,73,.25);">
-                    <i class="fas fa-paper-plane"></i> Kirim Laporan
+                    <i class="fas fa-paper-plane"></i> Kirim Pesan
                 </button>
             </form>
         </div>
@@ -284,13 +292,22 @@ document.querySelectorAll('.rt-radio').forEach(function(radio) {
         document.getElementById('rt-org-card').style.background = 'var(--color-surface-soft)';
         document.getElementById('rt-super-card').style.borderColor = 'var(--color-border)';
         document.getElementById('rt-super-card').style.background = 'var(--color-surface-soft)';
+        const logoImg = document.querySelector('.rt-logo-img');
+        if (logoImg) {
+            logoImg.style.filter = 'grayscale(100%)';
+            logoImg.style.opacity = '0.6';
+        }
 
         if (this.value === 'organizer' && this.checked) {
             document.getElementById('rt-org-card').style.borderColor = 'var(--color-primary)';
             document.getElementById('rt-org-card').style.background = 'linear-gradient(135deg,rgba(29,179,73,.08),rgba(29,179,73,.02))';
         } else if (this.value === 'superadmin' && this.checked) {
-            document.getElementById('rt-super-card').style.borderColor = '#3b82f6';
-            document.getElementById('rt-super-card').style.background = 'linear-gradient(135deg,rgba(59,130,246,.08),rgba(59,130,246,.02))';
+            document.getElementById('rt-super-card').style.borderColor = 'var(--color-primary)';
+            document.getElementById('rt-super-card').style.background = 'linear-gradient(135deg,rgba(29,179,73,.08),rgba(29,179,73,.02))';
+            if (logoImg) {
+                logoImg.style.filter = 'none';
+                logoImg.style.opacity = '1';
+            }
         }
     });
 });
