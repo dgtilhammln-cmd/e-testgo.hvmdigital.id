@@ -32,8 +32,11 @@
     <meta name="ICBM" content="-7.3190, 112.7300">
 
     <!-- Favicon -->
-    @php $faviconPath = \App\Models\WebSetting::get('site_logo'); @endphp
-    <link rel="icon" type="image/png" href="{{ $faviconPath ? asset('storage/' . $faviconPath) : asset('images/logo.png') }}">
+    @php
+        $faviconSetting = \App\Models\WebSetting::get('site_favicon');
+        $faviconPath = $faviconSetting ? asset('storage/' . $faviconSetting) : asset('images/logo.png');
+    @endphp
+    <link rel="icon" type="image/png" href="{{ $faviconPath }}">
     
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">

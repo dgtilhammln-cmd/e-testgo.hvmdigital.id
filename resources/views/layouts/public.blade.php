@@ -8,11 +8,12 @@
     <!-- SEO & Meta Tags -->
     <title>@yield('title', 'E-TestGo')</title>
     
-    <!-- Favicon -->
+    <!-- Favicon & Logo -->
     @php
         $siteFaviconPath = \App\Models\WebSetting::get('site_favicon');
         $siteLogoPath = \App\Models\WebSetting::get('site_logo');
-        $faviconUrl = $siteFaviconPath ? asset('storage/' . $siteFaviconPath) : ($siteLogoPath ? asset('storage/' . $siteLogoPath) : asset('images/logo.png'));
+        $faviconUrl = $siteFaviconPath ? asset('storage/' . $siteFaviconPath) : asset('images/logo.png');
+        $logoUrl = $siteLogoPath ? asset('storage/' . $siteLogoPath) : asset('images/logo.png');
     @endphp
     <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
     
@@ -129,7 +130,7 @@
     <!-- Navbar -->
     <nav class="navbar">
         <a href="/" class="nav-logo">
-            <img src="{{ $faviconUrl }}" alt="Logo" style="height:36px;object-fit:contain;border-radius:8px;">
+            <img src="{{ $logoUrl }}" alt="Logo" style="max-height:40px;max-width:160px;width:auto;height:auto;object-fit:contain;">
         </a>
         <div class="nav-links">
             <a href="/">Beranda</a>
@@ -179,7 +180,7 @@
         <div class="footer-top">
             <div class="footer-brand">
                 <div class="footer-logo-box">
-                    <img src="{{ $faviconUrl }}" alt="Logo Platform Ujian Digital" class="footer-logo">
+                    <img src="{{ $logoUrl }}" alt="Logo Platform Ujian Digital" class="footer-logo">
                 </div>
                 <p class="footer-desc">{{ $footerData['description'] ?? 'Platform Ujian Digital adalah kompetisi sejarah peradaban Islam tingkat nasional.' }}</p>
                 <div class="footer-socials">

@@ -81,14 +81,22 @@
             box-shadow: var(--shadow-sm);
         }
         .sidebar-brand {
-            padding: 20px 24px;
+            padding: 20px 16px;
             border-bottom: 1px solid rgba(0,0,0,0.05);
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
+            text-align: center;
         }
-        .sidebar-brand img { height: 32px; }
-        .sidebar-brand-text h2 { font-size: 14px; font-weight: 700; color: var(--color-text-primary); letter-spacing: -0.3px; }
+        .sidebar-brand img {
+            max-width: 80%;
+            max-height: 56px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
+        .sidebar-brand-text h2 { font-size: 12px; font-weight: 700; color: var(--color-text-primary); letter-spacing: -0.3px; }
         .sidebar-brand-text small { display: block; font-size: 10px; color: var(--color-text-tertiary); font-weight: 500; }
 
         .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
@@ -322,10 +330,10 @@
         <aside class="sidebar" id="sidebar">
             <div class="sidebar-brand">
                 @php $sidebarLogo = \App\Models\WebSetting::get('site_logo'); @endphp
-                <img src="{{ $sidebarLogo ? asset('storage/' . $sidebarLogo) : asset('images/logo.png') }}" alt="Logo" style="height:36px;object-fit:contain;border-radius:8px;">
+                <img src="{{ $sidebarLogo ? asset('storage/' . $sidebarLogo) : asset('images/logo.png') }}" alt="Logo">
                 <div class="sidebar-brand-text">
-                    <h2>Platform Ujian Digital Dashboard</h2>
-                    <small>Panel Pengelolaan</small>
+                    <h2>E-TestGo</h2>
+                    <small>by HVM Digital</small>
                 </div>
             </div>
             <nav class="sidebar-nav">
