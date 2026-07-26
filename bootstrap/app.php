@@ -25,6 +25,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Redirect authenticated users away from guest routes based on role
         $middleware->redirectUsersTo(function (\Illuminate\Http\Request $request) {
             $user = $request->user();
+            if ($user && $user->role === 'superadmin') {
+                return route('superadmin.dashboard');
+            }
             if ($user && $user->role === 'organizer') {
                 return route('organizer.dashboard');
             }
