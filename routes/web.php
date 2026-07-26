@@ -9,6 +9,15 @@ use App\Http\Controllers\LeaderboardController;
 // ═══════════════════════════════════════════════
 // LANDING PAGE
 // ═══════════════════════════════════════════════
+
+Route::get('/run-migrations-force', function() {
+    try {
+        \Illuminate\Support\Facades\Artisan::call('migrate', ['--force' => true]);
+        return "Migration completed successfully. Output: <br><pre>" . \Illuminate\Support\Facades\Artisan::output() . "</pre>";
+    } catch (\Exception $e) {
+        return "Migration failed: " . $e->getMessage();
+    }
+});
 Route::get('/debug-advancement', function() {
     $event = \App\Models\Event::where('scoring_system', 'qualification')->orderBy('id', 'desc')->first();
     $round = $event->rounds()->orderBy('sequence')->first();

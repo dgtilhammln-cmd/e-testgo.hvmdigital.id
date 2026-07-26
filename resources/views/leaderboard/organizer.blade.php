@@ -77,62 +77,7 @@
 </div>
 @endif
 
-{{-- EVENT HISTORY --}}
-<div class="card" style="border-radius:20px;overflow:hidden;">
-    <div class="card-header">
-        <div style="display:flex;align-items:center;gap:10px;">
-            <i class="fas fa-history" style="color:var(--color-primary);font-size:16px;"></i>
-            <h3 class="card-title">Riwayat Semua Event</h3>
-        </div>
-        <span style="font-size:12px;color:var(--color-text-tertiary);">{{ $allEvents->count() }} event</span>
-    </div>
-    <div class="table-wrapper" style="padding:0;">
-        <table>
-            <thead>
-                <tr>
-                    <th>Nama Event</th>
-                    <th>Kategori</th>
-                    <th>Sistem</th>
-                    <th>Periode</th>
-                    <th>Peserta</th>
-                    <th>Status</th>
-                    <th style="text-align:right;">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($allEvents as $ev)
-                @php
-                    $statusMap = ['draft'=>['default','Draft'],'published'=>['info','Publik'],'ongoing'=>['success','Berlangsung'],'completed'=>['warning','Selesai'],'cancelled'=>['danger','Dibatalkan']];
-                    $st = $statusMap[$ev->status] ?? ['default',$ev->status];
-                @endphp
-                <tr>
-                    <td style="font-weight:700;color:var(--color-text-primary);">{{ $ev->name }}</td>
-                    <td>{{ $ev->category ?? '—' }}</td>
-                    <td>
-                        <span style="background:{{ $ev->scoring_system==='point'?'var(--color-accent-light)':'#fef3c7' }};color:{{ $ev->scoring_system==='point'?'var(--color-primary)':'#d97706' }};padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700;">
-                            <i class="fas fa-{{ $ev->scoring_system==='point'?'chart-line':'filter' }}" style="margin-right:4px;"></i>{{ $ev->scoring_system === 'point' ? 'Poin' : 'Kualifikasi' }}
-                        </span>
-                    </td>
-                    <td style="font-size:12px;color:var(--color-text-tertiary);">{{ $ev->start_date->format('d M Y') }} — {{ $ev->end_date->format('d M Y') }}</td>
-                    <td style="font-weight:700;color:var(--color-primary);">{{ $ev->participants_count }}</td>
-                    <td><span class="badge badge-{{ $st[0] }}">{{ $st[1] }}</span></td>
-                    <td style="text-align:right;">
-                        <a href="{{ route('organizer.events.show', $ev) }}" style="color:var(--color-primary);font-size:12px;font-weight:700;text-decoration:none;">
-                            <i class="fas fa-eye"></i> Detail
-                        </a>
-                        @if($ev->scoring_system === 'point' && $ev->leaderboard_visible)
-                        &nbsp;&nbsp;
-                        <a href="{{ route('organizer.events.leaderboard', $ev) }}" style="color:var(--color-warning);font-size:12px;font-weight:700;text-decoration:none;">
-                            <i class="fas fa-trophy"></i> Klasemen
-                        </a>
-                        @endif
-                    </td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
+
 
 <style>
 @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(1.3)} }
