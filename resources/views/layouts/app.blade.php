@@ -444,8 +444,8 @@
                     @if(auth()->check() && auth()->user()->isOrganizer())
                         @php
                             $plan = strtoupper(auth()->user()->subscription_plan);
-                            $isLifetime = in_array($plan, ['PRO', 'CUSTOM']);
-                            $expiresAt = auth()->user()->subscription_expires_at ? auth()->user()->subscription_expires_at->format('d M Y') : '-';
+                            $expiresAt = auth()->user()->subscription_expires_at;
+                            $isLifetime = is_null($expiresAt);
                             
                             $badgeColor = match($plan) {
                                 'PRO' => 'background:linear-gradient(135deg, #fbbf24, #d97706); color:#fff;',
@@ -459,7 +459,7 @@
                                 Paket {{ $plan }}
                             </span>
                             <span style="font-size:10px;color:var(--color-text-tertiary);margin-top:4px;font-weight:600;">
-                                {{ $isLifetime ? 'Aktif Selamanya' : 'Berlaku s/d ' . $expiresAt }}
+                                {{ $isLifetime ? 'Aktif Selamanya' : 'Berlaku s/d ' . $expiresAt->format('d M Y') }}
                             </span>
                         </div>
                     @endif
