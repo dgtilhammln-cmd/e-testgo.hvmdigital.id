@@ -134,21 +134,6 @@
             padding: 80px 64px;
         }
 
-        .admin-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(29, 179, 73, 0.08);
-            color: var(--grad-start);
-            padding: 6px 14px;
-            border-radius: 100px;
-            font-size: 11px;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 16px;
-            width: max-content;
-        }
 
         .login-header {
             margin-bottom: 40px;
@@ -307,7 +292,6 @@
     <!-- Panel Kanan -->
     <div class="right-panel">
         <div class="login-header">
-            <div class="admin-badge"><i class="fas fa-shield-halved"></i> Area Penyelenggara</div>
             <h1>Login Admin</h1>
             <p>Masuk ke dashboard penyelenggara dengan email dan password Anda.</p>
         </div>
