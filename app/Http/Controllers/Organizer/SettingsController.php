@@ -40,7 +40,28 @@ class SettingsController extends Controller
         $data = $request->only(['name', 'phone', 'email', 'institution_name', 'youtube_tutorial_url']);
 
         if ($request->hasFile('avatar')) {
-            $data['avatar_path'] = $request->file('avatar')->store('avatars', 'public');
+            $file = $request->file('avatar');
+            
+            $slug = \Illuminate\Support\Str::slug($user->name, '-');
+            $filename = "foto-organizer-{$slug}-" . time() . ".webp";
+            $path = "avatars/{$filename}";
+
+            $storagePath = storage_path('app/public/avatars');
+            if (!is_dir($storagePath)) {
+                mkdir($storagePath, 0755, true);
+            }
+
+            if ($user->avatar_path && file_exists(storage_path('app/public/' . $user->avatar_path))) {
+                unlink(storage_path('app/public/' . $user->avatar_path));
+            }
+
+            $manager = new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
+            $image = $manager->decode($file->getPathname());
+            $image->cover(300, 300);
+            $encoded = $image->encode(new \Intervention\Image\Encoders\WebpEncoder(85));
+            file_put_contents(storage_path('app/public/' . $path), (string) $encoded);
+
+            $data['avatar_path'] = $path;
         }
 
         if ($request->filled('password')) {

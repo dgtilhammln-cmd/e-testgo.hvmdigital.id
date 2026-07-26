@@ -53,12 +53,12 @@
 
             <div class="form-group">
                 <label class="form-label">Ubah Password (Opsional)</label>
-                <input type="password" name="password" class="form-input" placeholder="Kosongkan jika tidak ingin diubah">
+                <input type="password" name="password" class="form-input" placeholder="Kosongkan jika tidak ingin diubah" autocomplete="new-password">
             </div>
             
             <div class="form-group">
                 <label class="form-label">Konfirmasi Password Baru</label>
-                <input type="password" name="password_confirmation" class="form-input" placeholder="Konfirmasi password baru">
+                <input type="password" name="password_confirmation" class="form-input" placeholder="Konfirmasi password baru" autocomplete="new-password">
             </div>
         </div>
 
