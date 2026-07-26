@@ -23,7 +23,13 @@ class RegisterController extends Controller
             'phone' => 'required|string|max:20',
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:8|confirmed',
+            'avatar' => 'required|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
+
+        $avatarPath = null;
+        if ($request->hasFile('avatar')) {
+            $avatarPath = $request->file('avatar')->store('avatars', 'public');
+        }
 
         $user = User::create([
             'name' => $request->name,
@@ -33,6 +39,8 @@ class RegisterController extends Controller
             'password' => Hash::make($request->password),
             'role' => 'organizer',
             'is_active' => true,
+            'avatar_path' => $avatarPath,
+            'register_ip' => $request->ip(),
         ]);
 
         Auth::login($user);

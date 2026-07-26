@@ -45,6 +45,25 @@
         
         <div style="text-align: left; border-top: 1px solid #F1F5F9; padding-top: 1.5rem;">
             <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Status Terkini</span>
+                @if($organizer->isOnline())
+                    <span style="font-size: 0.8rem; font-weight: 800; color: #fff; background: #16A34A; padding: 2px 8px; border-radius: 12px;">Online</span>
+                @else
+                    <span style="font-size: 0.8rem; font-weight: 800; color: #fff; background: #64748B; padding: 2px 8px; border-radius: 12px;">Offline</span>
+                @endif
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">No. WhatsApp</span>
+                <span style="font-size: 0.9rem; font-weight: 800; color: var(--color-text);">{{ $organizer->phone ?: '-' }}</span>
+            </div>
+            
+            @if($organizer->phone)
+            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $organizer->phone) }}" target="_blank" class="btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: #25D366; color: #fff; border: none; font-weight: 700; margin-bottom: 1.5rem;">
+                <i class="fab fa-whatsapp"></i> Chat WhatsApp
+            </a>
+            @endif
+
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
                 <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Total Event</span>
                 <span style="font-size: 0.9rem; font-weight: 800; color: var(--color-text);">{{ number_format($organizer->events_count) }}</span>
             </div>
@@ -52,9 +71,17 @@
                 <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Total Peserta</span>
                 <span style="font-size: 0.9rem; font-weight: 800; color: var(--color-text);">{{ number_format($organizer->participants_count) }}</span>
             </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">IP Pendaftaran</span>
+                <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->register_ip ?: '-' }}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">IP Login Terakhir</span>
+                <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->last_login_ip ?: '-' }}</span>
+            </div>
             <div style="display: flex; justify-content: space-between;">
-                <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Terakhir Login</span>
-                <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->last_login_at ? $organizer->last_login_at->format('d M Y, H:i') : '-' }}</span>
+                <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Terakhir Aktif</span>
+                <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->last_seen_at ? $organizer->last_seen_at->format('d M Y, H:i') : '-' }}</span>
             </div>
         </div>
     </div>

@@ -248,7 +248,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('organizer.register.post') }}">
+        <form method="POST" action="{{ route('organizer.register.post') }}" enctype="multipart/form-data">
             @csrf
             <div class="form-group">
                 <label class="form-label">Nama PIC / Pengelola</label>
@@ -266,9 +266,15 @@
                 </div>
             </div>
 
-            <div class="form-group">
-                <label class="form-label">Email Aktif</label>
-                <input type="email" name="email" class="form-input" placeholder="contoh@sekolah.com" required value="{{ old('email') }}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Email Aktif</label>
+                    <input type="email" name="email" class="form-input" placeholder="contoh@sekolah.com" required value="{{ old('email') }}">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Foto Profil PIC</label>
+                    <input type="file" name="avatar" class="form-input" accept="image/*" required style="padding: 11px 18px;">
+                </div>
             </div>
             
             <div class="form-row">

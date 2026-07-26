@@ -33,7 +33,10 @@ class LoginController extends Controller
             $request->session()->regenerate();
             $user = Auth::user();
             $isFirstLogin = is_null($user->last_login_at);
-            $user->update(['last_login_at' => now()]);
+            $user->update([
+                'last_login_at' => now(),
+                'last_login_ip' => $request->ip(),
+            ]);
 
             // Send welcome notification only on first login
             if ($isFirstLogin) {
@@ -83,7 +86,10 @@ class LoginController extends Controller
 
             $request->session()->regenerate();
             $request->session()->forget('url.intended');
-            $user->update(['last_login_at' => now()]);
+            $user->update([
+                'last_login_at' => now(),
+                'last_login_ip' => $request->ip(),
+            ]);
 
             if ($user->role === 'superadmin') {
                 return redirect()->route('superadmin.dashboard');
