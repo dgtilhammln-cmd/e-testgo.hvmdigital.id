@@ -64,6 +64,31 @@ class TicketController extends Controller
             'body'        => $request->message,
         ]);
 
+        if ($ticket->recipient_type === 'organizer' && $ticket->organizer_id) {
+            \App\Models\UserNotification::create([
+                'user_id' => $ticket->organizer_id,
+                'type' => 'info',
+                'icon' => 'fas fa-envelope',
+                'title' => 'Tiket Baru',
+                'body' => 'Ada tiket bantuan baru dari peserta: ' . $ticket->name,
+                'action_url' => route('organizer.tickets.index'),
+                'action_label' => 'Lihat Tiket'
+            ]);
+        } elseif ($ticket->recipient_type === 'superadmin') {
+            $superadmins = \App\Models\User::where('role', 'superadmin')->get();
+            foreach ($superadmins as $admin) {
+                \App\Models\UserNotification::create([
+                    'user_id' => $admin->id,
+                    'type' => 'info',
+                    'icon' => 'fas fa-envelope',
+                    'title' => 'Tiket Baru',
+                    'body' => 'Ada tiket bantuan baru dari peserta: ' . $ticket->name,
+                    'action_url' => route('superadmin.tickets.index'),
+                    'action_label' => 'Lihat Tiket'
+                ]);
+            }
+        }
+
         return response()->json(['success' => true, 'redirect' => null]);
     }
 
@@ -85,6 +110,31 @@ class TicketController extends Controller
         // Re-open ticket if it was closed
         if ($ticket->status === 'closed') {
             $ticket->update(['status' => 'open']);
+        }
+
+        if ($ticket->recipient_type === 'organizer' && $ticket->organizer_id) {
+            \App\Models\UserNotification::create([
+                'user_id' => $ticket->organizer_id,
+                'type' => 'info',
+                'icon' => 'fas fa-reply',
+                'title' => 'Balasan Tiket',
+                'body' => 'Peserta (' . $ticket->name . ') membalas tiket bantuan.',
+                'action_url' => route('organizer.tickets.index'),
+                'action_label' => 'Lihat Balasan'
+            ]);
+        } elseif ($ticket->recipient_type === 'superadmin') {
+            $superadmins = \App\Models\User::where('role', 'superadmin')->get();
+            foreach ($superadmins as $admin) {
+                \App\Models\UserNotification::create([
+                    'user_id' => $admin->id,
+                    'type' => 'info',
+                    'icon' => 'fas fa-reply',
+                    'title' => 'Balasan Tiket',
+                    'body' => 'Peserta (' . $ticket->name . ') membalas tiket bantuan.',
+                    'action_url' => route('superadmin.tickets.index'),
+                    'action_label' => 'Lihat Balasan'
+                ]);
+            }
         }
 
         return back()->with('success', 'Pesan terkirim.');

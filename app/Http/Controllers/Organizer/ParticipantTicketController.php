@@ -46,6 +46,18 @@ class ParticipantTicketController extends Controller
             'status'     => 'open',
         ]);
 
+        if ($ticket->user_id) {
+            \App\Models\UserNotification::create([
+                'user_id' => $ticket->user_id,
+                'type' => 'info',
+                'icon' => 'fas fa-reply',
+                'title' => 'Balasan Penyelenggara',
+                'body' => 'Penyelenggara membalas tiket bantuan Anda.',
+                'action_url' => route('peserta.tickets.index'),
+                'action_label' => 'Lihat Balasan'
+            ]);
+        }
+
         return back()->with('success', 'Balasan terkirim.');
     }
 
@@ -74,6 +86,19 @@ class ParticipantTicketController extends Controller
             'sender_role' => 'organizer',
             'body'        => $request->message,
         ]);
+
+        $superadmins = \App\Models\User::where('role', 'superadmin')->get();
+        foreach ($superadmins as $admin) {
+            \App\Models\UserNotification::create([
+                'user_id' => $admin->id,
+                'type' => 'warning',
+                'icon' => 'fas fa-bug',
+                'title' => 'Tiket Organizer',
+                'body' => 'Ada tiket dari Organizer: ' . auth()->user()->name,
+                'action_url' => route('superadmin.tickets.index'),
+                'action_label' => 'Lihat Tiket'
+            ]);
+        }
 
         return response()->json(['success' => true, 'redirect' => null]);
     }

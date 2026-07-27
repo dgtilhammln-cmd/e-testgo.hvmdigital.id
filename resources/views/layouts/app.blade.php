@@ -490,6 +490,23 @@
                         </div>
                     @endif
 
+                    {{-- Message / Ticket Icon --}}
+                    @php
+                        if(auth()->user()->isParticipant()) {
+                            $msgUrl = route('peserta.tickets.index');
+                        } elseif(auth()->user()->isOrganizer()) {
+                            $msgUrl = route('organizer.tickets.index');
+                        } else {
+                            $msgUrl = route('superadmin.tickets.index');
+                        }
+                    @endphp
+                    <a href="{{ $msgUrl }}" style="background:var(--color-surface-soft);border:1px solid var(--color-border);border-radius:14px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.2s;text-decoration:none;" title="Pesan & Tiket">
+                        <i class="fas fa-comment-dots" style="font-size:15px;color:var(--color-text-secondary);"></i>
+                        @if(isset($unreadTickets) && $unreadTickets > 0)
+                            <span style="position:absolute;top:6px;right:6px;width:8px;height:8px;background:#ef4444;border-radius:50%;border:1.5px solid #fff;"></span>
+                        @endif
+                    </a>
+
                     {{-- Notification Bell --}}
                     <div style="position:relative;" id="notif-wrapper">
                         <button id="notif-bell" onclick="toggleNotifPanel()" style="background:var(--color-surface-soft);border:1px solid var(--color-border);border-radius:14px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.2s;" title="Notifikasi">

@@ -41,6 +41,20 @@ class ParticipantTicketController extends Controller
             'status'     => 'open',
         ]);
 
+        if ($ticket->user_id) {
+            $isOrganizer = \App\Models\User::find($ticket->user_id)?->isOrganizer();
+            
+            \App\Models\UserNotification::create([
+                'user_id' => $ticket->user_id,
+                'type' => 'info',
+                'icon' => 'fas fa-reply',
+                'title' => 'Balasan E-TestGo (Developer)',
+                'body' => 'Developer membalas tiket bantuan Anda.',
+                'action_url' => $isOrganizer ? route('organizer.tickets.index') : route('peserta.tickets.index'),
+                'action_label' => 'Lihat Balasan'
+            ]);
+        }
+
         return back()->with('success', 'Balasan terkirim.');
     }
 }
