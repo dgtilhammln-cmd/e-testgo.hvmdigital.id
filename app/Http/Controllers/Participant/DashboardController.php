@@ -39,6 +39,15 @@ class DashboardController extends Controller
             ->orderBy('created_at', 'desc')
             ->get();
 
+        // If all events were deleted, kick out the participant
+        if ($participants->isEmpty()) {
+            \Illuminate\Support\Facades\Auth::logout();
+            request()->session()->invalidate();
+            request()->session()->regenerateToken();
+            return redirect()->route('peserta.login')
+                ->withErrors(['participant_id' => 'Akun Anda telah dihapus oleh penyelenggara. Silakan hubungi penyelenggara untuk informasi lebih lanjut.']);
+        }
+
         return view('peserta.dashboard', compact('participants'));
     }
 }

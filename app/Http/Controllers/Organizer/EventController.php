@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Organizer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Event;
+use App\Models\Participant;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class EventController extends Controller
@@ -134,10 +137,44 @@ class EventController extends Controller
     public function destroy(Event $event)
     {
         $this->authorizeEvent($event);
-        $event->delete();
+
+        DB::transaction(function () use ($event) {
+            // Load all participants and their user IDs
+            $participants = Participant::where('event_id', $event->id)->get();
+            $userIds = $participants->pluck('user_id')->filter()->unique()->toArray();
+
+            // Delete exam sessions for these participants
+            $participantIds = $participants->pluck('id')->toArray();
+            if (!empty($participantIds)) {
+                \App\Models\ExamSession::whereIn('participant_id', $participantIds)->forceDelete();
+            }
+
+            // Delete rounds + questions associated with this event
+            $roundIds = $event->rounds()->pluck('id')->toArray();
+            if (!empty($roundIds)) {
+                // Questions inside rounds
+                DB::table('questions')->whereIn('round_id', $roundIds)->delete();
+                DB::table('participant_round')->whereIn('round_id', $roundIds)->delete();
+                $event->rounds()->delete();
+            }
+
+            // Delete question banks
+            $event->questionBanks()->delete();
+
+            // Delete participants
+            Participant::where('event_id', $event->id)->delete();
+
+            // Delete participant User accounts
+            if (!empty($userIds)) {
+                User::whereIn('id', $userIds)->where('role', 'participant')->forceDelete();
+            }
+
+            // Finally delete the event (soft delete)
+            $event->delete();
+        });
 
         return redirect()->route('organizer.events.index')
-            ->with('success', 'Event berhasil dihapus.');
+            ->with('success', 'Event dan semua data terkait (peserta, soal, sesi ujian) berhasil dihapus.');
     }
 
     private function authorizeEvent(Event $event): void
