@@ -45,9 +45,48 @@
     .chat-profile { display: none !important; }
 }
 @media (max-width: 768px) {
-    .chat-container { flex-direction: column; height: calc(100vh - 100px); }
-    .chat-sidebar { width: 100%; height: 40%; border-right: none; border-bottom: 1px solid var(--color-border); }
-    .chat-main { height: 60%; }
+    .chat-container {
+        position: fixed;
+        inset: 0;
+        top: var(--topbar-height, 64px);
+        bottom: 60px; /* bottom nav bar */
+        left: 0;
+        right: 0;
+        height: auto;
+        min-height: unset;
+        border-radius: 0;
+        border: none;
+        overflow: hidden;
+        z-index: 1;
+    }
+    .chat-sidebar {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        inset: 0;
+        border-right: none;
+        border-bottom: none;
+        transition: transform 0.3s ease;
+        z-index: 2;
+    }
+    .chat-main {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        inset: 0;
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+        z-index: 3;
+    }
+    .chat-main.mobile-open {
+        transform: translateX(0);
+    }
+    .mobile-back-btn {
+        display: flex !important;
+    }
+}
+@media (min-width: 769px) {
+    .mobile-back-btn { display: none !important; }
 }
 
 /* Sidebar List */
@@ -233,9 +272,13 @@
         @endphp
 
         {{-- COLUMN 2: Chat Main (hidden if not active) --}}
-        <div class="chat-main chat-main-view" id="chat-main-{{ $tidx }}" style="display: {{ $index === 0 ? 'flex' : 'none' }};">
+        <div class="chat-main chat-main-view {{ $index === 0 ? 'mobile-open' : '' }}" id="chat-main-{{ $tidx }}" style="display: {{ $index === 0 ? 'flex' : 'none' }};">
             
             <div class="chat-main-header">
+                {{-- Mobile back button --}}
+                <button class="mobile-back-btn" onclick="closeMobileChat()" style="display:none;align-items:center;justify-content:center;width:36px;height:36px;background:none;border:none;cursor:pointer;border-radius:10px;margin-right:4px;color:var(--color-text-secondary);transition:.2s;" onmouseover="this.style.background='var(--color-surface-soft)'" onmouseout="this.style.background='none'">
+                    <i class="fas fa-arrow-left" style="font-size:16px;"></i>
+                </button>
                 <div class="chat-list-avatar" style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));width:40px;height:40px;">
                     @if($ticket->sender && $ticket->sender->getAvatarUrl())
                         <img src="{{ $ticket->sender->getAvatarUrl() }}" style="width:100%;height:100%;object-fit:cover;">
@@ -386,9 +429,14 @@
 
 @push('scripts')
 <script>
+const isMobile = () => window.innerWidth <= 768;
+
 window.openChat = function(id) {
     // Hide all main and profile views
-    document.querySelectorAll('.chat-main-view').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.chat-main-view').forEach(el => {
+        el.style.display = 'none';
+        el.classList.remove('mobile-open');
+    });
     document.querySelectorAll('.chat-profile-view').forEach(el => el.style.display = 'none');
     
     // Remove active class from sidebar list
@@ -399,22 +447,43 @@ window.openChat = function(id) {
     const profileView = document.getElementById('chat-profile-' + id);
     const listItem = document.getElementById('chat-item-' + id);
     
-    if(mainView) mainView.style.display = 'flex';
+    if(mainView) {
+        mainView.style.display = 'flex';
+        if(isMobile()) {
+            // Slight delay to trigger CSS transition
+            requestAnimationFrame(() => mainView.classList.add('mobile-open'));
+        }
+    }
     if(profileView) profileView.style.display = 'flex';
     if(listItem) listItem.classList.add('active');
     
     // Scroll to bottom
     const msgContainer = document.getElementById('msgs-container-' + id);
     if(msgContainer) {
-        msgContainer.scrollTop = msgContainer.scrollHeight;
+        setTimeout(() => { msgContainer.scrollTop = msgContainer.scrollHeight; }, 100);
     }
+};
+
+window.closeMobileChat = function() {
+    // Slide back to sidebar on mobile
+    document.querySelectorAll('.chat-main-view').forEach(el => {
+        el.classList.remove('mobile-open');
+    });
 };
 
 // Initial scroll to bottom for the active chat
 document.addEventListener('DOMContentLoaded', function() {
-    const activeMsgContainer = document.querySelector('.chat-main-view[style*="display: flex"] .chat-messages');
+    const activeMsgContainer = document.querySelector('.chat-main-view .chat-messages');
     if(activeMsgContainer) {
         activeMsgContainer.scrollTop = activeMsgContainer.scrollHeight;
+    }
+    
+    // On mobile, don't show chat panel by default - show list first
+    if(isMobile()) {
+        document.querySelectorAll('.chat-main-view').forEach(el => {
+            el.style.display = 'flex'; // Keep in DOM for absolute positioning
+            el.classList.remove('mobile-open'); // But slide off screen
+        });
     }
 });
 </script>
