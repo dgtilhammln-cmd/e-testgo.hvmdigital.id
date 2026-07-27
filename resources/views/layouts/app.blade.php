@@ -904,10 +904,10 @@ setInterval(fetchNotifications, 60000);
             <a href="{{ route('superadmin.dashboard') }}" class="bnav-item {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}">
                 <i class="fas fa-home"></i><span>Dashboard</span>
             </a>
-            <a href="{{ route('superadmin.users.index') }}" class="bnav-item {{ request()->routeIs('superadmin.users.*') ? 'active' : '' }}">
-                <i class="fas fa-users"></i><span>Users</span>
+            <a href="{{ route('superadmin.organizers.index') }}" class="bnav-item {{ request()->routeIs('superadmin.organizers.*') ? 'active' : '' }}">
+                <i class="fas fa-users-cog"></i><span>Organizers</span>
             </a>
-            <a href="{{ route('superadmin.events.index') }}" class="bnav-item {{ request()->routeIs('superadmin.events.*') ? 'active' : '' }}">
+            <a href="{{ route('superadmin.events.all') }}" class="bnav-item {{ request()->routeIs('superadmin.events.*') ? 'active' : '' }}">
                 <i class="fas fa-calendar-alt"></i><span>Events</span>
             </a>
             <a href="{{ route('superadmin.tickets.index') }}" class="bnav-item {{ request()->routeIs('superadmin.tickets.*') ? 'active' : '' }}">
