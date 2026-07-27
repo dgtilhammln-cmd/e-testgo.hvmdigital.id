@@ -16,7 +16,7 @@ class TicketController extends Controller
     {
         $user = auth()->user();
         $tickets = ParticipantTicket::where('user_id', $user->id)
-            ->with(['event:id,name', 'messages.sender'])
+            ->with(['event:id,name', 'organizer:id,name,avatar_path', 'messages.sender'])
             ->latest()
             ->get();
 

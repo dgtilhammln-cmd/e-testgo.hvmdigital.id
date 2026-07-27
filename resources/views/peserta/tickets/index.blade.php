@@ -186,7 +186,7 @@
                 <div class="chat-list-avatar" style="background:{{ $isSuper ? 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' : 'linear-gradient(135deg,#94a3b8,#cbd5e1)' }};">
                     @if($targetAvatar)
                         @if($isSuper)
-                            <img src="{{ $targetAvatar }}" style="height:16px;filter:brightness(0) invert(1);">
+                            <img src="{{ $targetAvatar }}" style="width:60%;height:60%;object-fit:contain;filter:brightness(0) invert(1);">
                         @else
                             <img src="{{ $targetAvatar }}" style="width:100%;height:100%;object-fit:cover;">
                         @endif
@@ -240,7 +240,7 @@
                 <div class="chat-list-avatar" style="background:{{ $isSuper ? 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' : 'linear-gradient(135deg,#94a3b8,#cbd5e1)' }};width:40px;height:40px;">
                     @if($targetAvatar)
                         @if($isSuper)
-                            <img src="{{ $targetAvatar }}" style="height:14px;filter:brightness(0) invert(1);">
+                            <img src="{{ $targetAvatar }}" style="width:60%;height:60%;object-fit:contain;filter:brightness(0) invert(1);">
                         @else
                             <img src="{{ $targetAvatar }}" style="width:100%;height:100%;object-fit:cover;">
                         @endif
