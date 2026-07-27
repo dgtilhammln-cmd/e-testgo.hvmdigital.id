@@ -25,15 +25,24 @@
 </div>
 
 {{-- EVENT LIST --}}
+<style>
+  .lb-grid { display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:28px; }
+  @media(min-width:769px) { .lb-grid { grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px; } }
+  .lb-card { display:block;height:220px;border-radius:18px;position:relative;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.1);transition:transform 0.3s;text-decoration:none; }
+  @media(min-width:769px) { .lb-card { height:320px;border-radius:24px; } }
+  .lb-card:hover { transform:translateY(-4px); }
+  .lb-card-title { font-size:14px;font-weight:800;color:#fff;margin-bottom:5px;line-height:1.3; }
+  @media(min-width:769px) { .lb-card-title { font-size:20px;margin-bottom:8px; } }
+</style>
 @if($allEvents->isNotEmpty())
-<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px;margin-bottom:28px;">
+<div class="lb-grid">
     @foreach($allEvents as $ev)
-    <a href="{{ $ev->scoring_system === 'point' ? route('organizer.events.leaderboard', $ev) : route('organizer.events.bracket', $ev) }}" class="event-leaderboard-card" style="display:block;height:380px;border-radius:24px;position:relative;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.1);transition:transform 0.3s;text-decoration:none;">
+    <a href="{{ $ev->scoring_system === 'point' ? route('organizer.events.leaderboard', $ev) : route('organizer.events.bracket', $ev) }}" class="lb-card">
         <div class="card-bg" style="position:absolute;inset:0;background:{{ $ev->poster_image ? 'url('.asset('storage/'.$ev->poster_image).')' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' }} center/cover;transition:transform 0.5s;"></div>
         <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.1) 100%);"></div>
         
-        <div style="position:absolute;top:24px;left:24px;">
-            <div style="width:48px;height:48px;background:var(--grad-start);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;box-shadow:0 8px 16px rgba(29,179,73,0.4);">
+        <div style="position:absolute;top:12px;left:12px;">
+            <div style="width:36px;height:36px;background:var(--grad-start);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;box-shadow:0 4px 10px rgba(29,179,73,0.4);">
                 @if($ev->scoring_system === 'point')
                     <i class="fas fa-list-ol"></i>
                 @else
@@ -42,26 +51,26 @@
             </div>
         </div>
         
-        <div style="position:absolute;top:24px;right:24px;">
-            <span style="background:rgba(0,0,0,0.3);backdrop-filter:blur(8px);color:#fff;padding:6px 12px;border-radius:100px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,0.2);display:flex;align-items:center;gap:6px;">
+        <div style="position:absolute;top:10px;right:10px;">
+            <span style="background:rgba(0,0,0,0.4);backdrop-filter:blur(8px);color:#fff;padding:3px 8px;border-radius:100px;font-size:10px;font-weight:700;border:1px solid rgba(255,255,255,0.2);display:flex;align-items:center;gap:4px;">
                 @if(in_array($ev->status, ['ongoing', 'published']))
-                    <i class="fas fa-circle" style="font-size:8px;color:#4ade80;animation:pulse-lp 1.5s infinite;"></i> Live
+                    <i class="fas fa-circle" style="font-size:7px;color:#4ade80;animation:pulse-lp 1.5s infinite;"></i> Live
                 @else
-                    <i class="fas fa-circle" style="font-size:8px;color:#94a3b8;"></i> Selesai
+                    <i class="fas fa-circle" style="font-size:7px;color:#94a3b8;"></i> Selesai
                 @endif
             </span>
         </div>
         
-        <div style="position:absolute;bottom:24px;left:24px;right:24px;">
-            <h3 style="font-size:20px;font-weight:800;color:#fff;margin-bottom:8px;line-height:1.3;text-shadow:0 2px 4px rgba(0,0,0,0.5);">{{ $ev->name }}</h3>
-            <p style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:20px;display:flex;align-items:center;gap:6px;">
+        <div style="position:absolute;bottom:14px;left:14px;right:14px;">
+            <h3 class="lb-card-title">{{ $ev->name }}</h3>
+            <p style="font-size:11px;color:rgba(255,255,255,0.75);margin-bottom:10px;display:flex;align-items:center;gap:4px;">
                 <i class="far fa-calendar-alt"></i> {{ $ev->start_date->format('d M Y') }}
             </p>
-            <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">
-                <div style="font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;">
+                <div style="font-size:11px;font-weight:700;color:#fff;display:flex;align-items:center;gap:4px;">
                     <i class="fas fa-users" style="color:#4ade80;"></i> {{ $ev->participants_count ?? 0 }} Peserta
                 </div>
-                <div style="font-size:12px;font-weight:800;color:#4ade80;display:flex;align-items:center;gap:4px;text-transform:uppercase;letter-spacing:1px;">
+                <div style="font-size:11px;font-weight:800;color:#4ade80;display:flex;align-items:center;gap:3px;text-transform:uppercase;letter-spacing:1px;">
                     Lihat <i class="fas fa-arrow-right"></i>
                 </div>
             </div>

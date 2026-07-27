@@ -12,73 +12,75 @@
 </nav>
 
 {{-- Hero Banner --}}
-<div style="border-radius:24px;overflow:hidden;margin-bottom:28px;position:relative;min-height:220px;background:linear-gradient(135deg,var(--grad-start) 0%,var(--grad-end) 60%,#16a34a 100%);">
+<style>
+  .show-hero { border-radius:20px;overflow:hidden;margin-bottom:20px;position:relative;min-height:160px;background:linear-gradient(135deg,var(--grad-start) 0%,var(--grad-end) 60%,#16a34a 100%); }
+  .show-hero-inner { position:relative;z-index:2;padding:20px 20px 16px; }
+  .show-hero h1 { font-size:20px;font-weight:900;color:#fff;letter-spacing:-.5px;margin-bottom:6px;line-height:1.3; }
+  .show-actions { display:flex;flex-wrap:wrap;gap:8px;margin-top:14px; }
+  .show-actions .btn-sm { font-size:12px;padding:7px 12px;border-radius:10px; }
+  @media(min-width:769px) {
+    .show-hero { min-height:220px; }
+    .show-hero-inner { padding:36px 40px; }
+    .show-hero h1 { font-size:30px; }
+  }
+</style>
+<div class="show-hero">
     @if($event->poster_image)
     <img src="{{ Storage::url($event->poster_image) }}" alt="Poster"
          style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.25;">
     @endif
-    <div style="position:relative;z-index:2;padding:36px 40px;display:flex;justify-content:space-between;align-items:flex-end;min-height:220px;">
-        <div>
-            <div style="margin-bottom:12px;">
-                @php $badges=['draft'=>'rgba(255,255,255,.2)','published'=>'rgba(99,179,255,.3)','ongoing'=>'rgba(52,211,153,.3)','completed'=>'rgba(255,255,255,.15)','cancelled'=>'rgba(248,113,113,.3)']; @endphp
-                <span style="background:{{ $badges[$event->status] ?? 'rgba(255,255,255,.2)' }};color:#fff;border:1px solid rgba(255,255,255,.3);padding:4px 14px;border-radius:100px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">
-                    {{ $event->status }}
-                </span>
-            </div>
-            <h1 style="font-size:32px;font-weight:900;color:#fff;letter-spacing:-1px;margin-bottom:8px;line-height:1.2;">{{ $event->name }}</h1>
-            <p style="color:rgba(255,255,255,.7);font-size:14px;font-weight:500;">
-                <i class="fas fa-calendar-alt" style="margin-right:6px;"></i>
-                {{ $event->start_date->format('d M Y') }} — {{ $event->end_date->format('d M Y') }}
-                @if($event->category)
-                <span style="margin-left:16px;"><i class="fas fa-tag" style="margin-right:4px;"></i>{{ $event->category }}</span>
-                @endif
-            </p>
+    <div class="show-hero-inner">
+        <div style="margin-bottom:8px;">
+            @php $badges=['draft'=>'rgba(255,255,255,.2)','published'=>'rgba(99,179,255,.3)','ongoing'=>'rgba(52,211,153,.3)','completed'=>'rgba(255,255,255,.15)','cancelled'=>'rgba(248,113,113,.3)']; @endphp
+            <a href="{{ route('organizer.events.index') }}" style="color:rgba(255,255,255,.7);font-size:12px;text-decoration:none;"><i class="fas fa-arrow-left" style="margin-right:4px;"></i> Events</a>
         </div>
-
-        {{-- Poster Thumbnail --}}
-        @if($event->poster_image)
-        <div style="flex-shrink:0;display:none;" class="poster-thumb">
-            <img src="{{ Storage::url($event->poster_image) }}" alt="Poster"
-                 style="height:160px;width:auto;aspect-ratio:4/5;object-fit:cover;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.4);border:3px solid rgba(255,255,255,.2);">
+        <div style="margin-bottom:8px;">
+            <span style="background:{{ $badges[$event->status] ?? 'rgba(255,255,255,.2)' }};color:#fff;border:1px solid rgba(255,255,255,.3);padding:3px 12px;border-radius:100px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">
+                {{ $event->status }}
+            </span>
         </div>
-        @endif
-
-        {{-- Action Buttons --}}
-        <div class="flex gap-2" style="position:absolute;top:28px;right:32px;">
-            <a href="{{ route('organizer.participants.index', $event) }}" class="btn btn-sm"
-               style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);">
+        <h1>{{ $event->name }}</h1>
+        <p style="color:rgba(255,255,255,.75);font-size:12px;font-weight:500;">
+            <i class="fas fa-calendar-alt" style="margin-right:4px;"></i>
+            {{ $event->start_date->format('d M Y') }} — {{ $event->end_date->format('d M Y') }}
+            @if($event->category)
+            &nbsp;&bull;&nbsp;<i class="fas fa-tag" style="margin-right:3px;"></i>{{ $event->category }}
+            @endif
+        </p>
+        <div class="show-actions">
+            <a href="{{ route('organizer.events.edit', $event) }}" class="btn btn-sm" style="background:#fff;color:var(--grad-start);font-weight:700;">
+                <i class="fas fa-pencil"></i> Edit
+            </a>
+            <a href="{{ route('organizer.participants.index', $event) }}" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);">
                 <i class="fas fa-users"></i> Peserta
             </a>
             @if($event->isPointSystem())
-            <a href="{{ route('organizer.events.leaderboard', $event) }}" class="btn btn-sm"
-               style="background:var(--color-warning);color:#fff;font-weight:700;">
-                <i class="fas fa-trophy"></i> Live Leaderboard
+            <a href="{{ route('organizer.events.leaderboard', $event) }}" class="btn btn-sm" style="background:var(--color-warning);color:#fff;font-weight:700;">
+                <i class="fas fa-trophy"></i> Leaderboard
             </a>
             @endif
-            <a href="{{ route('organizer.questions.index', $event) }}" class="btn btn-sm"
-               style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);">
+            <a href="{{ route('organizer.questions.index', $event) }}" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);">
                 <i class="fas fa-list-ul"></i> Soal
             </a>
             @if($event->isQualificationSystem())
-            <a href="{{ route('organizer.events.bracket', $event) }}" class="btn btn-sm"
-               style="background:linear-gradient(135deg, #1d4ed8, #2563eb);color:#fff;font-weight:700;border:1px solid #3b82f6;box-shadow:0 4px 12px rgba(37,99,235,.3);">
-                <i class="fas fa-sitemap"></i> Kelola Bagan Turnamen
+            <a href="{{ route('organizer.events.bracket', $event) }}" class="btn btn-sm" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;font-weight:700;">
+                <i class="fas fa-sitemap"></i> Bagan
             </a>
             @endif
-            <a href="{{ route('organizer.events.edit', $event) }}" class="btn btn-sm"
-               style="background:#fff;color:var(--grad-start);font-weight:700;">
-                <i class="fas fa-pencil"></i> Edit
-            </a>
-            <a href="{{ route('organizer.events.index') }}" class="btn btn-sm"
-               style="background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);">
-                <i class="fas fa-arrow-left"></i>
-            </a>
         </div>
     </div>
 </div>
 
 {{-- Stats Row --}}
-<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;">
+<style>
+  .show-stats { display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:20px; }
+  @media(min-width:769px) { .show-stats { grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px; } }
+  .show-stat-card { padding:14px 16px;border-radius:14px;display:flex;align-items:center;gap:12px; }
+  .show-stat-icon { width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0; }
+  .show-stat-num { font-size:22px;font-weight:900;color:var(--color-text-primary);line-height:1; }
+  .show-stat-label { font-size:11px;color:var(--color-text-tertiary);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px; }
+</style>
+<div class="show-stats">
     <div class="card" style="padding:20px 24px;border-radius:16px;display:flex;align-items:center;gap:16px;">
         <div style="width:44px;height:44px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:12px;display:flex;align-items:center;justify-content:center;">
             <i class="fas fa-users" style="color:#166534;font-size:18px;"></i>
