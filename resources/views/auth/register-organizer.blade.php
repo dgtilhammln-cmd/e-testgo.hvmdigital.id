@@ -198,9 +198,16 @@
 
         @media (max-width: 768px) {
             body { grid-template-columns: 1fr; }
-            .left-panel { padding: 32px; min-height: 300px; }
-            .panel-headline h2 { font-size: 24px; }
-            .right-panel { padding: 40px 24px; }
+            .left-panel { padding: 48px 24px 32px; min-height: 280px; }
+            .panel-brand img { height: 40px; }
+            .panel-headline h2 { font-size: 22px; margin-bottom: 12px; }
+            .panel-headline p { font-size: 13px; }
+            .stat-n { font-size: 20px; }
+            .right-panel { padding: 32px 24px; }
+        }
+
+        @media (display-mode: standalone) {
+            .back-link { display: none !important; }
         }
     </style>
 </head>
