@@ -272,6 +272,15 @@
         @endphp
 
         {{-- COLUMN 2: Chat Main (hidden if not active) --}}
+        @php
+            $isDevChat = $ticket->recipient_type === 'superadmin' && auth()->user()->isOrganizer();
+            $headerName = $isDevChat ? 'E-TestGo (Developer)' : $ticket->name;
+            $headerBg = $isDevChat ? 'linear-gradient(135deg,#1e40af,#3b82f6)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))';
+            $headerAvatar = $isDevChat
+                ? (\App\Models\User::where('role','superadmin')->first()?->getAvatarUrl())
+                : ($ticket->sender?->getAvatarUrl());
+            $headerInitial = $isDevChat ? 'E' : strtoupper(substr($ticket->name, 0, 1));
+        @endphp
         <div class="chat-main chat-main-view {{ $index === 0 ? 'mobile-open' : '' }}" id="chat-main-{{ $tidx }}" style="display: {{ $index === 0 ? 'flex' : 'none' }};">
             
             <div class="chat-main-header">
@@ -279,19 +288,21 @@
                 <button class="mobile-back-btn" onclick="closeMobileChat()" style="display:none;align-items:center;justify-content:center;width:36px;height:36px;background:none;border:none;cursor:pointer;border-radius:10px;margin-right:4px;color:var(--color-text-secondary);transition:.2s;" onmouseover="this.style.background='var(--color-surface-soft)'" onmouseout="this.style.background='none'">
                     <i class="fas fa-arrow-left" style="font-size:16px;"></i>
                 </button>
-                <div class="chat-list-avatar" style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));width:40px;height:40px;">
-                    @if($ticket->sender && $ticket->sender->getAvatarUrl())
-                        <img src="{{ $ticket->sender->getAvatarUrl() }}" style="width:100%;height:100%;object-fit:cover;">
+                <div class="chat-list-avatar" style="background:{{ $headerBg }};width:40px;height:40px;">
+                    @if($headerAvatar)
+                        <img src="{{ $headerAvatar }}" style="width:100%;height:100%;object-fit:cover;">
                     @else
-                        {{ strtoupper(substr($ticket->name,0,1)) }}
+                        {{ $headerInitial }}
                     @endif
                 </div>
                 <div style="flex:1;">
-                    <div style="font-size:14px;font-weight:800;color:var(--color-text-primary);">{{ $ticket->name }}</div>
+                    <div style="font-size:14px;font-weight:800;color:var(--color-text-primary);">{{ $headerName }}</div>
                     <div style="font-size:11px;font-weight:600;color:{{ $isOpen ? '#10b981' : '#64748b' }};"><i class="fas fa-circle" style="font-size:6px;vertical-align:middle;margin-right:4px;"></i>{{ $isOpen ? 'Active' : 'Closed' }}</div>
                 </div>
                 <div style="display:flex;gap:8px;">
+                    @if(!$isDevChat)
                     <a href="https://wa.me/{{ $cleanWa }}" target="_blank" style="background:#25d366;color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 10px rgba(37,211,102,.2);"><i class="fab fa-whatsapp"></i> Chat WA</a>
+                    @endif
                     @if($isOpen)
                     <form action="{{ $actionClose }}" method="POST" style="display:inline;">
                         @csrf
@@ -358,27 +369,52 @@
         </div>
 
         {{-- COLUMN 3: Profile Right (hidden if not active) --}}
+        @php
+            // Determine who the "other person" is in this conversation
+            $isDeveloperChat = $ticket->recipient_type === 'superadmin' && auth()->user()->isOrganizer();
+            $isParticipantSenderChat = !$isDeveloperChat;
+            
+            // Get superadmin info if developer chat
+            $devUser = $isDeveloperChat ? \App\Models\User::where('role', 'superadmin')->first() : null;
+            
+            $profileName = $isDeveloperChat ? 'E-TestGo (Developer)' : $ticket->name;
+            $profileRole = $isDeveloperChat ? 'Tim Developer' : 'Peserta Event';
+            $profileAvatar = $isDeveloperChat 
+                ? ($devUser && $devUser->getAvatarUrl() ? $devUser->getAvatarUrl() : null)
+                : ($ticket->sender && $ticket->sender->getAvatarUrl() ? $ticket->sender->getAvatarUrl() : null);
+            $profileInitial = $isDeveloperChat ? 'E' : strtoupper(substr($ticket->name, 0, 1));
+            $profileAvatarBg = $isDeveloperChat ? 'linear-gradient(135deg,#1e40af,#3b82f6)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))';
+        @endphp
         <div class="chat-profile chat-profile-view" id="chat-profile-{{ $tidx }}" style="display: {{ $index === 0 ? 'flex' : 'none' }};">
             <div class="profile-header">
-                <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 8px 16px rgba(29,179,73,0.15);overflow:hidden;color:#fff;font-size:32px;font-weight:900;">
-                    @if($ticket->sender && $ticket->sender->getAvatarUrl())
-                        <img src="{{ $ticket->sender->getAvatarUrl() }}" style="width:100%;height:100%;object-fit:cover;">
+                <div style="width:80px;height:80px;border-radius:50%;background:{{ $profileAvatarBg }};display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 8px 16px rgba(29,179,73,0.15);overflow:hidden;color:#fff;font-size:32px;font-weight:900;">
+                    @if($profileAvatar)
+                        <img src="{{ $profileAvatar }}" style="width:100%;height:100%;object-fit:cover;">
                     @else
-                        {{ strtoupper(substr($ticket->name,0,1)) }}
+                        {{ $profileInitial }}
                     @endif
                 </div>
-                <h3 style="font-size:16px;font-weight:800;color:var(--color-text-primary);margin:0 0 4px;">{{ $ticket->name }}</h3>
+                <h3 style="font-size:16px;font-weight:800;color:var(--color-text-primary);margin:0 0 4px;">{{ $profileName }}</h3>
                 <p style="font-size:12px;color:var(--color-text-tertiary);margin:0;font-weight:600;">
-                    Peserta Event
+                    {{ $profileRole }}
                     @if(request()->is('superadmin*'))
                         · <span style="color:{{ $ticket->recipient_type === 'superadmin' ? '#b45309' : '#64748b' }}">{{ $ticket->recipient_type === 'superadmin' ? 'Pesan ke E-TestGo' : 'Pesan ke Organizer' }}</span>
+                    @elseif($isDeveloperChat)
+                        · <span style="color:#1e40af;">Pesan ke Developer</span>
                     @endif
                 </p>
                 
+                @if($isDeveloperChat)
+                <div style="display:flex;justify-content:center;gap:12px;margin-top:16px;">
+                    <span style="width:36px;height:36px;border-radius:50%;background:#dbeafe;display:flex;align-items:center;justify-content:center;color:#1e40af;border:none;transition:.2s;"><i class="fas fa-code"></i></span>
+                    <span style="width:36px;height:36px;border-radius:50%;background:var(--color-surface-soft);display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);border:1px solid var(--color-border);"><i class="fas fa-headset"></i></span>
+                </div>
+                @else
                 <div style="display:flex;justify-content:center;gap:12px;margin-top:16px;">
                     <a href="https://wa.me/{{ $cleanWa }}" target="_blank" style="width:36px;height:36px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;color:#16a34a;border:none;transition:.2s;"><i class="fab fa-whatsapp"></i></a>
                     <a href="javascript:void(0)" style="width:36px;height:36px;border-radius:50%;background:var(--color-surface-soft);display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);border:1px solid var(--color-border);"><i class="fas fa-info-circle"></i></a>
                 </div>
+                @endif
             </div>
 
             <div class="profile-details">
@@ -396,20 +432,28 @@
                     <div class="profile-detail-label">Kategori</div>
                     <div class="profile-detail-value"><i class="fas fa-tag" style="color:var(--color-text-tertiary);margin-right:6px;"></i>{{ $ticket->needs }}</div>
                 </div>
-                @if($ticket->event)
+                @if(!$isDeveloperChat && $ticket->event)
                 <div class="profile-detail-item">
                     <div class="profile-detail-label">Event Terkait</div>
                     <div class="profile-detail-value"><i class="fas fa-calendar-alt" style="color:var(--color-text-tertiary);margin-right:6px;"></i>{{ $ticket->event->name }}</div>
                 </div>
                 @endif
+                @if(!$isDeveloperChat)
                 <div class="profile-detail-item">
                     <div class="profile-detail-label">Nomor WhatsApp</div>
                     <div class="profile-detail-value"><i class="fab fa-whatsapp" style="color:#25d366;margin-right:6px;"></i>{{ $ticket->wa_number }}</div>
                 </div>
+                @endif
                 <div class="profile-detail-item">
                     <div class="profile-detail-label">Dibuat Pada</div>
                     <div class="profile-detail-value"><i class="far fa-clock" style="color:var(--color-text-tertiary);margin-right:6px;"></i>{{ $ticket->created_at->format('d M Y, H:i') }}</div>
                 </div>
+                @if($isDeveloperChat)
+                <div class="profile-detail-item">
+                    <div class="profile-detail-label">Pengirim</div>
+                    <div class="profile-detail-value"><i class="fas fa-user" style="color:var(--color-text-tertiary);margin-right:6px;"></i>{{ auth()->user()->name }} (Anda)</div>
+                </div>
+                @endif
             </div>
         </div>
         @endforeach
