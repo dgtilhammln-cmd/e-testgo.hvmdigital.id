@@ -151,18 +151,16 @@
 
                 {{-- Safe Exam Browser (Coming Soon) --}}
                 <div class="form-group" style="grid-column:1/-1">
-                    <div style="display:flex;align-items:center;gap:12px;padding:16px;border:1px solid var(--color-border);border-radius:12px;background:linear-gradient(135deg,#1e1b4b,#312e81);opacity:0.85;position:relative;overflow:hidden;">
-                        <div style="position:absolute;top:-10px;right:-10px;width:80px;height:80px;background:rgba(255,255,255,.04);border-radius:50%;"></div>
-                        <div style="width:42px;height:42px;background:rgba(255,255,255,.15);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1px solid rgba(255,255,255,.2);">
-                            <i class="fas fa-shield-virus" style="color:#a5b4fc;font-size:18px;"></i>
+                    <div style="display:flex;align-items:flex-start;gap:14px;padding:20px 16px;border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc;opacity:0.8;cursor:not-allowed;">
+                        <div style="width:42px;height:42px;background:#e2e8f0;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fas fa-shield-virus" style="color:#64748b;font-size:18px;"></i>
                         </div>
-                        <div style="flex:1;">
-                            <div style="font-weight:700;font-size:14px;color:#e0e7ff;display:flex;align-items:center;gap:8px;">
-                                <i class="fas fa-lock-open" style="color:#818cf8;font-size:12px;"></i>
-                                Safe Exam Browser (SEB)
-                                <span style="font-size:10px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;padding:2px 8px;border-radius:100px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;">Segera Hadir</span>
+                        <div style="flex:1;min-width:0;">
+                            <div style="font-weight:800;font-size:14px;color:#334155;display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.4;">
+                                <div><i class="fas fa-lock" style="color:#94a3b8;font-size:12px;margin-right:4px;"></i>Safe Exam Browser (SEB)</div>
+                                <span style="font-size:10px;background:#cbd5e1;color:#334155;padding:3px 8px;border-radius:100px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;">Segera Hadir</span>
                             </div>
-                            <div style="font-size:12px;color:#a5b4fc;margin-top:4px;line-height:1.5;">Peserta wajib menggunakan browser khusus yang <strong style="color:#c7d2fe;">mengunci perangkat sepenuhnya</strong> saat ujian — tidak bisa buka tab lain, tidak bisa Alt+Tab, tidak bisa screenshot, dan tidak bisa keluar dari halaman ujian tanpa menyelesaikan atau izin admin.</div>
+                            <div style="font-size:12px;color:#64748b;margin-top:6px;line-height:1.6;">Peserta wajib menggunakan browser khusus yang <strong>mengunci perangkat sepenuhnya</strong> saat ujian — tidak bisa buka tab lain, tidak bisa Alt+Tab, tidak bisa screenshot, dan tidak bisa keluar dari halaman ujian tanpa menyelesaikan atau izin admin.</div>
                         </div>
                     </div>
                 </div>
