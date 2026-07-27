@@ -44,7 +44,13 @@
         <div id="banner-slider" style="display:flex;width:100%;height:100%;transition:transform 0.5s ease-in-out;opacity:0;">
             @foreach($banners as $banner)
                 <div style="min-width:100%;height:100%;">
+                    @if($banner->url)
+                    <a href="{{ $banner->url }}" target="_blank" style="display:block;width:100%;height:100%;">
+                        <img src="{{ asset('storage/' . $banner->image_path) }}" style="width:100%;height:100%;object-fit:cover;" onload="checkBannersLoaded()" onerror="checkBannersLoaded()" />
+                    </a>
+                    @else
                     <img src="{{ asset('storage/' . $banner->image_path) }}" style="width:100%;height:100%;object-fit:cover;" onload="checkBannersLoaded()" onerror="checkBannersLoaded()" />
+                    @endif
                 </div>
             @endforeach
         </div>

@@ -213,7 +213,7 @@
 
 <script>
 function toggleUrlField(type) {
-    document.getElementById('url-group').style.display = type === 'sponsor' ? 'block' : 'none';
+    document.getElementById('url-group').style.display = (type === 'sponsor' || type === 'banner') ? 'block' : 'none';
 }
 </script>
 

@@ -113,7 +113,11 @@ class WebSettingsController extends Controller
             'name' => 'required|string|max:255',
             'type' => 'required|in:partner,sponsor,banner',
             'url' => 'nullable|url',
-            'image' => 'required|image|max:2048'
+            'image' => 'required|image|max:5120'
+        ], [
+            'image.max' => 'Ukuran file gambar maksimal 5 MB.',
+            'image.image' => 'File yang diunggah harus berupa gambar.',
+            'url.url' => 'Format URL tidak valid (harus diawali http:// atau https://).'
         ]);
 
         $path = $this->uploadAndCompress($request->file('image'), 'logos');
