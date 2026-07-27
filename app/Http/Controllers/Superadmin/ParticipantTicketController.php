@@ -57,4 +57,61 @@ class ParticipantTicketController extends Controller
 
         return back()->with('success', 'Balasan terkirim.');
     }
+
+    /**
+     * Delete a single ticket and all its messages
+     */
+    public function deleteTicket(ParticipantTicket $ticket)
+    {
+        $ticket->messages()->delete();
+        $ticket->delete();
+        return redirect()->route('superadmin.tickets.index')->with('success', 'Tiket berhasil dihapus.');
+    }
+
+    /**
+     * Delete ALL tickets from organizers (recipient_type = superadmin, sender = organizer)
+     */
+    public function deleteAllOrganizer()
+    {
+        $tickets = ParticipantTicket::where('recipient_type', 'superadmin')
+            ->whereHas('sender', fn($q) => $q->where('role', 'organizer'))
+            ->get();
+
+        foreach ($tickets as $ticket) {
+            $ticket->messages()->delete();
+            $ticket->delete();
+        }
+
+        return redirect()->route('superadmin.tickets.index')->with('success', 'Semua tiket Organizer berhasil dihapus.');
+    }
+
+    /**
+     * Delete ALL tickets from participants (recipient_type = superadmin, sender = participant)
+     */
+    public function deleteAllParticipant()
+    {
+        $tickets = ParticipantTicket::where('recipient_type', 'superadmin')
+            ->whereHas('sender', fn($q) => $q->where('role', 'participant'))
+            ->get();
+
+        foreach ($tickets as $ticket) {
+            $ticket->messages()->delete();
+            $ticket->delete();
+        }
+
+        return redirect()->route('superadmin.tickets.index')->with('success', 'Semua tiket Peserta berhasil dihapus.');
+    }
+
+    /**
+     * Delete ALL tickets to superadmin (cleanup everything)
+     */
+    public function deleteAll()
+    {
+        $tickets = ParticipantTicket::where('recipient_type', 'superadmin')->get();
+        foreach ($tickets as $ticket) {
+            $ticket->messages()->delete();
+            $ticket->delete();
+        }
+        return redirect()->route('superadmin.tickets.index')->with('success', 'Semua riwayat chat berhasil dihapus.');
+    }
 }

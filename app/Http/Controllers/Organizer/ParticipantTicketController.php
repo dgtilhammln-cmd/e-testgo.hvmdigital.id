@@ -93,6 +93,14 @@ class ParticipantTicketController extends Controller
             'body'        => $request->message,
         ]);
 
+        // Auto-welcome system message
+        TicketMessage::create([
+            'ticket_id'   => $ticket->id,
+            'sender_id'   => null,
+            'sender_role' => 'system',
+            'body'        => '✅ Pesan Anda telah diterima oleh Tim E-TestGo (Developer). Tim kami sedang aktif dan akan segera menyelesaikan permasalahan Anda. Mohon tunggu balasan kami.',
+        ]);
+
         $superadmins = \App\Models\User::where('role', 'superadmin')->get();
         foreach ($superadmins as $admin) {
             \App\Models\UserNotification::create([

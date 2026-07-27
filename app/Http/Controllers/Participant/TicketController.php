@@ -64,6 +64,16 @@ class TicketController extends Controller
             'body'        => $request->message,
         ]);
 
+        // Auto-welcome message when sending to developer/superadmin
+        if ($request->recipient_type === 'superadmin') {
+            TicketMessage::create([
+                'ticket_id'   => $ticket->id,
+                'sender_id'   => null,
+                'sender_role' => 'system',
+                'body'        => '✅ Pesan Anda telah diterima oleh Tim E-TestGo (Developer). Tim kami sedang aktif dan akan segera menyelesaikan permasalahan Anda. Mohon tunggu balasan kami.',
+            ]);
+        }
+
         if ($ticket->recipient_type === 'organizer' && $ticket->organizer_id) {
             \App\Models\UserNotification::create([
                 'user_id' => $ticket->organizer_id,

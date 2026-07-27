@@ -269,6 +269,10 @@ Route::middleware(['auth', 'superadmin'])->prefix('superadmin')->name('superadmi
     Route::get('tickets', [App\Http\Controllers\Superadmin\ParticipantTicketController::class, 'index'])->name('tickets.index');
     Route::post('tickets/{ticket}/close', [App\Http\Controllers\Superadmin\ParticipantTicketController::class, 'close'])->name('tickets.close');
     Route::post('tickets/{ticket}/reply', [App\Http\Controllers\Superadmin\ParticipantTicketController::class, 'reply'])->name('tickets.reply');
+    Route::delete('tickets/{ticket}/delete', [App\Http\Controllers\Superadmin\ParticipantTicketController::class, 'deleteTicket'])->name('tickets.delete');
+    Route::delete('tickets/delete-all-organizer', [App\Http\Controllers\Superadmin\ParticipantTicketController::class, 'deleteAllOrganizer'])->name('tickets.delete-all-organizer');
+    Route::delete('tickets/delete-all-participant', [App\Http\Controllers\Superadmin\ParticipantTicketController::class, 'deleteAllParticipant'])->name('tickets.delete-all-participant');
+    Route::delete('tickets/delete-all', [App\Http\Controllers\Superadmin\ParticipantTicketController::class, 'deleteAll'])->name('tickets.delete-all');
 });
 
 // ═══════════════════════════════════════════════

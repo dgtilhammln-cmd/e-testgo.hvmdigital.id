@@ -183,6 +183,19 @@
 }
 .msg-time { font-size: 10px; color: #94a3b8; font-weight: 600; margin-bottom: 4px; }
 .msg-self-time { text-align: right; }
+.msg-system {
+    align-self: center;
+    background: #f0fdf4;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 16px;
+    max-width: 90%;
+    text-align: center;
+    font-style: italic;
+}
 </style>
 @endpush
 
@@ -195,14 +208,52 @@
                 <h3 style="font-size:16px;font-weight:800;margin:0;color:var(--color-text-primary);">Pesan Masuk</h3>
                 <p style="font-size:11px;color:var(--color-text-tertiary);margin:0;">Total {{ $tickets->total() }} Pesan</p>
             </div>
-            <div style="background:var(--color-surface-soft);padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;color:var(--color-text-secondary);"><i class="fas fa-users" style="margin-right:4px;"></i>Peserta</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+                @if(request()->is('superadmin*'))
+                <div style="position:relative;">
+                    <button onclick="document.getElementById('delete-dropdown').classList.toggle('show')" style="background:#fee2e2;color:#dc2626;border:none;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:4px;transition:.2s;" title="Hapus Chat"><i class="fas fa-trash"></i></button>
+                    <div id="delete-dropdown" style="display:none;position:absolute;right:0;top:36px;background:#fff;border:1px solid var(--color-border);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.12);min-width:200px;z-index:100;padding:8px 0;">
+                        <div style="padding:8px 14px;font-size:10px;font-weight:800;color:var(--color-text-tertiary);text-transform:uppercase;">Hapus Riwayat Chat</div>
+                        <form method="POST" action="{{ route('superadmin.tickets.delete-all-organizer') }}" onsubmit="return confirm('Hapus semua chat dari Organizer?')">
+                            @csrf @method('DELETE')
+                            <button type="submit" style="width:100%;text-align:left;padding:10px 14px;background:none;border:none;font-size:13px;font-weight:600;color:#dc2626;cursor:pointer;display:flex;align-items:center;gap:8px;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='none'">
+                                <i class="fas fa-building" style="width:14px;"></i> Semua Chat Organizer
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ route('superadmin.tickets.delete-all-participant') }}" onsubmit="return confirm('Hapus semua chat dari Peserta?')">
+                            @csrf @method('DELETE')
+                            <button type="submit" style="width:100%;text-align:left;padding:10px 14px;background:none;border:none;font-size:13px;font-weight:600;color:#dc2626;cursor:pointer;display:flex;align-items:center;gap:8px;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='none'">
+                                <i class="fas fa-users" style="width:14px;"></i> Semua Chat Peserta
+                            </button>
+                        </form>
+                        <hr style="margin:4px 0;border:none;border-top:1px solid var(--color-border);">
+                        <form method="POST" action="{{ route('superadmin.tickets.delete-all') }}" onsubmit="return confirm('HAPUS SEMUA riwayat chat? Tindakan ini tidak bisa dibatalkan!')">
+                            @csrf @method('DELETE')
+                            <button type="submit" style="width:100%;text-align:left;padding:10px 14px;background:none;border:none;font-size:13px;font-weight:700;color:#7f1d1d;cursor:pointer;display:flex;align-items:center;gap:8px;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background='none'">
+                                <i class="fas fa-bomb" style="width:14px;"></i> Hapus Semua Chat
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                @endif
+                <div style="background:var(--color-surface-soft);padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;color:var(--color-text-secondary);"><i class="fas fa-users" style="margin-right:4px;"></i>Peserta</div>
+            </div>
         </div>
+
         
         <div class="chat-list">
+            @php
+                // Compute developer logo once for all tickets
+                $_devAppIcon = \App\Models\WebSetting::get('app_icon');
+                $_devFavicon = \App\Models\WebSetting::get('site_favicon');
+                $_devLogo    = \App\Models\WebSetting::get('site_logo');
+                $devLogoUrl  = $_devAppIcon ? asset('storage/'.$_devAppIcon) : ($_devFavicon ? asset('storage/'.$_devFavicon) : ($_devLogo ? asset('storage/'.$_devLogo) : asset('images/logo.png')));
+            @endphp
             @forelse($tickets as $index => $ticket)
             @php
                 $tidx = $ticket->id;
                 $isOpen = $ticket->status === 'open';
+                $isSidebarDevChat = $ticket->recipient_type === 'superadmin' && auth()->user()->isOrganizer();
                 
                 // Get last message info
                 $lastMsg = $ticket->messages->last();
@@ -213,13 +264,19 @@
             @endphp
             
             <div class="chat-list-item {{ $index === 0 ? 'active' : '' }}" id="chat-item-{{ $tidx }}" onclick="openChat('{{ $tidx }}')">
-                <div class="chat-list-avatar" style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));">
-                    @if($ticket->sender && $ticket->sender->getAvatarUrl())
-                        <img src="{{ $ticket->sender->getAvatarUrl() }}" style="width:100%;height:100%;object-fit:cover;">
-                    @else
-                        {{ strtoupper(substr($ticket->name,0,1)) }}
-                    @endif
-                </div>
+                @if($isSidebarDevChat)
+                    <div class="chat-list-avatar" style="background:#f1f5f9;overflow:hidden;">
+                        <img src="{{ $devLogoUrl }}" style="width:100%;height:100%;object-fit:contain;padding:4px;">
+                    </div>
+                @else
+                    <div class="chat-list-avatar" style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));">
+                        @if($ticket->sender && $ticket->sender->getAvatarUrl())
+                            <img src="{{ $ticket->sender->getAvatarUrl() }}" style="width:100%;height:100%;object-fit:cover;">
+                        @else
+                            {{ strtoupper(substr($ticket->name,0,1)) }}
+                        @endif
+                    </div>
+                @endif
                 <div style="flex:1;min-width:0;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
                         <span style="font-size:13px;font-weight:700;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px;">
@@ -303,6 +360,12 @@
                     <div style="font-size:11px;font-weight:600;color:{{ $isOpen ? '#10b981' : '#64748b' }};"><i class="fas fa-circle" style="font-size:6px;vertical-align:middle;margin-right:4px;"></i>{{ $isOpen ? 'Active' : 'Closed' }}</div>
                 </div>
                 <div style="display:flex;gap:8px;">
+                    @if(request()->is('superadmin*'))
+                        <form action="{{ route('superadmin.tickets.delete', $ticket->id) }}" method="POST" onsubmit="return confirm('Hapus tiket ini dan seluruh pesannya secara permanen?')" style="display:inline;">
+                            @csrf @method('DELETE')
+                            <button type="submit" style="background:#fee2e2;color:#dc2626;border:none;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.2s;" onmouseover="this.style.background='#fecaca'"><i class="fas fa-trash"></i> Hapus</button>
+                        </form>
+                    @endif
                     @if(!$isDevChat)
                     <a href="https://wa.me/{{ $cleanWa }}" target="_blank" style="background:#25d366;color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 10px rgba(37,211,102,.2);"><i class="fab fa-whatsapp"></i> Chat WA</a>
                     @endif
@@ -342,21 +405,34 @@
                 
                 @foreach($ticket->messages as $msg)
                 @php
-                    if (auth()->user()->isSuperadmin()) {
-                        $isSelf = $msg->sender_role === 'superadmin';
-                        $senderName = $isSelf ? 'Anda' : ($msg->sender_role === 'organizer' ? 'Organizer' : $ticket->name);
-                    } elseif (auth()->user()->isOrganizer()) {
-                        $isSelf = $msg->sender_role === 'organizer';
-                        $senderName = $isSelf ? 'Anda' : ($msg->sender_role === 'superadmin' ? 'E-TestGo (Developer)' : $ticket->name);
+                    if ($msg->sender_role === 'system') {
+                        $isSelf = false;
+                        $isSystemMsg = true;
+                        $senderName = 'Sistem';
                     } else {
-                        $isSelf = $msg->sender_role === 'participant';
-                        $senderName = $isSelf ? 'Anda' : ($msg->sender_role === 'superadmin' ? 'E-TestGo' : 'Organizer');
+                        $isSystemMsg = false;
+                        if (auth()->user()->isSuperadmin()) {
+                            $isSelf = $msg->sender_role === 'superadmin';
+                            $senderName = $isSelf ? 'Anda' : ($msg->sender_role === 'organizer' ? 'Organizer' : $ticket->name);
+                        } elseif (auth()->user()->isOrganizer()) {
+                            $isSelf = $msg->sender_role === 'organizer';
+                            $senderName = $isSelf ? 'Anda' : ($msg->sender_role === 'superadmin' ? 'E-TestGo (Developer)' : $ticket->name);
+                        } else {
+                            $isSelf = $msg->sender_role === 'participant';
+                            $senderName = $isSelf ? 'Anda' : ($msg->sender_role === 'superadmin' ? 'E-TestGo' : 'Organizer');
+                        }
                     }
                 @endphp
+                @if($isSystemMsg)
+                <div style="display:flex;flex-direction:column;align-items:center;">
+                    <div class="msg-bubble msg-system"><i class="fas fa-check-circle" style="margin-right:6px;"></i>{!! nl2br(e($msg->body)) !!}</div>
+                </div>
+                @else
                 <div style="display:flex;flex-direction:column;align-items:{{ $isSelf ? 'flex-end' : 'flex-start' }};">
                     <div class="msg-time {{ $isSelf ? 'msg-self-time' : '' }}">{{ $senderName }} · {{ $msg->created_at->format('d M, H:i') }}</div>
                     <div class="msg-bubble {{ $isSelf ? 'msg-self' : 'msg-other' }}">{!! nl2br(e($msg->body)) !!}</div>
                 </div>
+                @endif
                 @endforeach
             </div>
 
@@ -534,6 +610,14 @@ document.addEventListener('DOMContentLoaded', function() {
             el.classList.remove('mobile-open'); // But slide off screen
         });
     }
+
+    // Close dropdown when clicking outside
+    window.addEventListener('click', function(e) {
+        const dropdown = document.getElementById('delete-dropdown');
+        if (dropdown && dropdown.classList.contains('show') && !e.target.closest('#delete-dropdown') && !e.target.closest('[title="Hapus Chat"]')) {
+            dropdown.classList.remove('show');
+        }
+    });
 });
 </script>
 @endpush
