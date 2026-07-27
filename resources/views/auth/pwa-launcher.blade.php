@@ -46,19 +46,16 @@
         }
         #splash.hide { opacity: 0; transform: scale(1.05); pointer-events: none; }
         .splash-logo {
-            width: 100px; height: 100px; border-radius: 28px;
-            background: #fff; box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 150px; height: 150px; 
             display: flex; align-items: center; justify-content: center;
-            animation: splashPulse 1.5s ease-in-out infinite;
-            padding: 15px;
+            animation: splashZoom 2.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
         }
         .splash-logo img { width: 100%; height: 100%; object-fit: contain; }
-        .splash-title { color: #fff; font-size: 28px; font-weight: 900; margin-top: 20px; letter-spacing: -0.5px; }
-        .splash-sub { color: rgba(255,255,255,.9); font-size: 13px; font-weight: 600; margin-top: 8px; }
-        .splash-loader { width: 48px; height: 4px; background: rgba(255,255,255,.2); border-radius: 4px; margin-top: 40px; overflow: hidden; }
-        .splash-loader-bar { width: 0; height: 100%; background: #fff; border-radius: 4px; animation: splashLoad 2s ease forwards; }
-        @keyframes splashPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-        @keyframes splashLoad { 0% { width: 0; } 100% { width: 100%; } }
+        @keyframes splashZoom { 
+            0% { transform: scale(0.85); opacity: 0; }
+            30% { opacity: 1; }
+            100% { transform: scale(1.05); opacity: 1; }
+        }
 
         /* MAIN PAGE */
         .launcher-page {
@@ -171,9 +168,6 @@
     <div class="splash-logo">
         <img src="{{ $logoUrl }}" alt="Logo">
     </div>
-    <div class="splash-title">E-TestGo</div>
-    <div class="splash-sub">Computer Based Test Platform</div>
-    <div class="splash-loader"><div class="splash-loader-bar"></div></div>
 </div>
 
 {{-- MAIN LAUNCHER --}}
