@@ -80,41 +80,41 @@
   .show-stat-num { font-size:22px;font-weight:900;color:var(--color-text-primary);line-height:1; }
   .show-stat-label { font-size:11px;color:var(--color-text-tertiary);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px; }
 </style>
-<div class="show-stats">
-    <div class="card" style="padding:20px 24px;border-radius:16px;display:flex;align-items:center;gap:16px;">
-        <div style="width:44px;height:44px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:12px;display:flex;align-items:center;justify-content:center;">
-            <i class="fas fa-users" style="color:#166534;font-size:18px;"></i>
+<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px;">
+    <div class="card" style="padding:12px 14px;border-radius:14px;display:flex;align-items:center;gap:10px;">
+        <div style="width:34px;height:34px;min-width:34px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+            <i class="fas fa-users" style="color:#166534;font-size:14px;"></i>
         </div>
         <div>
-            <div style="font-size:26px;font-weight:900;color:var(--color-text-primary);line-height:1;">{{ $event->participants->count() }}</div>
-            <div style="font-size:12px;color:var(--color-text-tertiary);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;">Peserta</div>
+            <div style="font-size:20px;font-weight:900;color:var(--color-text-primary);line-height:1;">{{ $event->participants->count() }}</div>
+            <div style="font-size:10px;color:var(--color-text-tertiary);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;">Peserta</div>
         </div>
     </div>
-    <div class="card" style="padding:20px 24px;border-radius:16px;display:flex;align-items:center;gap:16px;">
-        <div style="width:44px;height:44px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-radius:12px;display:flex;align-items:center;justify-content:center;">
-            <i class="fas fa-layer-group" style="color:#16a34a;font-size:18px;"></i>
+    <div class="card" style="padding:12px 14px;border-radius:14px;display:flex;align-items:center;gap:10px;">
+        <div style="width:34px;height:34px;min-width:34px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+            <i class="fas fa-layer-group" style="color:#16a34a;font-size:14px;"></i>
         </div>
         <div>
-            <div style="font-size:26px;font-weight:900;color:var(--color-text-primary);line-height:1;">{{ $event->rounds->count() }}</div>
-            <div style="font-size:12px;color:var(--color-text-tertiary);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;">Babak</div>
+            <div style="font-size:20px;font-weight:900;color:var(--color-text-primary);line-height:1;">{{ $event->rounds->count() }}</div>
+            <div style="font-size:10px;color:var(--color-text-tertiary);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;">Babak</div>
         </div>
     </div>
-    <div class="card" style="padding:20px 24px;border-radius:16px;display:flex;align-items:center;gap:16px;">
-        <div style="width:44px;height:44px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-radius:12px;display:flex;align-items:center;justify-content:center;">
-            <i class="fas fa-book" style="color:#15803d;font-size:18px;"></i>
+    <div class="card" style="padding:12px 14px;border-radius:14px;display:flex;align-items:center;gap:10px;">
+        <div style="width:34px;height:34px;min-width:34px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+            <i class="fas fa-book" style="color:#15803d;font-size:14px;"></i>
         </div>
         <div>
-            <div style="font-size:26px;font-weight:900;color:var(--color-text-primary);line-height:1;">{{ $event->questionBanks->count() }}</div>
-            <div style="font-size:12px;color:var(--color-text-tertiary);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;">Bank Soal</div>
+            <div style="font-size:20px;font-weight:900;color:var(--color-text-primary);line-height:1;">{{ $event->questionBanks->count() }}</div>
+            <div style="font-size:10px;color:var(--color-text-tertiary);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;">Bank Soal</div>
         </div>
     </div>
-    <div class="card" style="padding:20px 24px;border-radius:16px;display:flex;align-items:center;gap:16px;">
-        <div style="width:44px;height:44px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-radius:12px;display:flex;align-items:center;justify-content:center;">
-            <i class="fas fa-question-circle" style="color:#14532d;font-size:18px;"></i>
+    <div class="card" style="padding:12px 14px;border-radius:14px;display:flex;align-items:center;gap:10px;">
+        <div style="width:34px;height:34px;min-width:34px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+            <i class="fas fa-question-circle" style="color:#14532d;font-size:14px;"></i>
         </div>
         <div>
-            <div style="font-size:26px;font-weight:900;color:var(--color-text-primary);line-height:1;">{{ $event->questionBanks->sum(fn($b) => $b->questions->count()) }}</div>
-            <div style="font-size:12px;color:var(--color-text-tertiary);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;">Total Soal</div>
+            <div style="font-size:20px;font-weight:900;color:var(--color-text-primary);line-height:1;">{{ $event->questionBanks->sum(fn($b) => $b->questions->count()) }}</div>
+            <div style="font-size:10px;color:var(--color-text-tertiary);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-top:2px;">Total Soal</div>
         </div>
     </div>
 </div>
@@ -130,89 +130,69 @@
 </div>
 @endif
 
-{{-- Rounds Table --}}
-<div class="card" style="border-radius:20px;overflow:hidden;">
-    <div class="card-header" style="padding:20px 28px;">
-        <div style="display:flex;align-items:center;gap:12px;">
-            <div style="width:36px;height:36px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:10px;display:flex;align-items:center;justify-content:center;">
-                <i class="fas fa-layer-group" style="color:#166534;font-size:15px;"></i>
+{{-- Rounds - Mobile Card List --}}
+<div class="card" style="border-radius:16px;overflow:hidden;margin-bottom:20px;">
+    <div class="card-header" style="padding:14px 16px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:30px;height:30px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                <i class="fas fa-layer-group" style="color:#166534;font-size:13px;"></i>
             </div>
-            <h3 class="card-title" style="font-size:17px;">Babak Ujian</h3>
+            <h3 class="card-title" style="font-size:15px;">Babak Ujian</h3>
         </div>
-        <button class="btn btn-primary" onclick="document.getElementById('modal-round').style.display='flex'" style="font-size:14px;padding:10px 20px;">
-            <i class="fas fa-plus"></i> Tambah Babak
+        <button class="btn btn-primary btn-sm" onclick="document.getElementById('modal-round').style.display='flex'" style="font-size:12px;padding:7px 14px;">
+            <i class="fas fa-plus"></i> Tambah
         </button>
     </div>
 
     @if($event->rounds->isEmpty())
-        <div style="padding:60px;text-align:center;color:var(--color-text-tertiary);">
-            <div style="width:64px;height:64px;background:var(--color-surface-hover);border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-                <i class="fas fa-layer-group" style="font-size:24px;opacity:.4;"></i>
-            </div>
-            <p style="font-weight:600;font-size:15px;margin-bottom:4px;">Belum ada Babak</p>
-            <p style="font-size:13px;opacity:.6;">Klik "+ Tambah Babak" untuk membuat babak ujian pertama.</p>
+        <div style="padding:40px;text-align:center;color:var(--color-text-tertiary);">
+            <i class="fas fa-layer-group" style="font-size:32px;opacity:.3;display:block;margin-bottom:12px;"></i>
+            <p style="font-weight:600;font-size:14px;margin-bottom:4px;">Belum ada Babak</p>
+            <p style="font-size:12px;opacity:.6;">Klik "+ Tambah" untuk membuat babak ujian pertama.</p>
         </div>
     @else
-        <div class="table-wrapper" style="padding:0;">
-            <table>
-                <thead>
-                    <tr>
-                        <th style="padding-left:28px;">Babak</th>
-                        <th>Jadwal</th>
-                        <th>Durasi</th>
-                        <th>Max Soal</th>
-                        <th>Bank Soal</th>
-                        <th>Status</th>
-                        <th style="text-align:right;padding-right:28px;">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($event->rounds as $round)
-                    @php
-                        $bankCount = $round->questionBanks->first()?->questions->count() ?? 0;
-                        $bankName = $round->questionBanks->first()?->name ?? '—';
-                        $statusColors = ['ongoing' => '#16a34a', 'completed' => '#6b7280', 'upcoming' => '#2563eb'];
-                        $statusBg = ['ongoing' => '#dcfce7', 'completed' => '#f3f4f6', 'upcoming' => '#dbeafe'];
-                    @endphp
-                    <tr style="transition:.2s;" onmouseover="this.style.background='var(--color-surface-hover)'" onmouseout="this.style.background=''">
-                        <td style="padding-left:28px;font-weight:800;font-size:15px;">
-                            <span style="display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:8px;font-size:12px;font-weight:900;color:#166534;margin-right:10px;">{{ $round->sequence }}</span>
-                            {{ $round->name }}
-                        </td>
-                        <td>
-                            <div style="font-size:13px;font-weight:600;">{{ $round->start_time->format('d M Y') }}</div>
-                            <div style="font-size:11px;color:var(--color-text-tertiary);">{{ $round->start_time->format('H:i') }} — {{ $round->end_time->format('H:i') }}</div>
-                        </td>
-                        <td><span style="font-weight:700;">{{ $round->duration_minutes }}</span> menit</td>
-                        <td><span style="font-weight:700;">{{ $round->max_questions }}</span> soal</td>
-                        <td>
-                            <div style="font-size:12px;font-weight:600;color:var(--color-primary);">{{ $bankName }}</div>
-                            @if($bankCount > 0)<div style="font-size:11px;color:var(--color-text-tertiary);">{{ $bankCount }} soal</div>@endif
-                        </td>
-                        <td>
-                            <span style="background:{{ $statusBg[$round->status] ?? '#f3f4f6' }};color:{{ $statusColors[$round->status] ?? '#374151' }};padding:5px 14px;border-radius:100px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
-                                @if($round->status == 'ongoing')
-                                    <i class="fas fa-circle" style="font-size:8px;"></i> Berlangsung
-                                @elseif($round->status == 'completed')
-                                    <i class="fas fa-check-circle"></i> Selesai
-                                @else
-                                    <i class="fas fa-clock"></i> Belum Mulai
-                                @endif
-                            </span>
-                        </td>
-                        <td style="text-align:right;padding-right:28px;">
-                            <div class="flex gap-2" style="justify-content:flex-end;">
-                                <a href="{{ route('organizer.rounds.participants', $round) }}" class="btn btn-secondary btn-sm" title="Kelola Peserta Babak"><i class="fas fa-users"></i></a>
-                                <a href="{{ route('organizer.reports.ranking', $round) }}" class="btn btn-secondary btn-sm" title="Ranking"><i class="fas fa-trophy"></i></a>
-                                <a href="{{ route('organizer.grading.index', $round) }}" class="btn btn-secondary btn-sm" title="Nilai Esai"><i class="fas fa-pen-ruler"></i></a>
-                                <a href="javascript:void(0)" onclick="document.getElementById('modal-round-edit-{{ $round->id }}').style.display='flex'" class="btn btn-secondary btn-sm" title="Edit Babak"><i class="fas fa-pencil"></i></a>
-                                <form method="POST" action="{{ route('organizer.rounds.destroy', $round) }}" style="display:inline;" data-confirm="Hapus babak {{ $round->name }}?">
-                                    @csrf @method('DELETE')
-                                    <button class="btn btn-danger btn-sm" title="Hapus"><i class="fas fa-trash"></i></button>
-                                </form>
-                            </div>
+        <div style="display:flex;flex-direction:column;gap:0;">
+            @foreach($event->rounds as $round)
+            @php
+                $bankCount = $round->questionBanks->first()?->questions->count() ?? 0;
+                $bankName = $round->questionBanks->first()?->name ?? '—';
+                $statusColors = ['ongoing' => '#16a34a', 'completed' => '#6b7280', 'upcoming' => '#2563eb'];
+                $statusBg = ['ongoing' => '#dcfce7', 'completed' => '#f3f4f6', 'upcoming' => '#dbeafe'];
+            @endphp
+            <div style="padding:12px 16px;border-bottom:1px solid var(--color-border);">
+                {{-- Row 1: Nomor + Nama + Status --}}
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span style="width:24px;height:24px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:7px;font-size:11px;font-weight:900;color:#166534;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">{{ $round->sequence }}</span>
+                        <span style="font-weight:800;font-size:14px;color:var(--color-text-primary);">{{ $round->name }}</span>
+                    </div>
+                    <span style="background:{{ $statusBg[$round->status] ?? '#f3f4f6' }};color:{{ $statusColors[$round->status] ?? '#374151' }};padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700;">
+                        @if($round->status == 'ongoing') Berlangsung
+                        @elseif($round->status == 'completed') Selesai
+                        @else Belum Mulai @endif
+                    </span>
+                </div>
+                {{-- Row 2: Detail info --}}
+                <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--color-text-tertiary);margin-bottom:10px;">
+                    <span><i class="fas fa-calendar" style="margin-right:3px;"></i>{{ $round->start_time->format('d M Y H:i') }}</span>
+                    <span><i class="fas fa-clock" style="margin-right:3px;"></i>{{ $round->duration_minutes }} mnt</span>
+                    <span><i class="fas fa-list" style="margin-right:3px;"></i>{{ $round->max_questions }} soal</span>
+                    @if($bankName !== '—')<span><i class="fas fa-book" style="margin-right:3px;color:var(--color-primary);"></i>{{ $bankName }}</span>@endif
+                </div>
+                {{-- Row 3: Actions --}}
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <a href="{{ route('organizer.rounds.participants', $round) }}" class="btn btn-secondary btn-sm" style="font-size:11px;padding:5px 10px;"><i class="fas fa-users"></i> Peserta</a>
+                    <a href="{{ route('organizer.reports.ranking', $round) }}" class="btn btn-secondary btn-sm" style="font-size:11px;padding:5px 10px;"><i class="fas fa-trophy"></i> Ranking</a>
+                    <a href="{{ route('organizer.grading.index', $round) }}" class="btn btn-secondary btn-sm" style="font-size:11px;padding:5px 10px;"><i class="fas fa-pen-ruler"></i> Nilai</a>
+                    <a href="javascript:void(0)" onclick="document.getElementById('modal-round-edit-{{ $round->id }}').style.display='flex'" class="btn btn-secondary btn-sm" style="font-size:11px;padding:5px 10px;"><i class="fas fa-pencil"></i></a>
+                    <form method="POST" action="{{ route('organizer.rounds.destroy', $round) }}" style="display:inline;" data-confirm="Hapus babak {{ $round->name }}?">
+                        @csrf @method('DELETE')
+                        <button class="btn btn-danger btn-sm" style="font-size:11px;padding:5px 10px;"><i class="fas fa-trash"></i></button>
+                    </form>
+                </div>
+            </div>
 
-                            {{-- Modal Edit Babak --}}
+            {{-- Modal Edit Babak --}}
                             <div id="modal-round-edit-{{ $round->id }}" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(5,46,22,.7);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:24px;text-align:left;">
                                 <div style="background:var(--color-surface);border-radius:24px;width:640px;max-width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 32px 64px rgba(0,0,0,.25);border:1px solid var(--color-border);">
                                     {{-- Modal Header --}}
@@ -317,11 +297,8 @@
                                 </div>
                             </div>
 
-                        </td>
-                    </tr>
-                    @endforeach
-                </tbody>
-            </table>
+                </div>
+            @endforeach
         </div>
     @endif
 </div>
