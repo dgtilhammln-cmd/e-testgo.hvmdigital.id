@@ -2,7 +2,7 @@
     "name": "E-TestGo",
     "short_name": "E-TestGo",
     "description": "Platform Computer Based Test (CBT) terpercaya dari HVM Digital",
-    "start_url": "/",
+    "start_url": "/app",
     "display": "standalone",
     "background_color": "#ffffff",
     "theme_color": "#1db349",

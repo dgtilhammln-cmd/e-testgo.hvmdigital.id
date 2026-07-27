@@ -60,6 +60,10 @@ Route::get('/debug-advancement', function() {
 });
 
 Route::get('/', [App\Http\Controllers\LandingController::class, 'index'])->name('home');
+Route::get('/app', function() {
+    return view('auth.pwa-launcher');
+})->name('pwa.launcher');
+
 Route::get('/sitemap.xml', function() {
     return response()->view('sitemap')->header('Content-Type', 'text/xml');
 });
