@@ -4,171 +4,362 @@
 
 @section('content')
 
-{{-- Header Banner --}}
-<div style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));border-radius:20px;padding:24px 32px;margin-bottom:24px;position:relative;overflow:hidden;">
-    <div style="position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:rgba(255,255,255,.06);border-radius:50%;"></div>
-    <div style="position:absolute;bottom:-20px;left:60px;width:100px;height:100px;background:rgba(255,255,255,.04);border-radius:50%;"></div>
-    <div style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
-        <div>
-            <h1 style="font-size:22px;font-weight:900;color:#fff;margin-bottom:4px;"><i class="fas fa-comments" style="margin-right:10px;opacity:.9;"></i>Pesan & Bantuan</h1>
-            <p style="color:rgba(255,255,255,.7);font-size:13px;margin:0;">Riwayat pesan yang Anda kirimkan ke penyelenggara atau E-TestGo.</p>
-        </div>
-        <button onclick="document.getElementById('newTicketModal').style.display='flex'"
-            style="background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:10px 20px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;backdrop-filter:blur(4px);transition:.2s;white-space:nowrap;"
-            onmouseover="this.style.background='rgba(255,255,255,.25)'" onmouseout="this.style.background='rgba(255,255,255,.15)'">
-            <i class="fas fa-plus" style="margin-right:8px;"></i>Kirim Pesan Baru
-        </button>
-    </div>
-</div>
+{{-- CSS for 3-Column Chat Layout --}}
+@push('styles')
+<style>
+.chat-container {
+    display: flex;
+    height: calc(100vh - 120px);
+    min-height: 500px;
+    background: var(--color-surface);
+    border-radius: 20px;
+    border: 1px solid var(--color-border);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+}
+.chat-sidebar {
+    width: 320px;
+    border-right: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    flex-shrink: 0;
+}
+.chat-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #f8fafc;
+    position: relative;
+}
+.chat-profile {
+    width: 280px;
+    border-left: 1px solid var(--color-border);
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+/* Responsive behavior */
+@media (max-width: 992px) {
+    .chat-profile { display: none !important; }
+}
+@media (max-width: 768px) {
+    .chat-container { flex-direction: column; height: calc(100vh - 100px); }
+    .chat-sidebar { width: 100%; height: 40%; border-right: none; border-bottom: 1px solid var(--color-border); }
+    .chat-main { height: 60%; }
+}
 
-{{-- Ticket List --}}
-<div style="border-radius:20px;overflow:hidden;border:1px solid var(--color-border);background:var(--color-surface);">
+/* Sidebar List */
+.chat-sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.chat-list {
+    flex: 1;
+    overflow-y: auto;
+}
+.chat-list-item {
+    padding: 16px 20px;
+    display: flex;
+    gap: 12px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(0,0,0,0.03);
+    transition: background .2s;
+}
+.chat-list-item:hover { background: var(--color-surface-hover); }
+.chat-list-item.active { background: linear-gradient(135deg, rgba(29,179,73,0.08), rgba(29,179,73,0.02)); border-left: 3px solid var(--color-primary); }
 
-    @forelse($tickets as $ticket)
-    @php
-        $isReplied = !empty($ticket->reply);
-        $isOpen    = $ticket->status === 'open';
-        $isSuper   = $ticket->recipient_type === 'superadmin';
-        $tidx      = $ticket->id;
-    @endphp
+.chat-list-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-weight: 700; flex-shrink: 0;
+    overflow: hidden;
+}
 
-    <div style="border-bottom:1px solid var(--color-border);">
+/* Chat Main */
+.chat-main-header {
+    padding: 16px 24px;
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.chat-messages {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+.chat-input-area {
+    padding: 16px 24px;
+    background: #fff;
+    border-top: 1px solid var(--color-border);
+}
 
-        {{-- Thread Header (clickable) --}}
-        <div class="ticket-header" onclick="toggleTicket('{{ $tidx }}')"
-            style="padding:18px 24px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:background .15s;position:relative;"
-            onmouseover="this.style.background='var(--color-surface-hover)'" onmouseout="this.style.background='transparent'">
+/* Profile Right */
+.profile-header {
+    padding: 32px 20px 20px;
+    text-align: center;
+    border-bottom: 1px solid var(--color-border);
+}
+.profile-details {
+    padding: 20px;
+    flex: 1;
+    overflow-y: auto;
+}
+.profile-detail-item {
+    margin-bottom: 16px;
+}
+.profile-detail-label {
+    font-size: 11px; color: var(--color-text-tertiary); font-weight: 700; margin-bottom: 4px; text-transform: uppercase;
+}
+.profile-detail-value {
+    font-size: 13px; color: var(--color-text-secondary); font-weight: 600;
+}
 
-            {{-- Avatar icon --}}
-            <div style="width:48px;height:48px;border-radius:50%;background:{{ $isSuper ? 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' : 'linear-gradient(135deg,#94a3b8,#cbd5e1)' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.1);">
-                @if($isSuper)
-                    <img src="{{ \App\Models\WebSetting::get('site_favicon') ? asset('storage/' . \App\Models\WebSetting::get('site_favicon')) : asset('images/logo.png') }}" style="height:14px;filter:brightness(0) invert(1);">
-                @else
-                    @if($ticket->organizer && $ticket->organizer->getAvatarUrl())
-                        <img src="{{ $ticket->organizer->getAvatarUrl() }}" style="width:100%;height:100%;object-fit:cover;">
-                    @else
-                        <i class="fas fa-user-tie" style="color:#fff;font-size:18px;"></i>
-                    @endif
-                @endif
+/* Bubbles */
+.msg-bubble {
+    max-width: 75%; padding: 12px 16px; font-size: 13.5px; line-height: 1.5; word-break: break-word;
+}
+.msg-self {
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+    color: #fff;
+    border-radius: 16px 4px 16px 16px;
+    box-shadow: 0 4px 12px rgba(29,179,73,0.18);
+}
+.msg-other {
+    align-self: flex-start;
+    background: #fff;
+    color: var(--color-text-primary);
+    border: 1px solid #e2e8f0;
+    border-radius: 4px 16px 16px 16px;
+}
+.msg-time { font-size: 10px; color: #94a3b8; font-weight: 600; margin-bottom: 4px; }
+.msg-self-time { text-align: right; }
+
+@keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+</style>
+@endpush
+
+<div class="chat-container">
+    
+    {{-- COLUMN 1: Chat List --}}
+    <div class="chat-sidebar">
+        <div class="chat-sidebar-header">
+            <div>
+                <h3 style="font-size:16px;font-weight:800;margin:0;color:var(--color-text-primary);">Pesan & Bantuan</h3>
+                <p style="font-size:11px;color:var(--color-text-tertiary);margin:0;">{{ $tickets->count() }} Percakapan</p>
             </div>
-
-            {{-- Text content --}}
-            <div style="flex:1;min-width:0;">
-                <div style="display:flex;align-items:center;gap:8px;margin-bottom:3px;flex-wrap:wrap;">
-                    <span style="font-weight:800;font-size:14px;color:var(--color-text-primary);">
-                        {{ $isSuper ? 'E-TestGo' : 'Penyelenggara Event' }}
-                    </span>
-                    @if(!$isOpen)
-                        <span style="background:#dcfce7;color:#16a34a;font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;">
-                            <i class="fas fa-check-circle" style="margin-right:2px;"></i>Selesai
-                        </span>
+            <button onclick="document.getElementById('newTicketModal').style.display='flex'"
+                style="background:rgba(29,179,73,0.1);color:var(--color-primary);border:none;width:32px;height:32px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;" title="Tulis Pesan Baru">
+                <i class="fas fa-edit"></i>
+            </button>
+        </div>
+        
+        <div class="chat-list">
+            @forelse($tickets as $index => $ticket)
+            @php
+                $isSuper   = $ticket->recipient_type === 'superadmin';
+                $tidx      = $ticket->id;
+                $targetName = $isSuper ? 'E-TestGo' : 'Penyelenggara';
+                $targetAvatar = $isSuper ? 
+                    (\App\Models\WebSetting::get('site_favicon') ? asset('storage/' . \App\Models\WebSetting::get('site_favicon')) : asset('images/logo.png')) :
+                    ($ticket->organizer ? $ticket->organizer->getAvatarUrl() : null);
+                
+                // Get last message info
+                $lastMsg = $ticket->messages->last();
+                $lastText = $lastMsg ? $lastMsg->body : $ticket->message;
+                $lastTime = $lastMsg ? $lastMsg->created_at->diffForHumans() : $ticket->created_at->diffForHumans();
+                $isOpen = $ticket->status === 'open';
+                $hasUnread = $isOpen && $lastMsg && $lastMsg->sender_role !== 'participant';
+            @endphp
+            
+            <div class="chat-list-item {{ $index === 0 ? 'active' : '' }}" id="chat-item-{{ $tidx }}" onclick="openChat('{{ $tidx }}')">
+                <div class="chat-list-avatar" style="background:{{ $isSuper ? 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' : 'linear-gradient(135deg,#94a3b8,#cbd5e1)' }};">
+                    @if($targetAvatar)
+                        @if($isSuper)
+                            <img src="{{ $targetAvatar }}" style="height:16px;filter:brightness(0) invert(1);">
+                        @else
+                            <img src="{{ $targetAvatar }}" style="width:100%;height:100%;object-fit:cover;">
+                        @endif
                     @else
-                        <span style="background:#fef9c3;color:#b45309;font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;">
-                            <i class="fas fa-clock" style="margin-right:2px;"></i>Menunggu
-                        </span>
-                    @endif
-                    @if($isReplied)
-                        <span style="background:#dcfce7;color:#16a34a;font-size:10px;font-weight:700;padding:2px 8px;border-radius:100px;">
-                            <i class="fas fa-reply" style="margin-right:2px;"></i>Ada Balasan
-                        </span>
+                        <i class="fas fa-user-tie" style="font-size:16px;"></i>
                     @endif
                 </div>
-                <div style="font-size:12px;color:var(--color-text-tertiary);">
-                    <strong style="color:var(--color-text-secondary);">{{ $ticket->needs }}</strong>
-                    <span style="margin:0 5px;">·</span>
-                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;max-width:300px;vertical-align:bottom;">{{ $ticket->message }}</span>
-                </div>
-                @if($ticket->event)
-                <div style="font-size:11px;color:var(--color-primary);margin-top:3px;"><i class="fas fa-calendar-alt" style="margin-right:4px;"></i>{{ $ticket->event->name }}</div>
-                @endif
-            </div>
-
-            {{-- Right side --}}
-            <div style="text-align:right;flex-shrink:0;min-width:70px;">
-                <div style="font-size:11px;color:var(--color-text-tertiary);">{{ $ticket->created_at->diffForHumans() }}</div>
-                <i class="fas fa-chevron-down ticket-chevron-{{ $tidx }}" style="font-size:11px;color:var(--color-text-tertiary);margin-top:8px;display:block;transition:transform .25s;"></i>
-            </div>
-        </div>
-
-        {{-- Thread Body (Multi-message chat) --}}
-        <div id="thread-{{ $tidx }}" class="ticket-thread-body" style="display:none;border-top:1px solid var(--color-border);">
-
-            {{-- Messages --}}
-            <div style="padding:14px 16px;max-height:360px;overflow-y:auto;background:#f8fafc;display:flex;flex-direction:column;gap:10px;" id="p-msgs-{{ $tidx }}">
-
-                @php $msgList = $ticket->messages; @endphp
-
-                @if($msgList->count() > 0)
-                    @foreach($msgList as $msg)
-                    @php
-                        $isSelf = $msg->sender_role === 'participant';
-                        $senderLabel = $isSelf ? 'Anda' : ($isSuper ? 'E-TestGo' : 'Penyelenggara');
-                        $time = $msg->created_at->format('d M, H:i');
-                    @endphp
-                    <div style="display:flex;flex-direction:column;align-items:{{ $isSelf ? 'flex-end' : 'flex-start' }};">
-                        <div style="font-size:10px;color:#94a3b8;margin-bottom:3px;font-weight:600;">{{ $senderLabel }} · {{ $time }}</div>
-                        <div style="max-width:78%;padding:10px 14px;border-radius:{{ $isSelf ? '14px 4px 14px 14px' : '4px 14px 14px 14px' }};font-size:13px;line-height:1.6;word-break:break-word;
-                            {{ $isSelf ? 'background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;box-shadow:0 4px 12px rgba(29,179,73,.18);' : 'background:#fff;border:1px solid #e2e8f0;color:var(--color-text-primary);' }}">
-                            {!! nl2br(e($msg->body)) !!}
-                        </div>
+                <div style="flex:1;min-width:0;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
+                        <span style="font-size:13px;font-weight:700;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $targetName }}</span>
+                        <span style="font-size:10px;color:var(--color-text-tertiary);white-space:nowrap;">{{ $lastTime }}</span>
                     </div>
-                    @endforeach
-                @else
-                    {{-- Fallback for old tickets without ticket_messages --}}
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:12px;color:var(--color-text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px;">
+                            {{ $lastText }}
+                        </span>
+                        @if($hasUnread)
+                            <span style="width:8px;height:8px;border-radius:50%;background:var(--color-danger);"></span>
+                        @elseif(!$isOpen)
+                            <i class="fas fa-check-double" style="font-size:10px;color:#10b981;"></i>
+                        @endif
+                    </div>
+                </div>
+            </div>
+            @empty
+            <div style="padding:40px 20px;text-align:center;opacity:0.6;">
+                <i class="fas fa-inbox" style="font-size:32px;color:var(--color-text-tertiary);margin-bottom:10px;"></i>
+                <p style="font-size:12px;font-weight:600;">Belum ada pesan.</p>
+            </div>
+            @endforelse
+        </div>
+    </div>
+
+    {{-- DYNAMIC COLUMNS --}}
+    @if($tickets->count() > 0)
+        @foreach($tickets as $index => $ticket)
+        @php
+            $isSuper   = $ticket->recipient_type === 'superadmin';
+            $tidx      = $ticket->id;
+            $targetName = $isSuper ? 'E-TestGo' : 'Penyelenggara';
+            $targetAvatar = $isSuper ? 
+                (\App\Models\WebSetting::get('site_favicon') ? asset('storage/' . \App\Models\WebSetting::get('site_favicon')) : asset('images/logo.png')) :
+                ($ticket->organizer ? $ticket->organizer->getAvatarUrl() : null);
+            $isOpen = $ticket->status === 'open';
+        @endphp
+
+        {{-- COLUMN 2: Chat Main (hidden if not active) --}}
+        <div class="chat-main chat-main-view" id="chat-main-{{ $tidx }}" style="display: {{ $index === 0 ? 'flex' : 'none' }};">
+            
+            <div class="chat-main-header">
+                <div class="chat-list-avatar" style="background:{{ $isSuper ? 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' : 'linear-gradient(135deg,#94a3b8,#cbd5e1)' }};width:40px;height:40px;">
+                    @if($targetAvatar)
+                        @if($isSuper)
+                            <img src="{{ $targetAvatar }}" style="height:14px;filter:brightness(0) invert(1);">
+                        @else
+                            <img src="{{ $targetAvatar }}" style="width:100%;height:100%;object-fit:cover;">
+                        @endif
+                    @else
+                        <i class="fas fa-user-tie" style="font-size:14px;"></i>
+                    @endif
+                </div>
+                <div style="flex:1;">
+                    <div style="font-size:14px;font-weight:800;color:var(--color-text-primary);">{{ $targetName }}</div>
+                    <div style="font-size:11px;font-weight:600;color:{{ $isOpen ? '#10b981' : '#64748b' }};"><i class="fas fa-circle" style="font-size:6px;vertical-align:middle;margin-right:4px;"></i>{{ $isOpen ? 'Active' : 'Closed' }}</div>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="msgs-container-{{ $tidx }}">
+                {{-- Original message fallback if no ticket_messages --}}
+                @if($ticket->messages->count() == 0)
                     <div style="display:flex;flex-direction:column;align-items:flex-end;">
-                        <div style="font-size:10px;color:#94a3b8;margin-bottom:3px;font-weight:600;">Anda · {{ $ticket->created_at->format('d M, H:i') }}</div>
-                        <div style="max-width:78%;padding:10px 14px;border-radius:14px 4px 14px 14px;font-size:13px;line-height:1.6;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;box-shadow:0 4px 12px rgba(29,179,73,.18);">
-                            {!! nl2br(e($ticket->message)) !!}
-                        </div>
+                        <div class="msg-time msg-self-time">Anda · {{ $ticket->created_at->format('d M, H:i') }}</div>
+                        <div class="msg-bubble msg-self">{!! nl2br(e($ticket->message)) !!}</div>
                     </div>
                     @if($ticket->reply)
                     <div style="display:flex;flex-direction:column;align-items:flex-start;">
-                        <div style="font-size:10px;color:#94a3b8;margin-bottom:3px;font-weight:600;">{{ $isSuper ? 'E-TestGo' : 'Penyelenggara' }} · {{ $ticket->replied_at?->format('d M, H:i') }}</div>
-                        <div style="max-width:78%;padding:10px 14px;border-radius:4px 14px 14px 14px;font-size:13px;line-height:1.6;background:#fff;border:1px solid #e2e8f0;color:var(--color-text-primary);">
-                            {!! nl2br(e($ticket->reply)) !!}
-                        </div>
-                    </div>
-                    @else
-                    <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;align-self:flex-start;">
-                        <div style="display:flex;gap:3px;">
-                            <span style="width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:dot-bounce 1.4s infinite .0s;"></span>
-                            <span style="width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:dot-bounce 1.4s infinite .2s;"></span>
-                            <span style="width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:dot-bounce 1.4s infinite .4s;"></span>
-                        </div>
-                        <span style="font-size:12px;color:#64748b;">{{ $isSuper ? 'Tim E-TestGo' : 'Penyelenggara' }} akan segera merespons</span>
+                        <div class="msg-time">{{ $targetName }} · {{ $ticket->replied_at?->format('d M, H:i') }}</div>
+                        <div class="msg-bubble msg-other">{!! nl2br(e($ticket->reply)) !!}</div>
                     </div>
                     @endif
+                @else
+                    @foreach($ticket->messages as $msg)
+                    @php
+                        $isSelf = $msg->sender_role === 'participant';
+                    @endphp
+                    <div style="display:flex;flex-direction:column;align-items:{{ $isSelf ? 'flex-end' : 'flex-start' }};">
+                        <div class="msg-time {{ $isSelf ? 'msg-self-time' : '' }}">{{ $isSelf ? 'Anda' : $targetName }} · {{ $msg->created_at->format('d M, H:i') }}</div>
+                        <div class="msg-bubble {{ $isSelf ? 'msg-self' : 'msg-other' }}">{!! nl2br(e($msg->body)) !!}</div>
+                    </div>
+                    @endforeach
                 @endif
-
             </div>
 
-            {{-- Reply bar --}}
-            <div style="padding:10px 14px;border-top:1px solid var(--color-border);background:#fff;">
-                <form action="{{ route('peserta.tickets.reply', $ticket) }}" method="POST" style="display:flex;gap:8px;align-items:flex-end;">
+            <div class="chat-input-area">
+                <form action="{{ route('peserta.tickets.reply', $ticket) }}" method="POST" style="display:flex;gap:12px;align-items:flex-end;">
                     @csrf
-                    <textarea name="body" rows="2" required placeholder="Ketik pesan lanjutan..." style="flex:1;padding:9px 12px;border:1px solid var(--color-border);border-radius:12px;font-size:13px;font-family:inherit;resize:none;outline:none;box-sizing:border-box;transition:border .2s;" onfocus="this.style.borderColor='var(--color-primary)'" onblur="this.style.borderColor='var(--color-border)'"></textarea>
-                    <button type="submit" style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;border-radius:12px;padding:10px 14px;cursor:pointer;flex-shrink:0;font-size:14px;">
-                        <i class="fas fa-paper-plane"></i>
+                    <textarea name="body" rows="1" required placeholder="Tulis balasan..." style="flex:1;padding:12px 16px;border:1px solid var(--color-border);border-radius:24px;font-size:13px;font-family:inherit;resize:none;outline:none;background:var(--color-surface-soft);transition:.2s;" onfocus="this.style.borderColor='var(--color-primary)';this.style.background='#fff';" onblur="this.style.borderColor='var(--color-border)';this.style.background='var(--color-surface-soft)';"></textarea>
+                    <button type="submit" style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 4px 12px rgba(29,179,73,.25);transition:.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <i class="fas fa-paper-plane" style="margin-left:-2px;"></i>
                     </button>
                 </form>
             </div>
         </div>
 
-    </div>
-    @empty
-    <div style="text-align:center;padding:72px 40px;">
-        <div style="width:80px;height:80px;background:var(--color-surface-soft);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
-            <i class="fas fa-inbox" style="font-size:32px;color:#cbd5e1;"></i>
+        {{-- COLUMN 3: Profile Right (hidden if not active) --}}
+        <div class="chat-profile chat-profile-view" id="chat-profile-{{ $tidx }}" style="display: {{ $index === 0 ? 'flex' : 'none' }};">
+            <div class="profile-header">
+                <div style="width:80px;height:80px;border-radius:50%;background:{{ $isSuper ? 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' : 'linear-gradient(135deg,#94a3b8,#cbd5e1)' }};display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 8px 16px rgba(0,0,0,0.06);overflow:hidden;">
+                    @if($targetAvatar)
+                        @if($isSuper)
+                            <img src="{{ $targetAvatar }}" style="height:24px;filter:brightness(0) invert(1);">
+                        @else
+                            <img src="{{ $targetAvatar }}" style="width:100%;height:100%;object-fit:cover;">
+                        @endif
+                    @else
+                        <i class="fas fa-user-tie" style="font-size:28px;color:#fff;"></i>
+                    @endif
+                </div>
+                <h3 style="font-size:16px;font-weight:800;color:var(--color-text-primary);margin:0 0 4px;">{{ $targetName }}</h3>
+                <p style="font-size:12px;color:var(--color-text-tertiary);margin:0;font-weight:600;">{{ $isSuper ? 'Platform Admin' : 'Event Organizer' }}</p>
+                
+                <div style="display:flex;justify-content:center;gap:12px;margin-top:16px;">
+                    <a href="javascript:void(0)" style="width:36px;height:36px;border-radius:50%;background:var(--color-surface-soft);display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);border:1px solid var(--color-border);"><i class="fas fa-envelope"></i></a>
+                    <a href="javascript:void(0)" style="width:36px;height:36px;border-radius:50%;background:var(--color-surface-soft);display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);border:1px solid var(--color-border);"><i class="fas fa-info-circle"></i></a>
+                </div>
+            </div>
+
+            <div class="profile-details">
+                <div class="profile-detail-item">
+                    <div class="profile-detail-label">Status Tiket</div>
+                    <div class="profile-detail-value">
+                        @if($isOpen)
+                            <span style="color:#10b981;"><i class="fas fa-circle" style="font-size:8px;vertical-align:middle;margin-right:4px;"></i>Terbuka</span>
+                        @else
+                            <span style="color:#64748b;"><i class="fas fa-check-circle" style="font-size:10px;vertical-align:middle;margin-right:4px;"></i>Selesai</span>
+                        @endif
+                    </div>
+                </div>
+                <div class="profile-detail-item">
+                    <div class="profile-detail-label">Kategori</div>
+                    <div class="profile-detail-value"><i class="fas fa-tag" style="color:var(--color-text-tertiary);margin-right:6px;"></i>{{ $ticket->needs }}</div>
+                </div>
+                @if($ticket->event)
+                <div class="profile-detail-item">
+                    <div class="profile-detail-label">Event Terkait</div>
+                    <div class="profile-detail-value"><i class="fas fa-calendar-alt" style="color:var(--color-text-tertiary);margin-right:6px;"></i>{{ $ticket->event->name }}</div>
+                </div>
+                @endif
+                <div class="profile-detail-item">
+                    <div class="profile-detail-label">Nomor Anda</div>
+                    <div class="profile-detail-value"><i class="fab fa-whatsapp" style="color:#25d366;margin-right:6px;"></i>{{ $ticket->wa_number }}</div>
+                </div>
+                <div class="profile-detail-item">
+                    <div class="profile-detail-label">Dibuat Pada</div>
+                    <div class="profile-detail-value"><i class="far fa-clock" style="color:var(--color-text-tertiary);margin-right:6px;"></i>{{ $ticket->created_at->format('d M Y, H:i') }}</div>
+                </div>
+            </div>
         </div>
-        <h3 style="font-size:18px;font-weight:800;color:var(--color-text-secondary);margin-bottom:8px;">Belum Ada Pesan</h3>
-        <p style="margin:0 0 24px;font-size:14px;color:var(--color-text-tertiary);">Anda belum pernah mengirimkan pesan apapun ke penyelenggara atau E-TestGo.</p>
-        <button onclick="document.getElementById('newTicketModal').style.display='flex'"
-            style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;padding:12px 24px;border-radius:12px;font-weight:700;cursor:pointer;font-size:13px;">
-            <i class="fas fa-plus" style="margin-right:8px;"></i>Kirim Pesan Pertama
-        </button>
-    </div>
-    @endforelse
+        @endforeach
+    @else
+        {{-- EMPTY STATE --}}
+        <div class="chat-main" style="align-items:center;justify-content:center;background:#f8fafc;">
+            <div style="text-align:center;opacity:0.5;">
+                <i class="fas fa-comments" style="font-size:48px;color:var(--color-text-tertiary);margin-bottom:16px;"></i>
+                <h3 style="font-size:18px;font-weight:700;color:var(--color-text-secondary);margin:0;">Mulai Percakapan</h3>
+                <p style="font-size:13px;color:var(--color-text-tertiary);max-width:240px;margin:8px auto 0;">Pilih tiket di sebelah kiri atau buat pesan baru.</p>
+            </div>
+        </div>
+        <div class="chat-profile" style="background:#fff;"></div>
+    @endif
+
 </div>
+
 
 {{-- New Ticket Modal --}}
 <div id="newTicketModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px;">
@@ -182,7 +373,7 @@
                     <h3 style="font-size:18px;font-weight:900;margin:0 0 4px;"><i class="fas fa-paper-plane" style="margin-right:8px;"></i>Kirim Pesan</h3>
                     <p style="font-size:12px;opacity:.7;margin:0;">Pilih tujuan dan isi form berikut.</p>
                 </div>
-                <button onclick="document.getElementById('newTicketModal').style.display='none'"
+                <button type="button" onclick="document.getElementById('newTicketModal').style.display='none'"
                     style="background:rgba(255,255,255,.15);border:none;color:#fff;width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                     <i class="fas fa-times"></i>
                 </button>
@@ -272,24 +463,39 @@
     </div>
 </div>
 
-@push('styles')
-<style>
-@keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
-@keyframes dot-bounce { 0%,80%,100%{transform:scale(0);opacity:.4} 40%{transform:scale(1);opacity:1} }
-</style>
-@endpush
-
 @push('scripts')
 <script>
-// Toggle ticket threads
-window.toggleTicket = function(id) {
-    const body = document.getElementById('thread-' + id);
-    const chevron = document.querySelector('.ticket-chevron-' + id);
-    if (!body) return;
-    const isOpen = body.style.display === 'flex' || body.style.display === 'block';
-    body.style.display = isOpen ? 'none' : 'block';
-    if (chevron) chevron.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
+window.openChat = function(id) {
+    // Hide all main and profile views
+    document.querySelectorAll('.chat-main-view').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.chat-profile-view').forEach(el => el.style.display = 'none');
+    
+    // Remove active class from sidebar list
+    document.querySelectorAll('.chat-list-item').forEach(el => el.classList.remove('active'));
+    
+    // Show selected
+    const mainView = document.getElementById('chat-main-' + id);
+    const profileView = document.getElementById('chat-profile-' + id);
+    const listItem = document.getElementById('chat-item-' + id);
+    
+    if(mainView) mainView.style.display = 'flex';
+    if(profileView) profileView.style.display = 'flex';
+    if(listItem) listItem.classList.add('active');
+    
+    // Scroll to bottom
+    const msgContainer = document.getElementById('msgs-container-' + id);
+    if(msgContainer) {
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+    }
 };
+
+// Initial scroll to bottom for the active chat
+document.addEventListener('DOMContentLoaded', function() {
+    const activeMsgContainer = document.querySelector('.chat-main-view[style*="display: flex"] .chat-messages');
+    if(activeMsgContainer) {
+        activeMsgContainer.scrollTop = activeMsgContainer.scrollHeight;
+    }
+});
 
 // Modal backdrop close
 document.getElementById('newTicketModal').addEventListener('click', function(e) {
@@ -299,7 +505,6 @@ document.getElementById('newTicketModal').addEventListener('click', function(e) 
 // Recipient type card toggle
 document.querySelectorAll('.rt-radio').forEach(function(radio) {
     radio.addEventListener('change', function() {
-        // Reset all
         document.getElementById('rt-org-card').style.borderColor = 'var(--color-border)';
         document.getElementById('rt-org-card').style.background = 'var(--color-surface-soft)';
         document.getElementById('rt-super-card').style.borderColor = 'var(--color-border)';
