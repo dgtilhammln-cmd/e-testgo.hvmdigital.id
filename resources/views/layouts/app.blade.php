@@ -1164,9 +1164,13 @@ setInterval(fetchNotifications, 60000);
 <div id="pwa-install-banner" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99999;background:#fff;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.15);padding:16px 20px;max-width:420px;width:calc(100% - 32px);animation:pwaSlideUp .4s ease;">
     <style>@keyframes pwaSlideUp{from{transform:translateX(-50%) translateY(100px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}</style>
     <div style="display:flex;align-items:center;gap:14px;">
-        <img src="/images/logo.png" alt="E-TestGo" style="width:44px;height:44px;border-radius:12px;flex-shrink:0;">
+        @php
+            $appIcon = \App\Models\WebSetting::get('app_icon');
+            $pwaIcon = $appIcon ? asset('storage/' . $appIcon) : asset('images/logo.png');
+        @endphp
+        <img src="{{ $pwaIcon }}" alt="{{ \App\Models\WebSetting::get('site_name', 'E-TestGo') }}" style="width:44px;height:44px;border-radius:12px;flex-shrink:0;object-fit:cover;">
         <div style="flex:1;min-width:0;">
-            <div style="font-weight:800;font-size:14px;color:#0f172a;">Install E-TestGo</div>
+            <div style="font-weight:800;font-size:14px;color:#0f172a;">Install {{ \App\Models\WebSetting::get('site_name', 'E-TestGo') }}</div>
             <div style="font-size:12px;color:#64748b;margin-top:2px;">Akses lebih cepat langsung dari layar utama</div>
         </div>
         <button onclick="dismissPWA()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:18px;padding:4px;flex-shrink:0;"><i class="fas fa-times"></i></button>

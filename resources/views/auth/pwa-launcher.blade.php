@@ -6,9 +6,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php
         $siteLogoPath = \App\Models\WebSetting::get('site_logo');
+        $appIconPath = \App\Models\WebSetting::get('app_icon');
         $siteFaviconPath = \App\Models\WebSetting::get('site_favicon');
         $logoUrl = $siteLogoPath ? asset('storage/' . $siteLogoPath) : asset('images/logo.png');
         $faviconUrl = $siteFaviconPath ? asset('storage/' . $siteFaviconPath) : $logoUrl;
+        $appIconUrl = $appIconPath ? asset('storage/' . $appIconPath) : $logoUrl;
     @endphp
     <title>Aplikasi E-TestGo</title>
     <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
@@ -16,7 +18,7 @@
     <meta name="theme-color" content="#1db349">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
+    <link rel="apple-touch-icon" href="{{ $appIconUrl }}">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <style>

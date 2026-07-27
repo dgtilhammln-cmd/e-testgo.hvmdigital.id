@@ -59,6 +59,37 @@ Route::get('/debug-advancement', function() {
     ];
 });
 
+Route::get('/manifest.json', function() {
+    $appIcon = \App\Models\WebSetting::get('app_icon');
+    $iconPath = $appIcon ? asset('storage/' . $appIcon) : '/images/logo.png';
+    $siteName = \App\Models\WebSetting::get('site_name', 'E-TestGo');
+    
+    return response()->json([
+        "name" => $siteName,
+        "short_name" => $siteName,
+        "description" => "Platform Computer Based Test (CBT) terpercaya dari HVM Digital",
+        "start_url" => "/app",
+        "display" => "standalone",
+        "background_color" => "#ffffff",
+        "theme_color" => "#1db349",
+        "orientation" => "portrait-primary",
+        "icons" => [
+            [
+                "src" => $iconPath,
+                "sizes" => "192x192",
+                "type" => "image/png",
+                "purpose" => "any maskable"
+            ],
+            [
+                "src" => $iconPath,
+                "sizes" => "512x512",
+                "type" => "image/png",
+                "purpose" => "any maskable"
+            ]
+        ]
+    ]);
+});
+
 Route::get('/', [App\Http\Controllers\LandingController::class, 'index'])->name('home');
 Route::get('/app', function() {
     return view('auth.pwa-launcher');
