@@ -293,6 +293,7 @@
 
         @media (max-width: 768px) {
             .grid-2,.grid-3,.grid-4{grid-template-columns:1fr; gap:12px;}
+            .mobile-grid-2 { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
             .sidebar{display:none;} /* Completely hide sidebar on mobile */
             .main-content{margin-left:0; padding-bottom: 80px;} /* Extra padding for bottom nav */
             .bottom-nav { display: block; } /* Show bottom nav on mobile */
@@ -975,6 +976,24 @@ setInterval(fetchNotifications, 60000);
 </script>
 
 @stack('scripts')
+
+@if(auth()->check() && auth()->user()->isOrganizer())
+    {{-- Floating Ticket Button --}}
+    @php
+        $openTicketsCount = \App\Models\ParticipantTicket::where('organizer_id', auth()->id())->where('status', 'open')->count();
+    @endphp
+    <style>
+        .floating-ticket { position:fixed; bottom:30px; right:30px; width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,var(--grad-start),var(--grad-end)); color:#fff; box-shadow:0 8px 24px rgba(29,179,73,.3); display:flex; align-items:center; justify-content:center; z-index:90; text-decoration:none; transition:.3s; }
+        .floating-ticket:hover { transform:translateY(-5px); box-shadow:0 12px 28px rgba(29,179,73,.4); }
+        @media(max-width: 768px) { .floating-ticket { bottom: 90px; right: 20px; } }
+    </style>
+    <a href="{{ route('organizer.tickets.index') }}" class="floating-ticket" title="Kendala Peserta">
+        <i class="fas fa-headset" style="font-size:22px;"></i>
+        @if($openTicketsCount > 0)
+        <span style="position:absolute;top:0;right:0;background:#ef4444;color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:10px;border:2px solid #fff;transform:translate(20%, -20%);">{{ $openTicketsCount }}</span>
+        @endif
+    </a>
+@endif
 
 {{-- PWA Install Prompt --}}
 <div id="pwa-install-banner" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99999;background:#fff;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.15);padding:16px 20px;max-width:420px;width:calc(100% - 32px);animation:pwaSlideUp .4s ease;">
