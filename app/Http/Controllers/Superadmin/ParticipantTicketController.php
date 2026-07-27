@@ -11,7 +11,8 @@ class ParticipantTicketController extends Controller
 {
     public function index()
     {
-        $tickets = ParticipantTicket::with(['organizer:id,name,avatar_path', 'event:id,name', 'sender:id,name,avatar_path', 'messages.sender'])
+        $tickets = ParticipantTicket::where('recipient_type', 'superadmin')
+            ->with(['organizer:id,name,avatar_path', 'event:id,name', 'sender:id,name,avatar_path', 'messages.sender'])
             ->latest()
             ->paginate(20);
 
