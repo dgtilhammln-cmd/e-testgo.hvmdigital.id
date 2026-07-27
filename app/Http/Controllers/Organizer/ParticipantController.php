@@ -175,4 +175,31 @@ class ParticipantController extends Controller
 
         return back()->with('success', 'Semua peserta pada event ini berhasil dihapus.');
     }
+
+    public function updateInfo(Request $request, Participant $participant)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'phone' => 'nullable|string|max:20',
+            'institution' => 'nullable|string|max:255',
+            'grade' => 'nullable|string|max:50',
+            'major' => 'nullable|string|max:100',
+        ]);
+
+        $participant->user->update([
+            'name' => $request->name,
+            'phone' => $request->phone,
+        ]);
+
+        $participant->update([
+            'institution' => $request->institution,
+            'grade' => $request->grade,
+            'major' => $request->major,
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data peserta berhasil diperbarui'
+        ]);
+    }
 }

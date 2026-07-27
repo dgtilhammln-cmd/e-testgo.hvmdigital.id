@@ -100,4 +100,11 @@ class QuestionBankController extends Controller
         return redirect()->route('organizer.questions.bank.show', $bank)
             ->with('success', 'Soal berhasil dihapus.');
     }
+
+    public function destroyBank(QuestionBank $bank)
+    {
+        $event = $bank->event;
+        $bank->delete();
+        return redirect()->route('organizer.questions.index', $event)->with('success', 'Bank soal berhasil dihapus.');
+    }
 }

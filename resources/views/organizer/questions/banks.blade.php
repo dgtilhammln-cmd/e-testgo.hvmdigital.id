@@ -29,9 +29,17 @@
 @else
     <div class="grid grid-3">
         @foreach($banks as $bank)
-        <div class="card">
-            <h3 style="font-size:14px;font-weight:700;margin-bottom:4px;">{{ $bank->name }}</h3>
-            <p style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:16px;">{{ $bank->subject ?? 'Umum' }}</p>
+        <div class="card" style="position:relative;">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div>
+                    <h3 style="font-size:14px;font-weight:700;margin-bottom:4px;">{{ $bank->name }}</h3>
+                    <p style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:16px;">{{ $bank->subject ?? 'Umum' }}</p>
+                </div>
+                <form method="POST" action="{{ route('organizer.questions.bank.destroy', $bank) }}" data-confirm="Hapus bank soal {{ $bank->name }}? Semua soal di dalamnya akan terhapus!">
+                    @csrf @method('DELETE')
+                    <button class="btn btn-danger btn-sm" style="padding:4px 8px;font-size:12px;"><i class="fas fa-trash"></i></button>
+                </form>
+            </div>
             <div class="stat-card" style="margin-bottom:16px;">
                 <span class="stat-value">{{ $bank->questions_count }}</span>
                 <span class="stat-label">Soal</span>

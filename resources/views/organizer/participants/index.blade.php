@@ -112,7 +112,7 @@
                     <th>Institusi / Asal</th>
                     <th>Jurusan</th>
                     <th>Kode Akses</th>
-                    <th>Status Event</th>
+                    <th>Status</th>
                     <th style="text-align:right">Aksi</th>
                 </tr></thead>
                 <tbody>
@@ -148,6 +148,7 @@
                             <span class="badge badge-{{ $p->status=='active'?'success':($p->status=='disqualified'?'danger':'default') }}">{{ $p->status }}</span>
                         </td>
                         <td style="text-align:right;white-space:nowrap;">
+                            <button onclick="openEditParticipant({{ $p->id }}, '{{ addslashes($p->user->name) }}', '{{ $p->user->phone }}', '{{ $p->institution }}', '{{ $p->grade }}', '{{ $p->major }}')" class="btn btn-secondary btn-sm" title="Edit peserta"><i class="fas fa-pencil"></i></button>
                             <form method="POST" action="{{ route('organizer.participants.destroy', $p) }}" style="display:inline" data-confirm="Hapus peserta {{ $p->user->name }}?">
                                 @csrf @method('DELETE')
                                 <button class="btn btn-danger btn-sm" title="Hapus peserta"><i class="fas fa-trash"></i></button>
@@ -296,7 +297,102 @@ document.addEventListener('keydown', function(e) {
         if (e.key === 'Escape') closeEditCode();
     }
 });
+
+let currentEditId = null;
+function openEditParticipant(id, name, phone, institution, grade, major) {
+    currentEditId = id;
+    document.getElementById('ep-name').value = name || '';
+    document.getElementById('ep-phone').value = phone || '';
+    document.getElementById('ep-institution').value = institution || '';
+    document.getElementById('ep-grade').value = grade || '';
+    document.getElementById('ep-major').value = major || '';
+    document.getElementById('ep-alert').style.display = 'none';
+    document.getElementById('modal-edit-participant').style.display = 'flex';
+    setTimeout(() => document.getElementById('ep-name').focus(), 100);
+}
+function closeEditParticipant() {
+    document.getElementById('modal-edit-participant').style.display = 'none';
+    currentEditId = null;
+}
+function saveParticipant() {
+    const btnSave = document.getElementById('btn-save-ep');
+    const alertEl = document.getElementById('ep-alert');
+    const name = document.getElementById('ep-name').value.trim();
+    if (!name) {
+        alertEl.style.display='block'; alertEl.style.background='#fef2f2'; alertEl.style.color='#dc2626';
+        alertEl.innerHTML='<i class="fas fa-exclamation-triangle" style="margin-right:6px;"></i>Nama tidak boleh kosong.';
+        return;
+    }
+    btnSave.disabled = true;
+    btnSave.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyimpan...';
+    fetch(`/organizer/participants/${currentEditId}/update-info`, {
+        method: 'PATCH',
+        headers: {'Content-Type':'application/json','X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content},
+        body: JSON.stringify({
+            name: name,
+            phone: document.getElementById('ep-phone').value.trim(),
+            institution: document.getElementById('ep-institution').value.trim(),
+            grade: document.getElementById('ep-grade').value.trim(),
+            major: document.getElementById('ep-major').value.trim(),
+        })
+    }).then(r=>r.json()).then(data=>{
+        if (data.success) {
+            alertEl.style.display='block'; alertEl.style.background='#f0fdf4'; alertEl.style.color='#16a34a';
+            alertEl.innerHTML='<i class="fas fa-check-circle" style="margin-right:6px;"></i>Data berhasil disimpan!';
+            setTimeout(()=>{ closeEditParticipant(); location.reload(); }, 1000);
+        } else { throw new Error(data.message || 'Gagal'); }
+    }).catch(err=>{
+        alertEl.style.display='block'; alertEl.style.background='#fef2f2'; alertEl.style.color='#dc2626';
+        alertEl.innerHTML='<i class="fas fa-exclamation-triangle" style="margin-right:6px;"></i>'+err.message;
+    }).finally(()=>{
+        btnSave.disabled=false;
+        btnSave.innerHTML='<i class="fas fa-save" style="margin-right:6px;"></i>Simpan';
+    });
+}
+document.getElementById('modal-edit-participant').addEventListener('click', function(e) { if(e.target===this) closeEditParticipant(); });
 </script>
 @endpush
+
+{{-- Modal Edit Peserta --}}
+<div id="modal-edit-participant" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;">
+    <div style="background:var(--color-surface);border-radius:20px;padding:24px;width:100%;max-width:440px;box-shadow:0 24px 48px rgba(0,0,0,.2);animation:slideUp .25s ease;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+            <div>
+                <h3 style="font-size:15px;font-weight:800;color:var(--color-text-primary);margin-bottom:2px;"><i class="fas fa-user-edit" style="color:var(--color-primary);margin-right:6px;"></i>Edit Data Peserta</h3>
+                <p style="font-size:11px;color:var(--color-text-tertiary);">Ubah nama, kontak, dan info peserta</p>
+            </div>
+            <button onclick="closeEditParticipant()" style="background:var(--color-surface-soft);border:none;border-radius:10px;width:30px;height:30px;cursor:pointer;font-size:14px;color:var(--color-text-tertiary);"><i class="fas fa-times"></i></button>
+        </div>
+        <div style="display:grid;gap:12px;">
+            <div>
+                <label style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px;">Nama Lengkap *</label>
+                <input type="text" id="ep-name" class="form-input" style="font-size:14px;" placeholder="Nama peserta">
+            </div>
+            <div>
+                <label style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px;">No. WhatsApp</label>
+                <input type="text" id="ep-phone" class="form-input" style="font-size:14px;" placeholder="08xxxx">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                    <label style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px;">Institusi</label>
+                    <input type="text" id="ep-institution" class="form-input" style="font-size:13px;" placeholder="SMAN 1 ...">
+                </div>
+                <div>
+                    <label style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px;">Kelas/Angkatan</label>
+                    <input type="text" id="ep-grade" class="form-input" style="font-size:13px;" placeholder="12">
+                </div>
+            </div>
+            <div>
+                <label style="font-size:11px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px;">Jurusan</label>
+                <input type="text" id="ep-major" class="form-input" style="font-size:14px;" placeholder="IPA / MI / dll">
+            </div>
+        </div>
+        <div id="ep-alert" style="display:none;padding:10px 14px;border-radius:10px;font-size:12px;margin-top:12px;margin-bottom:0;"></div>
+        <div style="display:flex;gap:10px;margin-top:16px;">
+            <button onclick="closeEditParticipant()" class="btn btn-secondary" style="flex:1;">Batal</button>
+            <button onclick="saveParticipant()" class="btn btn-primary" id="btn-save-ep" style="flex:2;"><i class="fas fa-save" style="margin-right:6px;"></i>Simpan</button>
+        </div>
+    </div>
+</div>
 
 @endsection

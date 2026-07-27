@@ -128,6 +128,7 @@ Route::middleware(['auth', 'organizer'])->prefix('organizer')->name('organizer.'
     Route::get('/events/{event:slug}/leaderboard', [LeaderboardController::class, 'organizerEvent'])->name('events.leaderboard');
     Route::get('/leaderboard', [LeaderboardController::class, 'organizerDashboard'])->name('leaderboard');
     Route::patch('/participants/{participant}/access-code', [LeaderboardController::class, 'updateAccessCode'])->name('participants.update-access-code');
+    Route::patch('/participants/{participant}/update-info', [Organizer\ParticipantController::class, 'updateInfo'])->name('participants.update-info');
 
     // Bracket (Qualification System)
     Route::get('/events/{event}/bracket', [Organizer\BracketController::class, 'index'])->name('events.bracket');
@@ -153,6 +154,7 @@ Route::middleware(['auth', 'organizer'])->prefix('organizer')->name('organizer.'
     Route::get('/questions/banks/{bank}', [Organizer\QuestionBankController::class, 'show'])->name('questions.bank.show');
     Route::post('/questions/banks/{bank}/questions', [Organizer\QuestionBankController::class, 'storeQuestion'])->name('questions.store');
     Route::post('/questions/banks/{bank}/import', [Organizer\QuestionBankController::class, 'importQuestion'])->name('questions.import');
+    Route::delete('/questions/banks/{bank}', [Organizer\QuestionBankController::class, 'destroyBank'])->name('questions.bank.destroy');
     Route::delete('/questions/{question}', [Organizer\QuestionBankController::class, 'destroyQuestion'])->name('questions.destroy');
 
     // Participants & Import
