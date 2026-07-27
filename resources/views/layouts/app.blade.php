@@ -913,8 +913,8 @@ setInterval(fetchNotifications, 60000);
             <a href="{{ route('organizer.leaderboard') }}" class="bnav-item {{ request()->routeIs('organizer.leaderboard') ? 'active' : '' }}">
                 <i class="fas fa-trophy"></i><span>Klasemen</span>
             </a>
-            <a href="javascript:void(0)" onclick="document.getElementById('sidebar').classList.toggle('open'); event.stopPropagation();" class="bnav-item">
-                <i class="fas fa-bars"></i><span>Lainnya</span>
+            <a href="{{ route('organizer.settings.index') }}" class="bnav-item {{ request()->routeIs('organizer.settings.*') ? 'active' : '' }}">
+                <i class="fas fa-cog"></i><span>Settings</span>
             </a>
         @elseif(auth()->check() && auth()->user()->isParticipant())
             <a href="{{ route('peserta.dashboard') }}" class="bnav-item {{ request()->routeIs('peserta.dashboard') ? 'active' : '' }}">
