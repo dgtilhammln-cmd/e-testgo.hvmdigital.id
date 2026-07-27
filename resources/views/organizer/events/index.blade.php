@@ -5,12 +5,12 @@
 
 @section('content')
 {{-- Page Header --}}
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;">
+<div class="mobile-stack" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:16px;">
     <div>
         <h1 style="font-size:26px;font-weight:900;color:var(--color-text-primary);letter-spacing:-.5px;margin-bottom:4px;">Semua Event</h1>
         <p style="font-size:13px;color:var(--color-text-tertiary);">Kelola seluruh kompetisi dan olimpiade Anda</p>
     </div>
-    <a href="{{ route('organizer.events.create') }}" class="btn btn-primary" style="padding:12px 24px;font-size:14px;font-weight:700;border-radius:12px;">
+    <a href="{{ route('organizer.events.create') }}" class="btn btn-primary" style="padding:10px 16px;font-size:13px;font-weight:700;border-radius:12px;white-space:nowrap;">
         <i class="fas fa-plus"></i> Buat Event Baru
     </a>
 </div>
@@ -28,7 +28,7 @@
     </div>
 @else
     {{-- Card Grid --}}
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;">
+    <div class="mobile-grid-2" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;">
         @foreach($events as $event)
         @php
             $statusLabel = ['draft'=>'DRAFT','published'=>'Aktif','ongoing'=>'Berlangsung','completed'=>'Selesai','cancelled'=>'Dibatalkan'];
@@ -42,7 +42,7 @@
              onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(0,0,0,.1)'">
 
             {{-- Full card cover (gradient or poster) --}}
-            <div style="position:relative;min-height:220px;background:linear-gradient(160deg,var(--grad-start),var(--grad-end));display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;">
+            <div style="position:relative;min-height:160px;background:linear-gradient(160deg,var(--grad-start),var(--grad-end));display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;">
 
                 {{-- BG Poster --}}
                 @if($event->poster_image)

@@ -18,9 +18,11 @@ class WebSettingsController extends Controller
     {
         $partners = PartnerLogo::partners()->get();
         $sponsors = PartnerLogo::sponsors()->get();
+        $banners  = PartnerLogo::where('type', 'banner')->orderBy('order', 'asc')->get();
         $siteLogo = WebSetting::get('site_logo');
         $siteFavicon = WebSetting::get('site_favicon');
-        return view('organizer.web-settings.logos', compact('partners', 'sponsors', 'siteLogo', 'siteFavicon'));
+        $appIcon = WebSetting::get('app_icon');
+        return view('organizer.web-settings.logos', compact('partners', 'sponsors', 'banners', 'siteLogo', 'siteFavicon', 'appIcon'));
     }
 
     public function updateSiteLogo(Request $request)
@@ -78,11 +80,38 @@ class WebSettingsController extends Controller
         return back()->with('success', 'Favicon website berhasil diperbarui.');
     }
 
+    public function updateAppIcon(Request $request)
+    {
+        $request->validate([
+            'app_icon' => 'required|file|mimes:png,jpg,jpeg|max:5120',
+        ], [
+            'app_icon.max' => 'Ukuran file app icon maksimal 5 MB.',
+            'app_icon.mimes' => 'Format app icon harus png, jpg, atau jpeg.'
+        ]);
+
+        $file = $request->file('app_icon');
+        if (!file_exists(public_path('storage/settings'))) {
+            mkdir(public_path('storage/settings'), 0755, true);
+        }
+        
+        $filename = 'app-icon-' . time() . '.' . $file->getClientOriginalExtension();
+        $path = $file->storeAs('settings', $filename, 'public');
+
+        $oldIcon = WebSetting::get('app_icon');
+        if ($oldIcon && Storage::disk('public')->exists($oldIcon)) {
+            Storage::disk('public')->delete($oldIcon);
+        }
+
+        WebSetting::set('app_icon', $path);
+
+        return back()->with('success', 'Mobile App Icon berhasil diperbarui.');
+    }
+
     public function storeLogo(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'type' => 'required|in:partner,sponsor',
+            'type' => 'required|in:partner,sponsor,banner',
             'url' => 'nullable|url',
             'image' => 'required|image|max:2048'
         ]);
