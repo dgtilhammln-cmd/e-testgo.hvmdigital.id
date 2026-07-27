@@ -37,65 +37,42 @@
         </div>
     </div>
 
-    {{-- Banner Slider --}}
-    @php
-        $banners = \App\Models\PartnerLogo::where('is_active', true)->where('type', 'banner')->orderBy('order', 'asc')->limit(5)->get();
-    @endphp
-    @if($banners->count() > 0)
-    <div style="position:relative; width:100%; border-radius:16px; overflow:hidden; margin-bottom:24px; box-shadow:0 4px 12px rgba(0,0,0,0.05); background:#f1f5f9;" id="banner-container">
-        <div id="banner-slider" style="display:flex;width:100%;height:100%;transition:transform 0.5s ease-in-out;">
-            @foreach($banners as $banner)
-                <div style="min-width:100%;height:100%;">
-                    @if($banner->url)
-                    <a href="{{ $banner->url }}" target="_blank" style="display:block;width:100%;height:100%;">
-                        <img src="{{ asset('storage/' . $banner->image_path) }}" style="width:100%;height:100%;object-fit:cover;" />
-                    </a>
-                    @else
-                    <img src="{{ asset('storage/' . $banner->image_path) }}" style="width:100%;height:100%;object-fit:cover;" />
-                    @endif
-                </div>
-            @endforeach
-        </div>
-
-        {{-- Dots Indicator --}}
-        @if($banners->count() > 1)
-        <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:2;">
-            @foreach($banners as $i => $banner)
-            <div class="banner-dot {{ $i==0 ? 'active' : '' }}" style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.5);transition:.3s;" data-idx="{{ $i }}"></div>
-            @endforeach
-        </div>
-        @endif
-    </div>
-
     <style>
-        #banner-container {
-            aspect-ratio: 16/9;
+        .dashboard-top-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 24px;
         }
-        .banner-dot.active { background: #fff !important; transform: scale(1.3); }
-        @media(min-width: 769px) {
-            #banner-container { 
-                aspect-ratio: auto;
-                height: 250px; 
+        .dashboard-banner-col {
+            flex: 1;
+            min-width: 0;
+        }
+        .dashboard-stats-col {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            align-content: start;
+        }
+        .dashboard-stats-col .stat-card {
+            margin-bottom: 0;
+            height: 100%;
+        }
+        @media(min-width: 992px) {
+            .dashboard-top-layout {
+                flex-direction: row;
+            }
+            .dashboard-banner-col {
+                flex: 7; /* ~60% width */
+            }
+            .dashboard-stats-col {
+                flex: 5; /* ~40% width */
             }
         }
     </style>
-    <script>
-        const totalBanners = {{ $banners->count() }};
-        let currentSlide = 0;
-        if (totalBanners > 1) {
-            setInterval(() => {
-                currentSlide = (currentSlide + 1) % totalBanners;
-                document.getElementById('banner-slider').style.transform = `translateX(-${currentSlide * 100}%)`;
-                document.querySelectorAll('.banner-dot').forEach((dot, idx) => {
-                    dot.classList.toggle('active', idx === currentSlide);
-                });
-            }, 5000);
-        }
-    </script>
-    @endif
 
     @if(auth()->user()->subscription_plan === 'free' || auth()->user()->subscription_plan === 'starter')
-    <div style="background: linear-gradient(135deg, var(--color-primary), var(--grad-end)); border-radius: 16px; padding: 24px; color: #fff; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 10px 25px -5px rgba(29, 179, 73, 0.4);">
+    <div style="background: linear-gradient(135deg, var(--color-primary), var(--grad-end)); border-radius: 16px; padding: 24px; color: #fff; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 10px 25px -5px rgba(29, 179, 73, 0.4); flex-wrap: wrap; gap: 16px;">
         <div>
             <h3 style="margin: 0 0 8px 0; font-size: 18px; color: #fff;"><i class="fas fa-crown" style="color: #fef08a; margin-right: 8px;"></i> Tingkatkan Kapasitas Event Anda</h3>
             <p style="margin: 0; font-size: 14px; color: #dcfce7; max-width: 600px;">Anda saat ini menggunakan paket <strong>{{ strtoupper(auth()->user()->subscription_plan) }}</strong>. Dapatkan fitur <span style="color:#fef08a; font-weight:700;">Anti-Kecurangan</span> dan <span style="color:#fef08a; font-weight:700;">Unlimited Peserta</span> dengan upgrade paket.</p>
@@ -106,23 +83,75 @@
     </div>
     @endif
 
-    {{-- Stat Cards --}}
-    <div class="grid grid-4 mobile-grid-2 mb-6">
-        <div class="stat-card">
-            <span class="stat-value">{{ $totalEvents }}</span>
-            <span class="stat-label">Total Event</span>
+    <div class="dashboard-top-layout">
+        {{-- Banner Slider --}}
+        @php
+            $banners = \App\Models\PartnerLogo::where('is_active', true)->where('type', 'banner')->orderBy('order', 'asc')->limit(5)->get();
+        @endphp
+        @if($banners->count() > 0)
+        <div class="dashboard-banner-col">
+            <div style="position:relative; width:100%; height:100%; min-height:220px; border-radius:16px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.05); background:#f1f5f9;" id="banner-container">
+                <div id="banner-slider" style="display:flex;width:100%;height:100%;transition:transform 0.5s ease-in-out;">
+                    @foreach($banners as $banner)
+                        <div style="min-width:100%;height:100%;">
+                            @if($banner->url)
+                            <a href="{{ $banner->url }}" target="_blank" style="display:block;width:100%;height:100%;">
+                                <img src="{{ asset('storage/' . $banner->image_path) }}" style="width:100%;height:100%;object-fit:cover;" />
+                            </a>
+                            @else
+                            <img src="{{ asset('storage/' . $banner->image_path) }}" style="width:100%;height:100%;object-fit:cover;" />
+                            @endif
+                        </div>
+                    @endforeach
+                </div>
+
+                {{-- Dots Indicator --}}
+                @if($banners->count() > 1)
+                <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:2;">
+                    @foreach($banners as $i => $banner)
+                    <div class="banner-dot {{ $i==0 ? 'active' : '' }}" style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.5);transition:.3s;" data-idx="{{ $i }}"></div>
+                    @endforeach
+                </div>
+                @endif
+            </div>
+            
+            <style>
+                .banner-dot.active { background: #fff !important; transform: scale(1.3); }
+            </style>
+            <script>
+                const totalBanners = {{ $banners->count() }};
+                let currentSlide = 0;
+                if (totalBanners > 1) {
+                    setInterval(() => {
+                        currentSlide = (currentSlide + 1) % totalBanners;
+                        document.getElementById('banner-slider').style.transform = `translateX(-${currentSlide * 100}%)`;
+                        document.querySelectorAll('.banner-dot').forEach((dot, idx) => {
+                            dot.classList.toggle('active', idx === currentSlide);
+                        });
+                    }, 5000);
+                }
+            </script>
         </div>
-        <div class="stat-card">
-            <span class="stat-value">{{ $totalParticipants }}</span>
-            <span class="stat-label">Total Peserta</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-value" style="color:var(--color-success)">{{ $activeSessions }}</span>
-            <span class="stat-label">Sesi Aktif</span>
-        </div>
-        <div class="stat-card">
-            <span class="stat-value" style="color:var(--color-warning)">{{ $pendingEssays }}</span>
-            <span class="stat-label">Esai Belum Dinilai</span>
+        @endif
+
+        {{-- Stat Cards --}}
+        <div class="dashboard-stats-col" style="{{ $banners->count() == 0 ? 'flex:1; grid-template-columns: repeat(4, 1fr);' : '' }}">
+            <div class="stat-card">
+                <span class="stat-value">{{ $totalEvents }}</span>
+                <span class="stat-label">Total Event</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">{{ $totalParticipants }}</span>
+                <span class="stat-label">Total Peserta</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value" style="color:var(--color-success)">{{ $activeSessions }}</span>
+                <span class="stat-label">Sesi Aktif</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value" style="color:var(--color-warning)">{{ $pendingEssays }}</span>
+                <span class="stat-label">Esai Belum Dinilai</span>
+            </div>
         </div>
     </div>
 
