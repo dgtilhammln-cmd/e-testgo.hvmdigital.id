@@ -900,7 +900,20 @@ setInterval(fetchNotifications, 60000);
 {{-- Mobile Bottom Navbar --}}
 <nav class="bottom-nav">
     <div class="bottom-nav-inner">
-        @if(auth()->check() && auth()->user()->isOrganizer())
+        @if(auth()->check() && auth()->user()->isSuperAdmin())
+            <a href="{{ route('superadmin.dashboard') }}" class="bnav-item {{ request()->routeIs('superadmin.dashboard') ? 'active' : '' }}">
+                <i class="fas fa-home"></i><span>Dashboard</span>
+            </a>
+            <a href="{{ route('superadmin.users.index') }}" class="bnav-item {{ request()->routeIs('superadmin.users.*') ? 'active' : '' }}">
+                <i class="fas fa-users"></i><span>Users</span>
+            </a>
+            <a href="{{ route('superadmin.events.index') }}" class="bnav-item {{ request()->routeIs('superadmin.events.*') ? 'active' : '' }}">
+                <i class="fas fa-calendar-alt"></i><span>Events</span>
+            </a>
+            <a href="{{ route('superadmin.tickets.index') }}" class="bnav-item {{ request()->routeIs('superadmin.tickets.*') ? 'active' : '' }}">
+                <i class="fas fa-headset"></i><span>Kendala</span>
+            </a>
+        @elseif(auth()->check() && auth()->user()->isOrganizer())
             <a href="{{ route('organizer.dashboard') }}" class="bnav-item {{ request()->routeIs('organizer.dashboard') ? 'active' : '' }}">
                 <i class="fas fa-home"></i><span>Dashboard</span>
             </a>
