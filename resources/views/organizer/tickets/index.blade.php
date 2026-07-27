@@ -280,7 +280,7 @@
                 <div style="flex:1;min-width:0;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
                         <span style="font-size:13px;font-weight:700;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px;">
-                            {{ $ticket->name }}
+                            {{ $isSidebarDevChat ? 'E-TestGo (Developer)' : $ticket->name }}
                             @if(request()->is('superadmin*'))
                                 @if($ticket->recipient_type === 'superadmin')
                                     <span style="font-size:8px;background:#fefce8;color:#b45309;padding:2px 4px;border-radius:4px;border:1px solid #fef08a;">E-TestGo</span>
