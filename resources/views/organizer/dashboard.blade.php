@@ -17,7 +17,7 @@
     @endif
 
     {{-- Stat Cards --}}
-    <div class="grid grid-4 mb-6">
+    <div class="grid grid-4 mobile-grid-2 mb-6">
         <div class="stat-card">
             <span class="stat-value">{{ $totalEvents }}</span>
             <span class="stat-label">Total Event</span>
@@ -52,7 +52,7 @@
                 <a href="{{ route('organizer.events.create') }}" class="btn btn-primary">Buat Event</a>
             </div>
         @else
-            <div class="table-wrapper">
+            <div class="table-wrapper desktop-only">
                 <table>
                     <thead>
                         <tr>
@@ -89,6 +89,31 @@
                         @endforeach
                     </tbody>
                 </table>
+            </div>
+
+            {{-- Mobile List View --}}
+            <div class="mobile-only">
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    @foreach($events as $event)
+                    @php $badges = ['draft'=>'default','published'=>'info','ongoing'=>'success','completed'=>'default','cancelled'=>'danger']; @endphp
+                    <div style="border:1px solid var(--color-border);border-radius:16px;padding:16px;background:var(--color-surface);display:flex;flex-direction:column;gap:12px;box-shadow:0 2px 12px rgba(0,0,0,.02);">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                            <div style="flex:1;padding-right:12px;">
+                                <h4 style="font-size:14px;font-weight:800;color:var(--color-text-primary);margin-bottom:4px;line-height:1.3;">{{ $event->name }}</h4>
+                                <div style="font-size:11px;font-weight:600;color:var(--color-text-tertiary);"><i class="fas fa-calendar-alt" style="margin-right:4px;"></i> {{ $event->start_date->format('d M y') }} - {{ $event->end_date->format('d M y') }}</div>
+                            </div>
+                            <span class="badge badge-{{ $badges[$event->status] ?? 'default' }}" style="font-size:10px;">{{ $event->status }}</span>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px dashed rgba(0,0,0,.08);padding-top:12px;">
+                            <div style="display:flex;gap:16px;">
+                                <div style="font-size:12px;font-weight:700;color:var(--color-text-secondary);"><span style="color:var(--color-primary);">{{ $event->rounds_count }}</span> <span style="font-weight:500;font-size:11px;">Babak</span></div>
+                                <div style="font-size:12px;font-weight:700;color:var(--color-text-secondary);"><span style="color:var(--color-primary);">{{ $event->participants_count }}</span> <span style="font-weight:500;font-size:11px;">Peserta</span></div>
+                            </div>
+                            <a href="{{ route('organizer.events.show', $event) }}" class="btn btn-secondary" style="padding:6px 12px;font-size:11px;border-radius:8px;"><i class="fas fa-arrow-right"></i></a>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
             </div>
         @endif
     </div>

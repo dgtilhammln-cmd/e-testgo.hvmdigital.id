@@ -80,6 +80,22 @@
 .lb-row:hover { background: #f8fafc; }
 
 @keyframes pulse-dot { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+/* Mobile Optimizations */
+@media (max-width: 768px) {
+    .podium-container { grid-template-columns: 1fr !important; align-items: stretch !important; gap: 12px !important; }
+    .podium-card { display: flex; align-items: center; text-align: left; padding: 12px 16px; border-top: none !important; border-left: 5px solid #94a3b8; }
+    .podium-card.rank-1 { border-left: 5px solid #fbbf24; padding: 12px 16px; flex-direction: row; }
+    .podium-card.rank-2 { border-left: 5px solid #94a3b8; }
+    .podium-card.rank-3 { border-left: 5px solid #f59e0b; }
+    .podium-card .avatar-ring { margin: 0 16px 0 0 !important; width: 48px !important; height: 48px !important; }
+    .podium-card > div:first-child { font-size: 20px !important; width: 30px; text-align: center; margin-bottom: 0 !important; margin-right: 12px; } /* Rank Number */
+    .podium-card .podium-details { flex: 1; }
+    .podium-card .podium-details > div { margin-bottom: 2px !important; }
+    .podium-card .score-section { text-align: right; }
+    .podium-card .score-val { font-size: 20px !important; }
+    .podium-card.rank-1::before { display: none; }
+}
 </style>
 @endpush
 
@@ -113,7 +129,7 @@
 
 {{-- Top 3 Podium --}}
 @if(count($leaderboard) >= 3)
-<div style="display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:20px;margin-bottom:32px;align-items:flex-end;">
+<div class="podium-container" style="display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:20px;margin-bottom:32px;align-items:flex-end;">
 
     {{-- 2nd Place --}}
     <div class="podium-card rank-2" onclick="showIdCard({name:'{{ addslashes($leaderboard[1]['name']) }}', institution:'{{ addslashes($leaderboard[1]['institution']) }}', major:'{{ addslashes($leaderboard[1]['major']) }}', rank:2, avatar_url:'{{ $leaderboard[1]['avatar_url'] ?? '' }}'})">
@@ -125,10 +141,14 @@
                 <div class="podium-avatar-placeholder">{{ strtoupper(substr($leaderboard[1]['name'], 0, 1)) }}</div>
             @endif
         </div>
-        <div style="font-weight:900;font-size:15px;color:var(--color-text-primary);margin-bottom:4px;">{{ $leaderboard[1]['name'] }}</div>
-        <div class="inst-lbl" style="font-size:11px;margin-bottom:14px;font-weight:600;">{{ $leaderboard[1]['institution'] }}</div>
-        <div class="score-val" style="font-size:28px;font-weight:900;line-height:1;">{{ number_format($leaderboard[1]['total_score'], 1) }}</div>
-        <div class="score-lbl" style="font-size:10px;font-weight:800;text-transform:uppercase;margin-top:4px;">poin</div>
+        <div class="podium-details">
+            <div style="font-weight:900;font-size:15px;color:var(--color-text-primary);margin-bottom:4px;">{{ $leaderboard[1]['name'] }}</div>
+            <div class="inst-lbl" style="font-size:11px;margin-bottom:14px;font-weight:600;">{{ $leaderboard[1]['institution'] }}</div>
+        </div>
+        <div class="score-section">
+            <div class="score-val" style="font-size:28px;font-weight:900;line-height:1;">{{ number_format($leaderboard[1]['total_score'], 1) }}</div>
+            <div class="score-lbl" style="font-size:10px;font-weight:800;text-transform:uppercase;margin-top:4px;">poin</div>
+        </div>
     </div>
 
     {{-- 1st Place --}}
@@ -141,13 +161,16 @@
                 <div class="podium-avatar-placeholder">{{ strtoupper(substr($leaderboard[0]['name'], 0, 1)) }}</div>
             @endif
         </div>
-        <div style="font-weight:900;font-size:17px;color:#fff;margin-bottom:4px;">{{ $leaderboard[0]['name'] }}</div>
-        <div class="inst-lbl" style="font-size:12px;margin-bottom:16px;font-weight:600;">{{ $leaderboard[0]['institution'] }}</div>
-        <div class="score-val" style="font-size:36px;font-weight:900;line-height:1;">{{ number_format($leaderboard[0]['total_score'], 1) }}</div>
-        <div class="score-lbl" style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-top:4px;">poin</div>
+        <div class="podium-details">
+            <div style="font-weight:900;font-size:17px;color:#fff;margin-bottom:4px;">{{ $leaderboard[0]['name'] }}</div>
+            <div class="inst-lbl" style="font-size:12px;margin-bottom:16px;font-weight:600;">{{ $leaderboard[0]['institution'] }}</div>
+        </div>
+        <div class="score-section">
+            <div class="score-val" style="font-size:36px;font-weight:900;line-height:1;">{{ number_format($leaderboard[0]['total_score'], 1) }}</div>
+            <div class="score-lbl" style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;margin-top:4px;">poin</div>
+        </div>
     </div>
 
-    {{-- 3rd Place --}}
     <div class="podium-card rank-3" onclick="showIdCard({name:'{{ addslashes($leaderboard[2]['name']) }}', institution:'{{ addslashes($leaderboard[2]['institution']) }}', major:'{{ addslashes($leaderboard[2]['major']) }}', rank:3, avatar_url:'{{ $leaderboard[2]['avatar_url'] ?? '' }}'})">
         <div style="font-size:28px;font-weight:900;color:#f59e0b;margin-bottom:12px;">3</div>
         <div class="avatar-ring" style="border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;overflow:hidden;padding:3px;">
@@ -157,10 +180,14 @@
                 <div class="podium-avatar-placeholder">{{ strtoupper(substr($leaderboard[2]['name'], 0, 1)) }}</div>
             @endif
         </div>
-        <div style="font-weight:900;font-size:15px;color:var(--color-text-primary);margin-bottom:4px;">{{ $leaderboard[2]['name'] }}</div>
-        <div class="inst-lbl" style="font-size:11px;margin-bottom:14px;font-weight:600;">{{ $leaderboard[2]['institution'] }}</div>
-        <div class="score-val" style="font-size:28px;font-weight:900;line-height:1;">{{ number_format($leaderboard[2]['total_score'], 1) }}</div>
-        <div class="score-lbl" style="font-size:10px;font-weight:800;text-transform:uppercase;margin-top:4px;">poin</div>
+        <div class="podium-details">
+            <div style="font-weight:900;font-size:15px;color:var(--color-text-primary);margin-bottom:4px;">{{ $leaderboard[2]['name'] }}</div>
+            <div class="inst-lbl" style="font-size:11px;margin-bottom:14px;font-weight:600;">{{ $leaderboard[2]['institution'] }}</div>
+        </div>
+        <div class="score-section">
+            <div class="score-val" style="font-size:28px;font-weight:900;line-height:1;">{{ number_format($leaderboard[2]['total_score'], 1) }}</div>
+            <div class="score-lbl" style="font-size:10px;font-weight:800;text-transform:uppercase;margin-top:4px;">poin</div>
+        </div>
     </div>
 </div>
 @endif
@@ -171,7 +198,7 @@
         <h3 style="font-size:16px;font-weight:900;margin:0;color:#0f172a;"><i class="fas fa-list-ol" style="color:var(--color-primary);margin-right:8px;"></i>Klasemen Lengkap</h3>
         <span id="lb-updated" style="font-size:11px;color:var(--color-text-tertiary);font-weight:700;"></span>
     </div>
-    <div class="table-wrapper" style="padding:0;border:none;box-shadow:none;">
+    <div class="table-wrapper desktop-only" style="padding:0;border:none;box-shadow:none;">
         <table style="margin:0;">
             <thead>
                 <tr>
@@ -235,6 +262,51 @@
                 @endforeach
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile Leaderboard View --}}
+    <div class="mobile-only" id="lb-mobile-list" style="padding:16px;">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            @foreach($leaderboard as $i => $row)
+            @php
+                $rank = $i + 1;
+                $medalColor = $rank === 1 ? '#f59e0b' : ($rank === 2 ? '#94a3b8' : ($rank === 3 ? '#d97706' : null));
+            @endphp
+            <div class="lb-row" onclick="showIdCard({name:'{{ addslashes($row['name']) }}', institution:'{{ addslashes($row['institution']) }}', major:'{{ addslashes($row['major']) }}', rank:{{ $rank }}, avatar_url:'{{ $row['avatar_url'] ?? '' }}'})" style="display:flex;align-items:center;padding:12px;border:1px solid var(--color-border);border-radius:16px;background:var(--color-surface);gap:12px;">
+                <div style="width:30px;text-align:center;">
+                    @if($medalColor)
+                        <div style="width:28px;height:28px;background:{{ $medalColor }};border-radius:8px;display:flex;align-items:center;justify-content:center;margin:auto;">
+                            <i class="fas fa-medal" style="color:#fff;font-size:12px;"></i>
+                        </div>
+                    @else
+                        <span style="font-size:14px;font-weight:900;color:#94a3b8;">{{ $rank }}</span>
+                    @endif
+                </div>
+                
+                <div style="flex-shrink:0;">
+                    @if(!empty($row['avatar_url']))
+                        <img src="{{ $row['avatar_url'] }}" alt="{{ $row['name'] }}" style="width:40px;height:40px;border-radius:12px;object-fit:cover;border:1px solid #e2e8f0;" />
+                    @else
+                        <div style="width:40px;height:40px;border-radius:12px;background:#f8fafc;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:900;font-size:14px;border:1px solid #e2e8f0;">
+                            {{ strtoupper(substr($row['name'], 0, 1)) }}
+                        </div>
+                    @endif
+                </div>
+
+                <div style="flex:1;min-width:0;">
+                    <div style="font-weight:800;font-size:13px;color:#0f172a;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $row['name'] }}</div>
+                    <div style="font-size:11px;color:var(--color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $row['institution'] }}</div>
+                </div>
+
+                <div style="text-align:right;">
+                    <div style="font-size:16px;font-weight:900;color:{{ $rank <= 3 ? ($rank==1?'#f59e0b':($rank==2?'#64748b':'#d97706')) : 'var(--color-primary)' }};line-height:1;">
+                        {{ number_format($row['total_score'], 1) }}
+                    </div>
+                    <div style="font-size:9px;font-weight:800;text-transform:uppercase;color:var(--color-text-tertiary);margin-top:2px;">Poin</div>
+                </div>
+            </div>
+            @endforeach
+        </div>
     </div>
 </div>
 

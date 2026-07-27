@@ -33,7 +33,7 @@
         <h3 style="font-size:16px;font-weight:800;color:var(--color-text-primary);margin:0;"><i class="fas fa-table" style="color:var(--color-primary);margin-right:8px;"></i>Detail Event</h3>
     </div>
 
-    <div class="table-responsive">
+    <div class="table-responsive desktop-only">
         <table style="width:100%;border-collapse:separate;border-spacing:0 8px;">
             <thead>
                 <tr>
@@ -88,6 +88,45 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
+
+    {{-- Mobile View --}}
+    <div class="mobile-only">
+        <div style="display:flex;flex-direction:column;gap:12px;">
+            @forelse($events as $event)
+            <div style="border:1px solid var(--color-border);border-radius:16px;padding:16px;background:var(--color-surface-soft);display:flex;flex-direction:column;gap:12px;box-shadow:0 2px 12px rgba(0,0,0,.02);">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                    <div style="flex:1;padding-right:12px;">
+                        <h4 style="font-size:14px;font-weight:800;color:var(--color-text-primary);margin-bottom:4px;line-height:1.3;">{{ $event->name }}</h4>
+                        <div style="font-size:11px;font-weight:600;color:var(--color-text-secondary);"><i class="fas fa-layer-group" style="margin-right:4px;opacity:0.7;"></i>{{ $event->isPointSystem() ? 'Sistem Poin' : 'Sistem Gugur' }}</div>
+                    </div>
+                    <div>
+                        @if($event->trend > 0)
+                            <div style="display:inline-flex;align-items:center;gap:4px;color:#16a34a;background:#dcfce7;padding:4px 10px;border-radius:100px;font-size:11px;font-weight:800;">
+                                <i class="fas fa-arrow-trend-up"></i> +{{ $event->trend_percentage }}%
+                            </div>
+                        @elseif($event->trend < 0)
+                            <div style="display:inline-flex;align-items:center;gap:4px;color:#dc2626;background:#fee2e2;padding:4px 10px;border-radius:100px;font-size:11px;font-weight:800;">
+                                <i class="fas fa-arrow-trend-down"></i> {{ $event->trend_percentage }}%
+                            </div>
+                        @else
+                            <div style="display:inline-flex;align-items:center;gap:4px;color:var(--color-text-secondary);background:var(--color-surface);border:1px solid var(--color-border);padding:4px 10px;border-radius:100px;font-size:11px;font-weight:800;">
+                                <i class="fas fa-minus"></i> 0%
+                            </div>
+                        @endif
+                    </div>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px dashed rgba(0,0,0,.08);padding-top:12px;">
+                    <div style="display:flex;gap:16px;">
+                        <div style="font-size:12px;font-weight:700;color:var(--color-text-secondary);"><span style="color:var(--color-primary);">{{ number_format($event->participants_count) }}</span> <span style="font-weight:500;font-size:11px;">Peserta</span></div>
+                    </div>
+                    <a href="{{ route('organizer.events.show', $event) }}" class="btn btn-secondary" style="padding:6px 12px;font-size:11px;border-radius:8px;"><i class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            @empty
+            <div style="text-align:center;padding:24px;color:var(--color-text-tertiary);font-size:13px;">Belum ada event yang tersedia.</div>
+            @endforelse
+        </div>
     </div>
 </div>
 

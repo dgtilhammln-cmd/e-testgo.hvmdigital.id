@@ -28,7 +28,7 @@
     </div>
 @else
     {{-- Card Grid --}}
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;">
         @foreach($events as $event)
         @php
             $statusLabel = ['draft'=>'DRAFT','published'=>'Aktif','ongoing'=>'Berlangsung','completed'=>'Selesai','cancelled'=>'Dibatalkan'];

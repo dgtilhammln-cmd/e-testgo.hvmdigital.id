@@ -247,6 +247,8 @@
             .dashboard-grid.has-sidebar { grid-template-columns: 1fr 380px; }
         }
 
+        .mobile-only { display: none; }
+
         /* Bottom Nav Mobile (Premium Luxury) */
         .bottom-nav {
             display: none;
@@ -305,7 +307,7 @@
             }
             
             /* Premium Mobile Adjustments */
-            .content-area { padding: 16px; }
+            .content-area { padding: 16px 16px 90px 16px; }
             .card { padding: 16px; border-radius: var(--radius-lg); }
             .card-header { padding-bottom: 12px; margin-bottom: 12px; flex-direction: column; align-items: flex-start; gap: 8px; }
             .card-title { font-size: 16px; }
@@ -320,6 +322,8 @@
             .mobile-p-4 { padding: 16px !important; }
             .mobile-text-sm { font-size: 12px !important; }
             .mobile-hide { display: none !important; }
+            .desktop-only { display: none !important; }
+            .mobile-only { display: block !important; }
             .mobile-center { text-align: center !important; justify-content: center !important; }
             .mobile-gap-2 { gap: 8px !important; }
             
