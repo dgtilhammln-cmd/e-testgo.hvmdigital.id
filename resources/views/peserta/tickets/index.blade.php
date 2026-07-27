@@ -296,15 +296,15 @@
         {{-- COLUMN 3: Profile Right (hidden if not active) --}}
         <div class="chat-profile chat-profile-view" id="chat-profile-{{ $tidx }}" style="display: {{ $index === 0 ? 'flex' : 'none' }};">
             <div class="profile-header">
-                <div style="width:80px;height:80px;border-radius:50%;background:{{ $isSuper ? 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' : 'linear-gradient(135deg,#94a3b8,#cbd5e1)' }};display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 8px 16px rgba(0,0,0,0.06);overflow:hidden;">
+                <div style="width:80px;height:80px;border-radius:50%;background:{{ $isSuper ? 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' : 'linear-gradient(135deg,#94a3b8,#cbd5e1)' }};display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 8px 16px rgba(29,179,73,0.15);overflow:hidden;color:#fff;font-size:32px;font-weight:900;">
                     @if($targetAvatar)
                         @if($isSuper)
-                            <img src="{{ $targetAvatar }}" style="height:24px;filter:brightness(0) invert(1);">
+                            <img src="{{ $targetAvatar }}" style="width:70%;height:70%;object-fit:contain;filter:brightness(0) invert(1);">
                         @else
                             <img src="{{ $targetAvatar }}" style="width:100%;height:100%;object-fit:cover;">
                         @endif
                     @else
-                        <i class="fas fa-user-tie" style="font-size:28px;color:#fff;"></i>
+                        <i class="fas fa-user-tie" style="font-size:32px;"></i>
                     @endif
                 </div>
                 <h3 style="font-size:16px;font-weight:800;color:var(--color-text-primary);margin:0 0 4px;">{{ $targetName }}</h3>

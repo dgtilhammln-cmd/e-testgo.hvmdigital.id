@@ -301,7 +301,11 @@
         <div class="chat-profile chat-profile-view" id="chat-profile-{{ $tidx }}" style="display: {{ $index === 0 ? 'flex' : 'none' }};">
             <div class="profile-header">
                 <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 8px 16px rgba(29,179,73,0.15);overflow:hidden;color:#fff;font-size:32px;font-weight:900;">
-                    {{ strtoupper(substr($ticket->name,0,1)) }}
+                    @if($ticket->sender && $ticket->sender->getAvatarUrl())
+                        <img src="{{ $ticket->sender->getAvatarUrl() }}" style="width:100%;height:100%;object-fit:cover;">
+                    @else
+                        {{ strtoupper(substr($ticket->name,0,1)) }}
+                    @endif
                 </div>
                 <h3 style="font-size:16px;font-weight:800;color:var(--color-text-primary);margin:0 0 4px;">{{ $ticket->name }}</h3>
                 <p style="font-size:12px;color:var(--color-text-tertiary);margin:0;font-weight:600;">
