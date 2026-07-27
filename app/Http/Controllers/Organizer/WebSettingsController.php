@@ -39,9 +39,13 @@ class WebSettingsController extends Controller
             mkdir(public_path('storage/settings'), 0755, true);
         }
         
-        // Save without converting to webp because favicon must be supported natively (png/ico)
         $filename = 'site-logo-' . time() . '.' . $file->getClientOriginalExtension();
         $path = $file->storeAs('settings', $filename, 'public');
+
+        // FORCE OVERWRITE THE DEFAULT logo.png TO ERADICATE OLD LOGOS
+        try {
+            copy(public_path('storage/' . $path), public_path('images/logo.png'));
+        } catch (\Exception $e) {}
 
         $oldLogo = WebSetting::get('site_logo');
         if ($oldLogo && Storage::disk('public')->exists($oldLogo)) {
@@ -69,6 +73,11 @@ class WebSettingsController extends Controller
         
         $filename = 'site-favicon-' . time() . '.' . $file->getClientOriginalExtension();
         $path = $file->storeAs('settings', $filename, 'public');
+
+        // FORCE OVERWRITE THE DEFAULT favicon.ico TO ERADICATE OLD FAVICONS
+        try {
+            copy(public_path('storage/' . $path), public_path('favicon.ico'));
+        } catch (\Exception $e) {}
 
         $oldFavicon = WebSetting::get('site_favicon');
         if ($oldFavicon && Storage::disk('public')->exists($oldFavicon)) {
@@ -104,7 +113,20 @@ class WebSettingsController extends Controller
 
         WebSetting::set('app_icon', $path);
 
-        return back()->with('success', 'Mobile App Icon berhasil diperbarui.');
+        // Update manifest.json dynamically
+        $manifestPath = public_path('manifest.json');
+        if (file_exists($manifestPath)) {
+            $manifest = json_decode(file_get_contents($manifestPath), true);
+            $iconUrl = asset('storage/' . $path);
+            if (isset($manifest['icons'])) {
+                foreach ($manifest['icons'] as &$icon) {
+                    $icon['src'] = $iconUrl;
+                }
+                file_put_contents($manifestPath, json_encode($manifest, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
+            }
+        }
+
+        return back()->with('success', 'Mobile App Icon berhasil diperbarui. Hapus cache browser (PWA) di HP Anda untuk melihat perubahan.');
     }
 
     public function storeLogo(Request $request)
