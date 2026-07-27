@@ -1,0 +1,26 @@
+{
+    "name": "E-TestGo",
+    "short_name": "E-TestGo",
+    "description": "Platform Computer Based Test (CBT) terpercaya dari HVM Digital",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#ffffff",
+    "theme_color": "#1db349",
+    "orientation": "portrait-primary",
+    "icons": [
+        {
+            "src": "/images/logo.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "/images/logo.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "screenshots": [],
+    "categories": ["education", "productivity"]
+}

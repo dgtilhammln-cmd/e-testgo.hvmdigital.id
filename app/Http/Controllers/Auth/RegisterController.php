@@ -12,7 +12,7 @@ class RegisterController extends Controller
 {
     public function showOrganizerRegister()
     {
-        return view('auth.register-organizer');
+        return view('auth.mobile-auth');
     }
 
     public function registerOrganizer(Request $request)

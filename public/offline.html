@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline — E-TestGo</title>
+    <link rel="manifest" href="/manifest.json">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:'Montserrat',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1db349,#a5cf36);color:#fff;text-align:center;padding:24px}
+        .container{max-width:400px}
+        .icon{font-size:64px;margin-bottom:24px;opacity:.8}
+        h1{font-size:24px;font-weight:800;margin-bottom:12px}
+        p{font-size:14px;opacity:.8;line-height:1.6;margin-bottom:24px}
+        button{background:rgba(255,255,255,.2);color:#fff;border:2px solid rgba(255,255,255,.3);padding:12px 32px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;backdrop-filter:blur(8px);transition:.2s}
+        button:hover{background:rgba(255,255,255,.3)}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">📡</div>
+        <h1>Anda Sedang Offline</h1>
+        <p>Sepertinya koneksi internet Anda terputus. Periksa koneksi Anda dan coba lagi.</p>
+        <button onclick="location.reload()">Coba Lagi</button>
+    </div>
+</body>
+</html>

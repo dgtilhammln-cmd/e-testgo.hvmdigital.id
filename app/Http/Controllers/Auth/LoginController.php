@@ -12,7 +12,7 @@ class LoginController extends Controller
     // --- PESERTA ---
     public function showParticipantLogin()
     {
-        return view('auth.login-peserta');
+        return view('auth.mobile-auth');
     }
 
     public function loginParticipant(Request $request)

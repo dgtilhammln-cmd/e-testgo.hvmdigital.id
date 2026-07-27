@@ -10,6 +10,12 @@
         $faviconUrl = $siteFaviconPath ? asset('storage/' . $siteFaviconPath) : ($siteLogoPath ? asset('storage/' . $siteLogoPath) : asset('images/logo.png'));
     @endphp
     <link rel="icon" type="image/png" href="{{ $faviconUrl }}">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#1db349">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="E-TestGo">
+    <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
     <title>@yield('title', 'E-TestGo')</title>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
@@ -965,5 +971,79 @@ setInterval(fetchNotifications, 60000);
 </script>
 
 @stack('scripts')
+
+{{-- PWA Install Prompt --}}
+<div id="pwa-install-banner" style="display:none;position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:99999;background:#fff;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,.15);padding:16px 20px;max-width:420px;width:calc(100% - 32px);animation:pwaSlideUp .4s ease;">
+    <style>@keyframes pwaSlideUp{from{transform:translateX(-50%) translateY(100px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}</style>
+    <div style="display:flex;align-items:center;gap:14px;">
+        <img src="/images/logo.png" alt="E-TestGo" style="width:44px;height:44px;border-radius:12px;flex-shrink:0;">
+        <div style="flex:1;min-width:0;">
+            <div style="font-weight:800;font-size:14px;color:#0f172a;">Install E-TestGo</div>
+            <div style="font-size:12px;color:#64748b;margin-top:2px;">Akses lebih cepat langsung dari layar utama</div>
+        </div>
+        <button onclick="dismissPWA()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:18px;padding:4px;flex-shrink:0;"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:12px;">
+        <button onclick="dismissPWA()" style="flex:1;background:#f1f5f9;color:#64748b;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;">Nanti Saja</button>
+        <button id="pwa-install-btn" onclick="installPWA()" style="flex:1;background:linear-gradient(135deg,#1db349,#a5cf36);color:#fff;border:none;border-radius:10px;padding:10px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(29,179,73,.25);"><i class="fas fa-download" style="margin-right:6px;"></i>Install</button>
+    </div>
+</div>
+
+<script>
+// Service Worker Registration
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').then(reg => {
+            console.log('SW registered:', reg.scope);
+        }).catch(err => console.log('SW error:', err));
+    });
+}
+
+// PWA Install Prompt
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    // Show banner if not dismissed recently
+    if (!localStorage.getItem('pwa-dismissed') || Date.now() - parseInt(localStorage.getItem('pwa-dismissed')) > 86400000) {
+        setTimeout(() => {
+            document.getElementById('pwa-install-banner').style.display = 'block';
+        }, 3000);
+    }
+});
+
+function installPWA() {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then((choice) => {
+            if (choice.outcome === 'accepted') {
+                console.log('PWA installed');
+            }
+            deferredPrompt = null;
+            document.getElementById('pwa-install-banner').style.display = 'none';
+        });
+    }
+}
+
+function dismissPWA() {
+    document.getElementById('pwa-install-banner').style.display = 'none';
+    localStorage.setItem('pwa-dismissed', Date.now().toString());
+}
+
+// iOS install guidance
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) {
+    if (!localStorage.getItem('pwa-dismissed') || Date.now() - parseInt(localStorage.getItem('pwa-dismissed')) > 86400000) {
+        setTimeout(() => {
+            const banner = document.getElementById('pwa-install-banner');
+            banner.style.display = 'block';
+            document.getElementById('pwa-install-btn').innerHTML = '<i class="fas fa-share-alt" style="margin-right:6px;"></i>Cara Install';
+            document.getElementById('pwa-install-btn').onclick = function() {
+                alert('Untuk menginstall E-TestGo di iPhone/iPad:\n\n1. Ketuk tombol Share (ikon kotak dengan panah ke atas)\n2. Scroll ke bawah dan pilih "Add to Home Screen"\n3. Ketuk "Add"');
+            };
+        }, 3000);
+    }
+}
+</script>
+
 </body>
 </html>
