@@ -275,10 +275,13 @@
         @php
             $isDevChat = $ticket->recipient_type === 'superadmin' && auth()->user()->isOrganizer();
             $headerName = $isDevChat ? 'E-TestGo (Developer)' : $ticket->name;
-            $headerBg = $isDevChat ? 'linear-gradient(135deg,#1e40af,#3b82f6)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))';
-            $headerAvatar = $isDevChat
-                ? (\App\Models\User::where('role','superadmin')->first()?->getAvatarUrl())
-                : ($ticket->sender?->getAvatarUrl());
+            // Use app_icon / site_favicon / site_logo as developer avatar
+            $devAppIcon = \App\Models\WebSetting::get('app_icon');
+            $devFavicon = \App\Models\WebSetting::get('site_favicon');
+            $devLogo    = \App\Models\WebSetting::get('site_logo');
+            $devLogoUrl = $devAppIcon ? asset('storage/'.$devAppIcon) : ($devFavicon ? asset('storage/'.$devFavicon) : ($devLogo ? asset('storage/'.$devLogo) : asset('images/logo.png')));
+            $headerBg = $isDevChat ? '#f1f5f9' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))';
+            $headerAvatar = $isDevChat ? $devLogoUrl : ($ticket->sender?->getAvatarUrl());
             $headerInitial = $isDevChat ? 'E' : strtoupper(substr($ticket->name, 0, 1));
         @endphp
         <div class="chat-main chat-main-view {{ $index === 0 ? 'mobile-open' : '' }}" id="chat-main-{{ $tidx }}" style="display: {{ $index === 0 ? 'flex' : 'none' }};">
@@ -374,22 +377,24 @@
             $isDeveloperChat = $ticket->recipient_type === 'superadmin' && auth()->user()->isOrganizer();
             $isParticipantSenderChat = !$isDeveloperChat;
             
-            // Get superadmin info if developer chat
-            $devUser = $isDeveloperChat ? \App\Models\User::where('role', 'superadmin')->first() : null;
-            
             $profileName = $isDeveloperChat ? 'E-TestGo (Developer)' : $ticket->name;
             $profileRole = $isDeveloperChat ? 'Tim Developer' : 'Peserta Event';
-            $profileAvatar = $isDeveloperChat 
-                ? ($devUser && $devUser->getAvatarUrl() ? $devUser->getAvatarUrl() : null)
-                : ($ticket->sender && $ticket->sender->getAvatarUrl() ? $ticket->sender->getAvatarUrl() : null);
+            
+            if ($isDeveloperChat) {
+                // Use PWA logo from WebSetting
+                $profileAvatar = $devLogoUrl; // already computed above
+                $profileAvatarBg = '#f1f5f9'; // light background for logo
+            } else {
+                $profileAvatar = ($ticket->sender && $ticket->sender->getAvatarUrl()) ? $ticket->sender->getAvatarUrl() : null;
+                $profileAvatarBg = 'linear-gradient(135deg,var(--grad-start),var(--grad-end))';
+            }
             $profileInitial = $isDeveloperChat ? 'E' : strtoupper(substr($ticket->name, 0, 1));
-            $profileAvatarBg = $isDeveloperChat ? 'linear-gradient(135deg,#1e40af,#3b82f6)' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))';
         @endphp
         <div class="chat-profile chat-profile-view" id="chat-profile-{{ $tidx }}" style="display: {{ $index === 0 ? 'flex' : 'none' }};">
             <div class="profile-header">
-                <div style="width:80px;height:80px;border-radius:50%;background:{{ $profileAvatarBg }};display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 8px 16px rgba(29,179,73,0.15);overflow:hidden;color:#fff;font-size:32px;font-weight:900;">
+                <div style="width:80px;height:80px;border-radius:50%;background:{{ $profileAvatarBg }};display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 8px 16px rgba(29,179,73,0.15);overflow:hidden;{{ $isDeveloperChat ? '' : 'color:#fff;font-size:32px;font-weight:900;' }}">
                     @if($profileAvatar)
-                        <img src="{{ $profileAvatar }}" style="width:100%;height:100%;object-fit:cover;">
+                        <img src="{{ $profileAvatar }}" style="width:100%;height:100%;object-fit:{{ $isDeveloperChat ? 'contain' : 'cover' }};{{ $isDeveloperChat ? 'padding:8px;' : '' }}">
                     @else
                         {{ $profileInitial }}
                     @endif
