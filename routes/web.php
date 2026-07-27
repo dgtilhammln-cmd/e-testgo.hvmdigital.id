@@ -187,6 +187,7 @@ Route::middleware(['auth', 'organizer'])->prefix('organizer')->name('organizer.'
 
     // Participant Tickets
     Route::get('/tickets', [Organizer\ParticipantTicketController::class, 'index'])->name('tickets.index');
+    Route::post('/tickets/store', [Organizer\ParticipantTicketController::class, 'storeDeveloperTicket'])->name('tickets.store');
     Route::post('/tickets/{ticket}/close', [Organizer\ParticipantTicketController::class, 'close'])->name('tickets.close');
     Route::post('/tickets/{ticket}/reply', [Organizer\ParticipantTicketController::class, 'reply'])->name('tickets.reply');
 });

@@ -42,7 +42,7 @@
         $banners = \App\Models\PartnerLogo::where('is_active', true)->where('type', 'banner')->orderBy('order', 'asc')->limit(5)->get();
     @endphp
     @if($banners->count() > 0)
-    <div style="position:relative; width:100%; border-radius:16px; overflow:hidden; margin-bottom:24px; aspect-ratio:16/9; box-shadow:0 4px 12px rgba(0,0,0,0.05); background:#f1f5f9;" id="banner-container">
+    <div style="position:relative; width:100%; border-radius:16px; overflow:hidden; margin-bottom:24px; box-shadow:0 4px 12px rgba(0,0,0,0.05); background:#f1f5f9;" id="banner-container">
         <div id="banner-slider" style="display:flex;width:100%;height:100%;transition:transform 0.5s ease-in-out;">
             @foreach($banners as $banner)
                 <div style="min-width:100%;height:100%;">
@@ -68,9 +68,15 @@
     </div>
 
     <style>
+        #banner-container {
+            aspect-ratio: 16/9;
+        }
         .banner-dot.active { background: #fff !important; transform: scale(1.3); }
         @media(min-width: 769px) {
-            #banner-container { max-height: 250px; aspect-ratio: auto; }
+            #banner-container { 
+                aspect-ratio: auto;
+                height: 250px; 
+            }
         }
     </style>
     <script>

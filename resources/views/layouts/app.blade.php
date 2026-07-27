@@ -1011,21 +1011,136 @@ setInterval(fetchNotifications, 60000);
 @stack('scripts')
 
 @if(auth()->check() && auth()->user()->isOrganizer())
-    {{-- Floating Ticket Button --}}
-    @php
-        $openTicketsCount = \App\Models\ParticipantTicket::where('organizer_id', auth()->id())->where('status', 'open')->count();
-    @endphp
+    {{-- HUBUNGI KAMI WIDGET (Organizer) --}}
+    <div id="contact-widget-container" style="position:fixed;bottom:30px;right:30px;z-index:9990;font-family:'Montserrat',sans-serif;">
+        @php
+            $openTicketsCount = \App\Models\ParticipantTicket::where('organizer_id', auth()->id())->where('status', 'open')->count();
+        @endphp
+        {{-- Floating Button --}}
+        <button id="contact-fab" onclick="toggleContactForm()" style="width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;box-shadow:0 8px 24px rgba(29,179,73,.3);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s cubic-bezier(.4,0,.2,1);position:relative;z-index:10;">
+            <i class="fas fa-headset" style="font-size:22px;transition:.3s;" id="contact-icon"></i>
+            @if($openTicketsCount > 0)
+            <span style="position:absolute;top:-3px;right:-3px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:10px;border:2px solid #fff;">{{ $openTicketsCount }}</span>
+            @endif
+        </button>
+
+        {{-- Contact Form --}}
+        <div id="contact-form-card" class="contact-card-custom" style="position:absolute;bottom:70px;right:0;width:320px;max-height:calc(100vh - 100px);overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.18);border:1px solid var(--color-border);transform-origin:bottom right;transform:scale(0.8);opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.4,0,.2,1);">
+            <div style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));padding:14px 16px;color:#fff;position:relative;border-radius:20px 20px 0 0;">
+                <div style="position:absolute;top:-20px;right:-20px;width:70px;height:70px;background:rgba(255,255,255,.05);border-radius:50%;"></div>
+                <div style="display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2;">
+                    <div>
+                        <h4 style="font-size:15px;font-weight:800;margin:0 0 3px;display:flex;align-items:center;gap:7px;">
+                            <i class="fas fa-headset" style="color:var(--grad-start);"></i> Pusat Bantuan
+                        </h4>
+                        <p style="font-size:11px;color:rgba(255,255,255,.6);margin:0;">Kelola tiket peserta atau hubungi Developer.</p>
+                    </div>
+                </div>
+            </div>
+            <div style="padding:14px 16px;">
+                <a href="{{ route('organizer.tickets.index') }}" style="display:flex;align-items:center;gap:12px;padding:12px;background:linear-gradient(135deg,rgba(29,179,73,.08),rgba(29,179,73,.02));border:1px solid var(--color-primary);border-radius:12px;text-decoration:none;color:var(--color-text-primary);margin-bottom:16px;transition:.2s;">
+                    <div style="width:36px;height:36px;background:var(--color-primary);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fas fa-inbox"></i>
+                    </div>
+                    <div style="flex:1;">
+                        <div style="font-size:13px;font-weight:800;">Inbox Peserta</div>
+                        <div style="font-size:11px;color:var(--color-text-tertiary);">Lihat dan balas kendala peserta</div>
+                    </div>
+                    @if($openTicketsCount > 0)
+                    <span style="background:var(--color-danger);color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:100px;">{{ $openTicketsCount }} Baru</span>
+                    @endif
+                </a>
+
+                <hr style="border-top:1px dashed var(--color-border);margin:0 0 16px 0;">
+
+                <h5 style="font-size:12px;font-weight:800;color:var(--color-text-primary);margin-bottom:12px;"><i class="fas fa-envelope"></i> Hubungi Developer (E-TestGo)</h5>
+                
+                <form id="org-contact-form" action="{{ route('organizer.tickets.store') }}" method="POST">
+                    @csrf
+                    <div style="margin-bottom:8px;">
+                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:2px;">Keperluan</label>
+                        <select name="needs" required style="width:100%;padding:8px 10px;border:1px solid var(--color-border);border-radius:8px;font-size:12px;font-family:inherit;background:#fff;box-sizing:border-box;">
+                            <option value="Bantuan Teknis">Bantuan Teknis</option>
+                            <option value="Laporan Bug / Error">Laporan Bug / Error</option>
+                            <option value="Permintaan Fitur">Permintaan Fitur</option>
+                            <option value="Kendala Pembayaran">Kendala Pembayaran</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom:12px;">
+                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:2px;">Pesan Anda</label>
+                        <textarea name="message" required rows="3" style="width:100%;padding:8px 10px;border:1px solid var(--color-border);border-radius:8px;font-size:12px;font-family:inherit;resize:none;box-sizing:border-box;" placeholder="Deskripsikan masalah atau kebutuhan Anda..."></textarea>
+                    </div>
+                    <button type="submit" id="btn-org-submit-ticket" style="width:100%;padding:10px;background:var(--color-text-primary);color:#fff;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;">
+                        <i class="fas fa-paper-plane"></i> Kirim ke Developer
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
     <style>
-        .floating-ticket { position:fixed; bottom:30px; right:30px; width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,var(--grad-start),var(--grad-end)); color:#fff; box-shadow:0 8px 24px rgba(29,179,73,.3); display:flex; align-items:center; justify-content:center; z-index:90; text-decoration:none; transition:.3s; }
-        .floating-ticket:hover { transform:translateY(-5px); box-shadow:0 12px 28px rgba(29,179,73,.4); }
-        @media(max-width: 768px) { .floating-ticket { bottom: 90px; right: 20px; } }
+        @media(max-width: 768px) { #contact-widget-container { bottom: 90px !important; right: 20px !important; } }
     </style>
-    <a href="{{ route('organizer.tickets.index') }}" class="floating-ticket" title="Kendala Peserta">
-        <i class="fas fa-headset" style="font-size:22px;"></i>
-        @if($openTicketsCount > 0)
-        <span style="position:absolute;top:0;right:0;background:#ef4444;color:#fff;font-size:10px;font-weight:900;padding:2px 6px;border-radius:10px;border:2px solid #fff;transform:translate(20%, -20%);">{{ $openTicketsCount }}</span>
-        @endif
-    </a>
+    <script>
+    function toggleContactForm() {
+        const container = document.getElementById('contact-widget-container');
+        const card = document.getElementById('contact-form-card');
+        const fab = document.getElementById('contact-fab');
+        const icon = document.getElementById('contact-icon');
+        container.classList.toggle('active');
+        
+        if (container.classList.contains('active')) {
+            icon.className = 'fas fa-times';
+            card.style.opacity = '1';
+            card.style.transform = 'scale(1)';
+            card.style.pointerEvents = 'auto';
+            fab.style.transform = 'rotate(90deg)';
+        } else {
+            icon.className = 'fas fa-headset';
+            card.style.opacity = '0';
+            card.style.transform = 'scale(0.8)';
+            card.style.pointerEvents = 'none';
+            fab.style.transform = 'rotate(0deg)';
+        }
+    }
+
+    document.getElementById('org-contact-form')?.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const btn = document.getElementById('btn-org-submit-ticket');
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Mengirim...';
+        btn.disabled = true;
+
+        fetch(this.action, {
+            method: 'POST',
+            body: new FormData(this),
+            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+        })
+        .then(r => r.json())
+        .then(data => {
+            if(data.success) {
+                btn.innerHTML = '<i class="fas fa-check"></i> Terkirim!';
+                btn.style.background = 'var(--color-success)';
+                this.reset();
+                setTimeout(() => {
+                    toggleContactForm();
+                    btn.innerHTML = originalText;
+                    btn.style.background = '';
+                    btn.disabled = false;
+                }, 2000);
+            }
+        })
+        .catch(err => {
+            btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Gagal';
+            btn.style.background = 'var(--color-danger)';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.background = '';
+                btn.disabled = false;
+            }, 3000);
+        });
+    });
+    </script>
 @endif
 
 {{-- PWA Install Prompt --}}

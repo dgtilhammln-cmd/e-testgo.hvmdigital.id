@@ -48,4 +48,33 @@ class ParticipantTicketController extends Controller
 
         return back()->with('success', 'Balasan terkirim.');
     }
+
+    public function storeDeveloperTicket(Request $request)
+    {
+        $request->validate([
+            'needs'   => 'required|string|max:255',
+            'message' => 'required|string',
+        ]);
+
+        $ticket = ParticipantTicket::create([
+            'user_id'        => auth()->id(),
+            'name'           => auth()->user()->name,
+            'wa_number'      => auth()->user()->phone ?? '-',
+            'needs'          => $request->needs,
+            'message'        => $request->message,
+            'status'         => 'open',
+            'event_id'       => null,
+            'organizer_id'   => null,
+            'recipient_type' => 'superadmin',
+        ]);
+
+        TicketMessage::create([
+            'ticket_id'   => $ticket->id,
+            'sender_id'   => auth()->id(),
+            'sender_role' => 'organizer',
+            'body'        => $request->message,
+        ]);
+
+        return response()->json(['success' => true, 'redirect' => null]);
+    }
 }
