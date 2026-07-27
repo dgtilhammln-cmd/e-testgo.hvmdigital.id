@@ -85,6 +85,7 @@
     @foreach($participants as $participant)
     @php
         $event = $participant->event;
+        if (!$event) continue;
         $leaderboard = ($event->leaderboard_visible) ? $event->getLeaderboard(50) : collect();
         $myRank = null;
         $myScore = null;

@@ -14,118 +14,124 @@
     </div>
 </div>
 
-<div style="display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; align-items: start;">
-    
-    {{-- LEFT COLUMN --}}
-    <div>
-        {{-- PROFILE CARD --}}
-        <div class="card" style="text-align: center;">
-        <div style="margin-bottom: 1.5rem;">
-            @if($organizer->avatar_path)
-            <img src="{{ $organizer->getAvatarUrl() }}" alt="Avatar" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin: 0 auto; display: block; border: 4px solid #F1F5F9;">
-            @else
-            <div style="width: 100px; height: 100px; border-radius: 50%; background: #E2E8F0; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 2.5rem; color: #64748B; margin: 0 auto; border: 4px solid #F1F5F9;">
-                {{ substr($organizer->name, 0, 1) }}
-            </div>
-            @endif
-        </div>
-        
-        <h2 style="font-size: 1.25rem; font-weight: 800; margin: 0 0 0.5rem; color: var(--color-text);">{{ $organizer->name }}</h2>
-        <p style="font-size: 0.9rem; color: #64748B; margin: 0 0 1.5rem;">{{ $organizer->email }}</p>
-        
-        @if($organizer->is_active)
-        <div style="background: #F0FDF4; color: #16A34A; padding: 0.5rem; border-radius: 8px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-bottom: 1.5rem;">
-            <i class="fas fa-check-circle"></i> Akun Aktif
-        </div>
-        @else
-        <div style="background: #FEF2F2; color: #EF4444; padding: 0.5rem; border-radius: 8px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-bottom: 1.5rem;">
-            <i class="fas fa-times-circle"></i> Akun Nonaktif
-        </div>
-        @endif
-        
-        <div style="text-align: left; border-top: 1px solid #F1F5F9; padding-top: 1.5rem;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
-                <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Status Terkini</span>
-                @if($organizer->isOnline())
-                    <span style="font-size: 0.8rem; font-weight: 800; color: #fff; background: #16A34A; padding: 2px 8px; border-radius: 12px;">Online</span>
-                @else
-                    <span style="font-size: 0.8rem; font-weight: 800; color: #fff; background: #64748B; padding: 2px 8px; border-radius: 12px;">Offline</span>
-                @endif
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
-                <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">No. WhatsApp</span>
-                <span style="font-size: 0.9rem; font-weight: 800; color: var(--color-text);">{{ $organizer->phone ?: '-' }}</span>
-            </div>
-            
-            @if($organizer->phone)
-            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $organizer->phone) }}" target="_blank" class="btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: #25D366; color: #fff; border: none; font-weight: 700; margin-bottom: 1.5rem;">
-                <i class="fab fa-whatsapp"></i> Chat WhatsApp
-            </a>
-            @endif
+{{-- MANAJEMEN AKUN — compact bar at the top --}}
+<div class="card" style="padding: 16px 20px; margin-bottom: 1.5rem;">
+    <form action="{{ route('superadmin.organizers.update', $organizer) }}" method="POST">
+        @csrf
+        @method('PUT')
+        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 16px;">
+            <span style="font-size: 14px; font-weight: 700; color: var(--color-text); white-space: nowrap; flex-shrink: 0;">
+                <i class="fas fa-sliders-h" style="color: var(--color-primary); margin-right: 6px;"></i>Manajemen Akun
+            </span>
 
-            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
-                <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Total Event</span>
-                <span style="font-size: 0.9rem; font-weight: 800; color: var(--color-text);">{{ number_format($organizer->events_count) }}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
-                <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Total Peserta</span>
-                <span style="font-size: 0.9rem; font-weight: 800; color: var(--color-text);">{{ number_format($organizer->participants_count) }}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
-                <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">IP Pendaftaran</span>
-                <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->register_ip ?: '-' }}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
-                <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">IP Login Terakhir</span>
-                <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->last_login_ip ?: '-' }}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between;">
-                <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Terakhir Aktif</span>
-                <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->last_seen_at ? $organizer->last_seen_at->format('d M Y, H:i') : '-' }}</span>
-            </div>
-        </div>
-    </div>
-    
-    {{-- MANAGEMENT CARD --}}
-    <div class="card" style="margin-top: 1.5rem;">
-        <h3 style="font-size: 1.1rem; font-weight: 700; margin: 0 0 1rem; color: var(--color-text);">Manajemen Akun</h3>
-        <form action="{{ route('superadmin.organizers.update', $organizer) }}" method="POST">
-            @csrf
-            @method('PUT')
-            
-            <div class="form-group" style="margin-bottom: 1rem;">
-                <label class="form-label" style="font-size: 0.85rem; font-weight: 600; color: #64748B;">Paket Langganan</label>
-                <select name="subscription_plan" class="form-select" style="width: 100%; padding: 0.5rem; border: 1px solid #E2E8F0; border-radius: 6px;">
+            <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                <label style="font-size: 12px; font-weight: 600; color: #64748B; white-space: nowrap;">Paket:</label>
+                <select name="subscription_plan" style="padding: 6px 10px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 13px; font-weight: 600; background: #fff; outline: none;">
                     <option value="free" {{ $organizer->subscription_plan == 'free' ? 'selected' : '' }}>Free</option>
                     <option value="starter" {{ $organizer->subscription_plan == 'starter' ? 'selected' : '' }}>Starter</option>
                     <option value="pro" {{ $organizer->subscription_plan == 'pro' ? 'selected' : '' }}>Pro</option>
                     <option value="custom" {{ $organizer->subscription_plan == 'custom' ? 'selected' : '' }}>Custom</option>
                 </select>
             </div>
-            
-            <div class="form-group" style="margin-bottom: 1rem;">
-                <label class="form-label" style="font-size: 0.85rem; font-weight: 600; color: #64748B;">Batas Aktif Langganan</label>
-                <input type="date" name="subscription_expires_at" class="form-input" value="{{ $organizer->subscription_expires_at ? $organizer->subscription_expires_at->format('Y-m-d') : '' }}" style="width: 100%; padding: 0.5rem; border: 1px solid #E2E8F0; border-radius: 6px;">
-                <small style="color: #94A3B8; font-size: 0.75rem;">Kosongkan jika paket berlaku selamanya (seperti Free).</small>
+
+            <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                <label style="font-size: 12px; font-weight: 600; color: #64748B; white-space: nowrap;">Aktif s/d:</label>
+                <input type="date" name="subscription_expires_at" value="{{ $organizer->subscription_expires_at ? $organizer->subscription_expires_at->format('Y-m-d') : '' }}" style="padding: 6px 10px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 13px; background: #fff; outline: none;">
             </div>
-            
-            <div class="form-group" style="margin-bottom: 1.5rem;">
-                <label class="form-label" style="font-size: 0.85rem; font-weight: 600; color: #64748B;">Status Akun</label>
-                <select name="is_active" class="form-select" style="width: 100%; padding: 0.5rem; border: 1px solid #E2E8F0; border-radius: 6px;">
+
+            <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                <label style="font-size: 12px; font-weight: 600; color: #64748B; white-space: nowrap;">Status:</label>
+                <select name="is_active" style="padding: 6px 10px; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 13px; font-weight: 600; background: #fff; outline: none;">
                     <option value="1" {{ $organizer->is_active ? 'selected' : '' }}>Aktif</option>
-                    <option value="0" {{ !$organizer->is_active ? 'selected' : '' }}>Nonaktif / Suspend</option>
+                    <option value="0" {{ !$organizer->is_active ? 'selected' : '' }}>Nonaktif</option>
                 </select>
             </div>
-            
-            <button type="submit" class="btn btn-primary" style="width: 100%; font-weight: 700;">Simpan Perubahan</button>
-        </form>
+
+            <button type="submit" style="background: linear-gradient(135deg, var(--grad-start), var(--grad-end)); color: #fff; border: none; border-radius: 10px; padding: 8px 20px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; box-shadow: 0 4px 12px rgba(29,179,73,0.2); transition: .2s;" onmouseover="this.style.transform='translateY(-1px)'" onmouseout="this.style.transform='none'">
+                <i class="fas fa-save" style="margin-right: 6px;"></i>Simpan
+            </button>
+        </div>
+    </form>
+</div>
+
+{{-- MAIN CONTENT: Profile Left | Events Right --}}
+<div style="display: grid; grid-template-columns: 300px 1fr; gap: 1.5rem; align-items: start;">
+
+    {{-- LEFT COLUMN --}}
+    <div>
+        {{-- PROFILE CARD --}}
+        <div class="card" style="text-align: center;">
+            <div style="margin-bottom: 1.5rem;">
+                @if($organizer->avatar_path)
+                <img src="{{ $organizer->getAvatarUrl() }}" alt="Avatar" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; margin: 0 auto; display: block; border: 4px solid #F1F5F9;">
+                @else
+                <div style="width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, var(--grad-start), var(--grad-end)); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 2.5rem; color: #fff; margin: 0 auto; border: 4px solid #F1F5F9;">
+                    {{ substr($organizer->name, 0, 1) }}
+                </div>
+                @endif
+            </div>
+
+            <h2 style="font-size: 1.25rem; font-weight: 800; margin: 0 0 0.5rem; color: var(--color-text);">{{ $organizer->name }}</h2>
+            <p style="font-size: 0.9rem; color: #64748B; margin: 0 0 1.5rem;">{{ $organizer->email }}</p>
+
+            @if($organizer->is_active)
+            <div style="background: #F0FDF4; color: #16A34A; padding: 0.5rem; border-radius: 8px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-bottom: 1.5rem;">
+                <i class="fas fa-check-circle"></i> Akun Aktif
+            </div>
+            @else
+            <div style="background: #FEF2F2; color: #EF4444; padding: 0.5rem; border-radius: 8px; font-size: 0.8rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-bottom: 1.5rem;">
+                <i class="fas fa-times-circle"></i> Akun Nonaktif
+            </div>
+            @endif
+
+            <div style="text-align: left; border-top: 1px solid #F1F5F9; padding-top: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Status Terkini</span>
+                    @if($organizer->isOnline())
+                        <span style="font-size: 0.8rem; font-weight: 800; color: #fff; background: #16A34A; padding: 2px 8px; border-radius: 12px;">Online</span>
+                    @else
+                        <span style="font-size: 0.8rem; font-weight: 800; color: #fff; background: #64748B; padding: 2px 8px; border-radius: 12px;">Offline</span>
+                    @endif
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">No. WhatsApp</span>
+                    <span style="font-size: 0.9rem; font-weight: 800; color: var(--color-text);">{{ $organizer->phone ?: '-' }}</span>
+                </div>
+
+                @if($organizer->phone)
+                <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $organizer->phone) }}" target="_blank" class="btn" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; background: #25D366; color: #fff; border: none; font-weight: 700; margin-bottom: 1.5rem;">
+                    <i class="fab fa-whatsapp"></i> Chat WhatsApp
+                </a>
+                @endif
+
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Total Event</span>
+                    <span style="font-size: 0.9rem; font-weight: 800; color: var(--color-text);">{{ number_format($organizer->events_count) }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Total Peserta</span>
+                    <span style="font-size: 0.9rem; font-weight: 800; color: var(--color-text);">{{ number_format($organizer->participants_count) }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">IP Pendaftaran</span>
+                    <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->register_ip ?: '-' }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                    <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">IP Login Terakhir</span>
+                    <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->last_login_ip ?: '-' }}</span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span style="font-size: 0.85rem; color: #64748B; font-weight: 600;">Terakhir Aktif</span>
+                    <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->last_seen_at ? $organizer->last_seen_at->format('d M Y, H:i') : '-' }}</span>
+                </div>
+            </div>
+        </div>
     </div>
-    </div>
-    
-    {{-- EVENT LIST --}}
+
+    {{-- RIGHT COLUMN: Event List --}}
     <div class="card">
         <h3 style="font-size: 1.1rem; font-weight: 700; margin: 0 0 1.5rem; color: var(--color-text);">Event yang Dikelola</h3>
-        
+
         <div style="overflow-x: auto;">
             <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
                 <thead>
@@ -171,7 +177,7 @@
                 </tbody>
             </table>
         </div>
-        
+
         @if($events->hasPages())
         <div style="padding-top: 1.5rem; border-top: 1px solid #F1F5F9; margin-top: 1rem;">
             {{ $events->links() }}
