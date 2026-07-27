@@ -169,7 +169,7 @@
             @php
                 $isSuper   = $ticket->recipient_type === 'superadmin';
                 $tidx      = $ticket->id;
-                $targetName = $isSuper ? 'E-TestGo' : 'Penyelenggara';
+                $targetName = $isSuper ? 'E-TestGo' : ($ticket->organizer ? $ticket->organizer->name : 'Penyelenggara Event');
                 $targetAvatar = $isSuper ? 
                     (\App\Models\WebSetting::get('site_favicon') ? asset('storage/' . \App\Models\WebSetting::get('site_favicon')) : asset('images/logo.png')) :
                     ($ticket->organizer ? $ticket->organizer->getAvatarUrl() : null);
@@ -226,7 +226,7 @@
         @php
             $isSuper   = $ticket->recipient_type === 'superadmin';
             $tidx      = $ticket->id;
-            $targetName = $isSuper ? 'E-TestGo' : 'Penyelenggara';
+            $targetName = $isSuper ? 'E-TestGo' : ($ticket->organizer ? $ticket->organizer->name : 'Penyelenggara Event');
             $targetAvatar = $isSuper ? 
                 (\App\Models\WebSetting::get('site_favicon') ? asset('storage/' . \App\Models\WebSetting::get('site_favicon')) : asset('images/logo.png')) :
                 ($ticket->organizer ? $ticket->organizer->getAvatarUrl() : null);
@@ -255,29 +255,31 @@
             </div>
 
             <div class="chat-messages" id="msgs-container-{{ $tidx }}">
-                {{-- Original message fallback if no ticket_messages --}}
-                @if($ticket->messages->count() == 0)
+                @php
+                    $hasParticipantFirstMsg = $ticket->messages->first() && $ticket->messages->first()->sender_role === 'participant';
+                @endphp
+                @if(!$hasParticipantFirstMsg)
                     <div style="display:flex;flex-direction:column;align-items:flex-end;">
                         <div class="msg-time msg-self-time">Anda · {{ $ticket->created_at->format('d M, H:i') }}</div>
                         <div class="msg-bubble msg-self">{!! nl2br(e($ticket->message)) !!}</div>
                     </div>
-                    @if($ticket->reply)
+                    @if($ticket->messages->count() == 0 && $ticket->reply)
                     <div style="display:flex;flex-direction:column;align-items:flex-start;">
                         <div class="msg-time">{{ $targetName }} · {{ $ticket->replied_at?->format('d M, H:i') }}</div>
                         <div class="msg-bubble msg-other">{!! nl2br(e($ticket->reply)) !!}</div>
                     </div>
                     @endif
-                @else
-                    @foreach($ticket->messages as $msg)
-                    @php
-                        $isSelf = $msg->sender_role === 'participant';
-                    @endphp
-                    <div style="display:flex;flex-direction:column;align-items:{{ $isSelf ? 'flex-end' : 'flex-start' }};">
-                        <div class="msg-time {{ $isSelf ? 'msg-self-time' : '' }}">{{ $isSelf ? 'Anda' : $targetName }} · {{ $msg->created_at->format('d M, H:i') }}</div>
-                        <div class="msg-bubble {{ $isSelf ? 'msg-self' : 'msg-other' }}">{!! nl2br(e($msg->body)) !!}</div>
-                    </div>
-                    @endforeach
                 @endif
+                
+                @foreach($ticket->messages as $msg)
+                @php
+                    $isSelf = $msg->sender_role === 'participant';
+                @endphp
+                <div style="display:flex;flex-direction:column;align-items:{{ $isSelf ? 'flex-end' : 'flex-start' }};">
+                    <div class="msg-time {{ $isSelf ? 'msg-self-time' : '' }}">{{ $isSelf ? 'Anda' : $targetName }} · {{ $msg->created_at->format('d M, H:i') }}</div>
+                    <div class="msg-bubble {{ $isSelf ? 'msg-self' : 'msg-other' }}">{!! nl2br(e($msg->body)) !!}</div>
+                </div>
+                @endforeach
             </div>
 
             <div class="chat-input-area">

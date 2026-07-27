@@ -175,11 +175,24 @@
             
             <div class="chat-list-item {{ $index === 0 ? 'active' : '' }}" id="chat-item-{{ $tidx }}" onclick="openChat('{{ $tidx }}')">
                 <div class="chat-list-avatar" style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));">
-                    {{ strtoupper(substr($ticket->name,0,1)) }}
+                    @if($ticket->sender && $ticket->sender->getAvatarUrl())
+                        <img src="{{ $ticket->sender->getAvatarUrl() }}" style="width:100%;height:100%;object-fit:cover;">
+                    @else
+                        {{ strtoupper(substr($ticket->name,0,1)) }}
+                    @endif
                 </div>
                 <div style="flex:1;min-width:0;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">
-                        <span style="font-size:13px;font-weight:700;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $ticket->name }}</span>
+                        <span style="font-size:13px;font-weight:700;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px;">
+                            {{ $ticket->name }}
+                            @if(request()->is('superadmin*'))
+                                @if($ticket->recipient_type === 'superadmin')
+                                    <span style="font-size:8px;background:#fefce8;color:#b45309;padding:2px 4px;border-radius:4px;border:1px solid #fef08a;">E-TestGo</span>
+                                @else
+                                    <span style="font-size:8px;background:#f1f5f9;color:#64748b;padding:2px 4px;border-radius:4px;border:1px solid #e2e8f0;">Organizer</span>
+                                @endif
+                            @endif
+                        </span>
                         <span style="font-size:10px;color:var(--color-text-tertiary);white-space:nowrap;">{{ $lastTime }}</span>
                     </div>
                     <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -224,7 +237,11 @@
             
             <div class="chat-main-header">
                 <div class="chat-list-avatar" style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));width:40px;height:40px;">
-                    {{ strtoupper(substr($ticket->name,0,1)) }}
+                    @if($ticket->sender && $ticket->sender->getAvatarUrl())
+                        <img src="{{ $ticket->sender->getAvatarUrl() }}" style="width:100%;height:100%;object-fit:cover;">
+                    @else
+                        {{ strtoupper(substr($ticket->name,0,1)) }}
+                    @endif
                 </div>
                 <div style="flex:1;">
                     <div style="font-size:14px;font-weight:800;color:var(--color-text-primary);">{{ $ticket->name }}</div>
@@ -242,29 +259,31 @@
             </div>
 
             <div class="chat-messages" id="msgs-container-{{ $tidx }}">
-                {{-- Original message fallback if no ticket_messages --}}
-                @if($ticket->messages->count() == 0)
+                @php
+                    $hasParticipantFirstMsg = $ticket->messages->first() && $ticket->messages->first()->sender_role === 'participant';
+                @endphp
+                @if(!$hasParticipantFirstMsg)
                     <div style="display:flex;flex-direction:column;align-items:flex-start;">
                         <div class="msg-time">{{ $ticket->name }} · {{ $ticket->created_at->format('d M, H:i') }}</div>
                         <div class="msg-bubble msg-other">{!! nl2br(e($ticket->message)) !!}</div>
                     </div>
-                    @if($ticket->reply)
+                    @if($ticket->messages->count() == 0 && $ticket->reply)
                     <div style="display:flex;flex-direction:column;align-items:flex-end;">
                         <div class="msg-time msg-self-time">Anda · {{ $ticket->replied_at?->format('d M, H:i') }}</div>
                         <div class="msg-bubble msg-self">{!! nl2br(e($ticket->reply)) !!}</div>
                     </div>
                     @endif
-                @else
-                    @foreach($ticket->messages as $msg)
-                    @php
-                        $isSelf = in_array($msg->sender_role, ['organizer','superadmin']);
-                    @endphp
-                    <div style="display:flex;flex-direction:column;align-items:{{ $isSelf ? 'flex-end' : 'flex-start' }};">
-                        <div class="msg-time {{ $isSelf ? 'msg-self-time' : '' }}">{{ $isSelf ? 'Anda' : $ticket->name }} · {{ $msg->created_at->format('d M, H:i') }}</div>
-                        <div class="msg-bubble {{ $isSelf ? 'msg-self' : 'msg-other' }}">{!! nl2br(e($msg->body)) !!}</div>
-                    </div>
-                    @endforeach
                 @endif
+                
+                @foreach($ticket->messages as $msg)
+                @php
+                    $isSelf = in_array($msg->sender_role, ['organizer','superadmin']);
+                @endphp
+                <div style="display:flex;flex-direction:column;align-items:{{ $isSelf ? 'flex-end' : 'flex-start' }};">
+                    <div class="msg-time {{ $isSelf ? 'msg-self-time' : '' }}">{{ $isSelf ? 'Anda' : $ticket->name }} · {{ $msg->created_at->format('d M, H:i') }}</div>
+                    <div class="msg-bubble {{ $isSelf ? 'msg-self' : 'msg-other' }}">{!! nl2br(e($msg->body)) !!}</div>
+                </div>
+                @endforeach
             </div>
 
             <div class="chat-input-area">
@@ -285,7 +304,12 @@
                     {{ strtoupper(substr($ticket->name,0,1)) }}
                 </div>
                 <h3 style="font-size:16px;font-weight:800;color:var(--color-text-primary);margin:0 0 4px;">{{ $ticket->name }}</h3>
-                <p style="font-size:12px;color:var(--color-text-tertiary);margin:0;font-weight:600;">Peserta Event</p>
+                <p style="font-size:12px;color:var(--color-text-tertiary);margin:0;font-weight:600;">
+                    Peserta Event
+                    @if(request()->is('superadmin*'))
+                        · <span style="color:{{ $ticket->recipient_type === 'superadmin' ? '#b45309' : '#64748b' }}">{{ $ticket->recipient_type === 'superadmin' ? 'Pesan ke E-TestGo' : 'Pesan ke Organizer' }}</span>
+                    @endif
+                </p>
                 
                 <div style="display:flex;justify-content:center;gap:12px;margin-top:16px;">
                     <a href="https://wa.me/{{ $cleanWa }}" target="_blank" style="width:36px;height:36px;border-radius:50%;background:#dcfce7;display:flex;align-items:center;justify-content:center;color:#16a34a;border:none;transition:.2s;"><i class="fab fa-whatsapp"></i></a>
