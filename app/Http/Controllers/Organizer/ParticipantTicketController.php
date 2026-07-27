@@ -11,8 +11,14 @@ class ParticipantTicketController extends Controller
 {
     public function index()
     {
-        $tickets = ParticipantTicket::where('organizer_id', auth()->id())
-            ->where('recipient_type', 'organizer')
+        $tickets = ParticipantTicket::where(function($query) {
+                $query->where('organizer_id', auth()->id())
+                      ->where('recipient_type', 'organizer');
+            })
+            ->orWhere(function($query) {
+                $query->where('user_id', auth()->id())
+                      ->where('recipient_type', 'superadmin');
+            })
             ->with(['event:id,name,slug', 'sender:id,name,avatar_path', 'messages.sender'])
             ->latest()
             ->paginate(20);
@@ -22,14 +28,14 @@ class ParticipantTicketController extends Controller
 
     public function close(ParticipantTicket $ticket)
     {
-        abort_if($ticket->organizer_id !== auth()->id(), 403);
+        abort_if($ticket->organizer_id !== auth()->id() && $ticket->user_id !== auth()->id(), 403);
         $ticket->update(['status' => 'closed']);
         return back()->with('success', 'Percakapan berhasil ditutup.');
     }
 
     public function reply(Request $request, ParticipantTicket $ticket)
     {
-        abort_if($ticket->organizer_id !== auth()->id(), 403);
+        abort_if($ticket->organizer_id !== auth()->id() && $ticket->user_id !== auth()->id(), 403);
         $request->validate(['body' => 'required|string|max:3000']);
 
         TicketMessage::create([

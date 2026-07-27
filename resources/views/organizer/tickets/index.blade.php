@@ -260,27 +260,44 @@
 
             <div class="chat-messages" id="msgs-container-{{ $tidx }}">
                 @php
-                    $hasParticipantFirstMsg = $ticket->messages->first() && $ticket->messages->first()->sender_role === 'participant';
+                    $hasFirstMsg = $ticket->messages->count() > 0 && $ticket->messages->first()->created_at->diffInSeconds($ticket->created_at) < 60;
                 @endphp
-                @if(!$hasParticipantFirstMsg)
-                    <div style="display:flex;flex-direction:column;align-items:flex-start;">
-                        <div class="msg-time">{{ $ticket->name }} · {{ $ticket->created_at->format('d M, H:i') }}</div>
-                        <div class="msg-bubble msg-other">{!! nl2br(e($ticket->message)) !!}</div>
+                @if(!$hasFirstMsg)
+                    @php
+                        $isSelfFallback = auth()->user()->isParticipant() && $ticket->user_id === auth()->id();
+                        $senderNameFallback = $isSelfFallback ? 'Anda' : $ticket->name;
+                    @endphp
+                    <div style="display:flex;flex-direction:column;align-items:{{ $isSelfFallback ? 'flex-end' : 'flex-start' }};">
+                        <div class="msg-time {{ $isSelfFallback ? 'msg-self-time' : '' }}">{{ $senderNameFallback }} · {{ $ticket->created_at->format('d M, H:i') }}</div>
+                        <div class="msg-bubble {{ $isSelfFallback ? 'msg-self' : 'msg-other' }}">{!! nl2br(e($ticket->message)) !!}</div>
                     </div>
                     @if($ticket->messages->count() == 0 && $ticket->reply)
-                    <div style="display:flex;flex-direction:column;align-items:flex-end;">
-                        <div class="msg-time msg-self-time">Anda · {{ $ticket->replied_at?->format('d M, H:i') }}</div>
-                        <div class="msg-bubble msg-self">{!! nl2br(e($ticket->reply)) !!}</div>
-                    </div>
+                        @php
+                            $isReplySelf = !auth()->user()->isParticipant();
+                            $replySender = $isReplySelf ? 'Anda' : ($ticket->recipient_type === 'superadmin' ? 'E-TestGo' : 'Organizer');
+                        @endphp
+                        <div style="display:flex;flex-direction:column;align-items:{{ $isReplySelf ? 'flex-end' : 'flex-start' }};">
+                            <div class="msg-time {{ $isReplySelf ? 'msg-self-time' : '' }}">{{ $replySender }} · {{ $ticket->replied_at?->format('d M, H:i') }}</div>
+                            <div class="msg-bubble {{ $isReplySelf ? 'msg-self' : 'msg-other' }}">{!! nl2br(e($ticket->reply)) !!}</div>
+                        </div>
                     @endif
                 @endif
                 
                 @foreach($ticket->messages as $msg)
                 @php
-                    $isSelf = in_array($msg->sender_role, ['organizer','superadmin']);
+                    if (auth()->user()->isSuperadmin()) {
+                        $isSelf = $msg->sender_role === 'superadmin';
+                        $senderName = $isSelf ? 'Anda' : ($msg->sender_role === 'organizer' ? 'Organizer' : $ticket->name);
+                    } elseif (auth()->user()->isOrganizer()) {
+                        $isSelf = $msg->sender_role === 'organizer';
+                        $senderName = $isSelf ? 'Anda' : ($msg->sender_role === 'superadmin' ? 'E-TestGo (Developer)' : $ticket->name);
+                    } else {
+                        $isSelf = $msg->sender_role === 'participant';
+                        $senderName = $isSelf ? 'Anda' : ($msg->sender_role === 'superadmin' ? 'E-TestGo' : 'Organizer');
+                    }
                 @endphp
                 <div style="display:flex;flex-direction:column;align-items:{{ $isSelf ? 'flex-end' : 'flex-start' }};">
-                    <div class="msg-time {{ $isSelf ? 'msg-self-time' : '' }}">{{ $isSelf ? 'Anda' : $ticket->name }} · {{ $msg->created_at->format('d M, H:i') }}</div>
+                    <div class="msg-time {{ $isSelf ? 'msg-self-time' : '' }}">{{ $senderName }} · {{ $msg->created_at->format('d M, H:i') }}</div>
                     <div class="msg-bubble {{ $isSelf ? 'msg-self' : 'msg-other' }}">{!! nl2br(e($msg->body)) !!}</div>
                 </div>
                 @endforeach
