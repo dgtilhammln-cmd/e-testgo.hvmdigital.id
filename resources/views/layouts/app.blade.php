@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @php
         $siteFaviconPath = \App\Models\WebSetting::get('site_favicon');
@@ -510,9 +510,29 @@
                         </div>
                     </div>
 
-                    <div class="user-badge">
-                        <i class="fas fa-user-circle" style="color:var(--color-accent);font-size:16px;"></i>
-                        {{ auth()->user()->name }}
+                    <div style="position:relative;">
+                        <div class="user-badge" style="cursor:pointer;" onclick="document.getElementById('user-dropdown').style.display = document.getElementById('user-dropdown').style.display === 'block' ? 'none' : 'block'">
+                            <i class="fas fa-user-circle" style="color:var(--color-accent);font-size:16px;"></i>
+                            {{ auth()->user()->name }}
+                            <i class="fas fa-chevron-down" style="font-size:10px;margin-left:4px;color:var(--color-text-tertiary);"></i>
+                        </div>
+                        <div id="user-dropdown" style="display:none;position:absolute;right:0;top:40px;background:var(--color-surface);box-shadow:0 8px 24px rgba(0,0,0,.15);border-radius:12px;padding:8px;min-width:180px;z-index:50;border:1px solid var(--color-border);">
+                            <a href="#" onclick="document.getElementById('user-dropdown').style.display='none'; document.getElementById('settings-modal').style.display='flex'; return false;" style="display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--color-text-primary);text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;transition:.15s;" onmouseover="this.style.background='var(--color-surface-hover)'" onmouseout="this.style.background=''">
+                                <i class="fas fa-cog" style="color:var(--color-primary);width:16px;"></i> Pengaturan
+                            </a>
+                            @if(auth()->user()->isOrganizer())
+                            <a href="{{ route('organizer.upgrade') }}" style="display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--color-text-primary);text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;transition:.15s;" onmouseover="this.style.background='var(--color-surface-hover)'" onmouseout="this.style.background=''">
+                                <i class="fas fa-crown" style="color:#eab308;width:16px;"></i> Upgrade Premium
+                            </a>
+                            @endif
+                            <div style="height:1px;background:var(--color-border);margin:6px 0;"></div>
+                            <form method="POST" action="{{ route('logout') }}" style="margin:0;">
+                                @csrf
+                                <button type="submit" style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--color-danger);background:none;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;text-align:left;" onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background=''">
+                                    <i class="fas fa-sign-out-alt" style="width:16px;"></i> Keluar
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </header>
