@@ -1,6 +1,6 @@
 @extends('layouts.app')
-@section('title', 'Pesan Peserta')
-@section('page-title', 'Pesan Peserta')
+@section('title', 'Pesan & Bantuan')
+@section('page-title', 'Pesan & Bantuan')
 
 @section('content')
 
@@ -58,6 +58,10 @@
         border: none;
         overflow: hidden;
         z-index: 1;
+    }
+    .chat-container.chat-active {
+        bottom: 0; /* Cover bottom nav */
+        z-index: 200; /* Above bottom nav */
     }
     .chat-sidebar {
         width: 100%;
@@ -236,7 +240,7 @@
                     </div>
                 </div>
                 @endif
-                <div style="background:var(--color-surface-soft);padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;color:var(--color-text-secondary);"><i class="fas fa-users" style="margin-right:4px;"></i>Peserta</div>
+                <div style="background:var(--color-surface-soft);padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;color:var(--color-text-secondary);"><i class="fas fa-inbox" style="margin-right:4px;"></i>Semua Pesan</div>
             </div>
         </div>
 
@@ -577,6 +581,10 @@ window.openChat = function(id) {
         if(isMobile()) {
             // Slight delay to trigger CSS transition
             requestAnimationFrame(() => mainView.classList.add('mobile-open'));
+            const chatContainer = document.querySelector('.chat-container');
+            if(chatContainer) chatContainer.classList.add('chat-active');
+            const helpWidget = document.getElementById('contact-widget-container');
+            if(helpWidget) helpWidget.style.display = 'none';
         }
     }
     if(profileView) profileView.style.display = 'flex';
@@ -594,6 +602,10 @@ window.closeMobileChat = function() {
     document.querySelectorAll('.chat-main-view').forEach(el => {
         el.classList.remove('mobile-open');
     });
+    const chatContainer = document.querySelector('.chat-container');
+    if(chatContainer) chatContainer.classList.remove('chat-active');
+    const helpWidget = document.getElementById('contact-widget-container');
+    if(helpWidget) helpWidget.style.display = 'block';
 };
 
 // Initial scroll to bottom for the active chat

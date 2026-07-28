@@ -96,10 +96,10 @@
                         <div style="min-width:100%;height:100%;">
                             @if($banner->url)
                             <a href="{{ $banner->url }}" target="_blank" style="display:block;width:100%;height:100%;">
-                                <img src="{{ asset('storage/' . $banner->image_path) }}" style="width:100%;height:100%;object-fit:cover;" />
+                                <img src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center;" />
                             </a>
                             @else
-                            <img src="{{ asset('storage/' . $banner->image_path) }}" style="width:100%;height:100%;object-fit:cover;" />
+                            <img src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center;" />
                             @endif
                         </div>
                     @endforeach
