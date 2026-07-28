@@ -582,7 +582,14 @@ window.openChat = function(id) {
             // Slight delay to trigger CSS transition
             requestAnimationFrame(() => mainView.classList.add('mobile-open'));
             const chatContainer = document.querySelector('.chat-container');
-            if(chatContainer) chatContainer.classList.add('chat-active');
+            if(chatContainer) {
+                chatContainer.classList.add('chat-active');
+                if (window.visualViewport) {
+                    chatContainer.style.height = (window.visualViewport.height - 64) + 'px';
+                    chatContainer.style.bottom = 'auto';
+                    window.scrollTo(0, 0);
+                }
+            }
             const helpWidget = document.getElementById('contact-widget-container');
             if(helpWidget) helpWidget.style.display = 'none';
         }
@@ -603,7 +610,11 @@ window.closeMobileChat = function() {
         el.classList.remove('mobile-open');
     });
     const chatContainer = document.querySelector('.chat-container');
-    if(chatContainer) chatContainer.classList.remove('chat-active');
+    if(chatContainer) {
+        chatContainer.classList.remove('chat-active');
+        chatContainer.style.height = '';
+        chatContainer.style.bottom = '';
+    }
     const helpWidget = document.getElementById('contact-widget-container');
     if(helpWidget) helpWidget.style.display = 'block';
 };
@@ -630,6 +641,35 @@ document.addEventListener('DOMContentLoaded', function() {
             dropdown.classList.remove('show');
         }
     });
+
+    // Fix iOS/Android keyboard pushing header off screen
+    if (window.visualViewport && isMobile()) {
+        window.visualViewport.addEventListener('resize', function() {
+            const chatContainer = document.querySelector('.chat-container.chat-active');
+            if (chatContainer) {
+                // Adjust height dynamically based on visual viewport
+                // 64px is the topbar-height offset
+                chatContainer.style.height = (window.visualViewport.height - 64) + 'px';
+                chatContainer.style.bottom = 'auto'; // override CSS bottom: 0
+                
+                // Keep scrolled to bottom
+                const activeMsg = document.querySelector('.chat-main-view.mobile-open .chat-messages');
+                if(activeMsg) {
+                    activeMsg.scrollTop = activeMsg.scrollHeight;
+                }
+                
+                // Prevent body scroll (iOS push up)
+                window.scrollTo(0, 0);
+            }
+        });
+        
+        // Reset height on scroll to prevent bouncing
+        window.addEventListener('scroll', function() {
+            if (document.querySelector('.chat-container.chat-active')) {
+                window.scrollTo(0, 0);
+            }
+        }, {passive: false});
+    }
 });
 </script>
 @endpush
