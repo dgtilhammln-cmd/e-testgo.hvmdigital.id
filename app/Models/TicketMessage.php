@@ -11,6 +11,7 @@ class TicketMessage extends Model
         'sender_id',
         'sender_role',
         'body',
+        'attachment_path',
     ];
 
     public function ticket()

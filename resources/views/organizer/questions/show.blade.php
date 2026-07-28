@@ -11,54 +11,58 @@
     <div class="card-header"><h3 class="card-title" style="color:var(--color-info)"><i class="fas fa-file-excel"></i> Import Soal via Excel</h3></div>
     <div style="margin-bottom:20px;">
         <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px;">Pastikan file Excel Anda memiliki <strong>baris header (baris pertama)</strong> dengan nama kolom persis seperti berikut:</p>
-        <div class="table-wrapper" style="border:1px solid rgba(0,0,0,0.08);border-radius:var(--radius-sm);background:#fff;overflow-x:auto;">
-            <table style="width:100%;text-align:left;font-size:12px;white-space:nowrap;">
-                <thead style="background:var(--color-info-light, #e0f2fe);color:var(--color-text-primary);">
-                    <tr>
-                        <th style="padding:10px 14px;border-bottom:1px solid #bae6fd;">jenis</th>
-                        <th style="padding:10px 14px;border-bottom:1px solid #bae6fd;">isi_soal</th>
-                        <th style="padding:10px 14px;border-bottom:1px solid #bae6fd;">opsi_a</th>
-                        <th style="padding:10px 14px;border-bottom:1px solid #bae6fd;">opsi_b</th>
-                        <th style="padding:10px 14px;border-bottom:1px solid #bae6fd;">opsi_c</th>
-                        <th style="padding:10px 14px;border-bottom:1px solid #bae6fd;">opsi_d</th>
-                        <th style="padding:10px 14px;border-bottom:1px solid #bae6fd;">opsi_e</th>
-                        <th style="padding:10px 14px;border-bottom:1px solid #bae6fd;">jawaban_benar</th>
-                        <th style="padding:10px 14px;border-bottom:1px solid #bae6fd;">pembahasan</th>
-                        <th style="padding:10px 14px;border-bottom:1px solid #bae6fd;">skor_benar</th>
-                        <th style="padding:10px 14px;border-bottom:1px solid #bae6fd;">skor_salah</th>
-                        <th style="padding:10px 14px;border-bottom:1px solid #bae6fd;">tingkat_kesulitan</th>
-                        <th style="padding:10px 14px;border-bottom:1px solid #bae6fd;">kategori</th>
-                    </tr>
-                </thead>
-                <tbody style="color:var(--color-text-secondary);">
-                    <tr>
-                        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">multiple_choice</td>
-                        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">Siapakah khalifah pertama?</td>
-                        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">Abu Bakar</td>
-                        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">Umar bin Khattab</td>
-                        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">Utsman</td>
-                        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">Ali bin Abi Thalib</td>
-                        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">Muawiyah</td>
-                        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">a</td>
-                        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">Abu Bakar as-Siddiq...</td>
-                        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">4</td>
-                        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">-1</td>
-                        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">easy</td>
-                        <td style="padding:10px 14px;border-bottom:1px solid #f1f5f9;">Khulafaur Rasyidin</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <ul style="font-size:12px;color:var(--color-text-tertiary);margin-top:12px;padding-left:16px;line-height:1.8;">
+        {{-- Mobile-friendly collapsible table --}}
+        <details style="margin-bottom:12px;">
+            <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--color-info);padding:8px 12px;background:rgba(2,132,199,0.06);border-radius:8px;list-style:none;display:flex;align-items:center;gap:8px;"><i class="fas fa-table"></i> Lihat Format Kolom Excel</summary>
+            <div style="margin-top:8px;overflow-x:auto;border:1px solid rgba(0,0,0,0.08);border-radius:var(--radius-sm);background:#fff;">
+                <table style="width:100%;text-align:left;font-size:11px;white-space:nowrap;min-width:700px;">
+                    <thead style="background:var(--color-info-light, #e0f2fe);color:var(--color-text-primary);">
+                        <tr>
+                            <th style="padding:8px 12px;border-bottom:1px solid #bae6fd;">jenis</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #bae6fd;">isi_soal</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #bae6fd;">opsi_a</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #bae6fd;">opsi_b</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #bae6fd;">opsi_c</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #bae6fd;">opsi_d</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #bae6fd;">opsi_e</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #bae6fd;">jawaban_benar</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #bae6fd;">pembahasan</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #bae6fd;">skor_benar</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #bae6fd;">skor_salah</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #bae6fd;">tingkat_kesulitan</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #bae6fd;">kategori</th>
+                        </tr>
+                    </thead>
+                    <tbody style="color:var(--color-text-secondary);">
+                        <tr>
+                            <td style="padding:8px 12px;">multiple_choice</td>
+                            <td style="padding:8px 12px;">Siapakah khalifah pertama?</td>
+                            <td style="padding:8px 12px;">Abu Bakar</td>
+                            <td style="padding:8px 12px;">Umar</td>
+                            <td style="padding:8px 12px;">Utsman</td>
+                            <td style="padding:8px 12px;">Ali</td>
+                            <td style="padding:8px 12px;">Muawiyah</td>
+                            <td style="padding:8px 12px;">a</td>
+                            <td style="padding:8px 12px;">Abu Bakar as-Siddiq...</td>
+                            <td style="padding:8px 12px;">4</td>
+                            <td style="padding:8px 12px;">-1</td>
+                            <td style="padding:8px 12px;">easy</td>
+                            <td style="padding:8px 12px;">Khulafaur Rasyidin</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+        <ul style="font-size:12px;color:var(--color-text-tertiary);margin-bottom:12px;padding-left:16px;line-height:1.8;">
             <li><strong>jenis:</strong> <code>multiple_choice</code> atau <code>essay</code>.</li>
             <li><strong>jawaban_benar:</strong> isi dengan huruf pilihan (<code>a</code>, <code>b</code>, <code>c</code>, <code>d</code>, atau <code>e</code>). Untuk esai, kosongkan.</li>
             <li><strong>tingkat_kesulitan:</strong> <code>easy</code>, <code>medium</code>, atau <code>hard</code>.</li>
         </ul>
     </div>
-    <form method="POST" action="{{ route('organizer.questions.import', $bank) }}" enctype="multipart/form-data" class="flex gap-4 items-center">
+    <form method="POST" action="{{ route('organizer.questions.import', $bank) }}" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:10px;">
         @csrf
-        <input type="file" name="file" class="form-input" accept=".xlsx,.xls,.csv" required style="max-width:300px;padding:8px">
-        <button type="submit" class="btn btn-info" style="background:var(--color-info);color:#fff;"><i class="fas fa-upload"></i> Proses Import</button>
+        <input type="file" name="file" class="form-input" accept=".xlsx,.xls,.csv" required>
+        <button type="submit" class="btn btn-info" style="background:var(--color-info);color:#fff;width:100%;"><i class="fas fa-upload"></i> Proses Import Soal</button>
     </form>
 </div>
 

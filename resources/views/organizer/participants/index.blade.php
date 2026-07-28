@@ -11,44 +11,46 @@
     </div>
     <div style="margin-bottom:20px;">
         <p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:12px;">Pastikan file Excel Anda memiliki <strong>baris header (baris pertama)</strong> dengan nama kolom persis seperti berikut:</p>
-        <div class="table-wrapper" style="border:1px solid rgba(0,0,0,0.08);border-radius:var(--radius-sm);background:#fff;">
-            <table style="width:100%;text-align:left;font-size:13px;">
-                <thead style="background:#f8fafc;color:var(--color-text-primary);">
-                    <tr>
-                        <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">participant_id</th>
-                        <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">name</th>
-                        <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">access_code</th>
-                        <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">wa_number</th>
-                        <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">institution</th>
-                        <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">grade</th>
-                        <th style="padding:10px 16px;border-bottom:1px solid #e2e8f0;">major</th>
-                    </tr>
-                </thead>
-                <tbody style="color:var(--color-text-secondary);">
-                    <tr>
-                        <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">P001</td>
-                        <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">Ahmad Subarjo</td>
-                        <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">AC-AHM123</td>
-                        <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">081234567890</td>
-                        <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">SMAN 1 SBY</td>
-                        <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">12</td>
-                        <td style="padding:10px 16px;border-bottom:1px solid #f1f5f9;">IPA</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-            <ul style="font-size:12px;color:var(--color-text-tertiary);margin-top:12px;padding-left:16px;line-height:1.6;">
-                <li><strong>participant_id</strong> dan <strong>name</strong> wajib diisi. Kolom lainnya opsional.</li>
-                <li>Kosongkan <strong>access_code</strong> jika ingin sistem *generate* otomatis.</li>
-            </ul>
-            <a href="{{ route('organizer.participants.template') }}" class="btn btn-secondary btn-sm"><i class="fas fa-file-download"></i> Download Template</a>
-        </div>
+        {{-- Mobile-friendly collapsible column reference --}}
+        <details style="margin-bottom:12px;">
+            <summary style="cursor:pointer;font-size:12px;font-weight:700;color:var(--color-primary);padding:8px 12px;background:rgba(29,179,73,0.06);border-radius:8px;list-style:none;display:flex;align-items:center;gap:8px;"><i class="fas fa-table"></i> Lihat Format Kolom Excel</summary>
+            <div style="margin-top:8px;overflow-x:auto;border:1px solid rgba(0,0,0,0.08);border-radius:var(--radius-sm);background:#fff;">
+                <table style="width:100%;text-align:left;font-size:12px;min-width:580px;">
+                    <thead style="background:#f8fafc;color:var(--color-text-primary);">
+                        <tr>
+                            <th style="padding:8px 12px;border-bottom:1px solid #e2e8f0;">participant_id</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #e2e8f0;">name</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #e2e8f0;">access_code</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #e2e8f0;">wa_number</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #e2e8f0;">institution</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #e2e8f0;">grade</th>
+                            <th style="padding:8px 12px;border-bottom:1px solid #e2e8f0;">major</th>
+                        </tr>
+                    </thead>
+                    <tbody style="color:var(--color-text-secondary);">
+                        <tr>
+                            <td style="padding:8px 12px;">P001</td>
+                            <td style="padding:8px 12px;">Ahmad Subarjo</td>
+                            <td style="padding:8px 12px;">AC-AHM123</td>
+                            <td style="padding:8px 12px;">081234567890</td>
+                            <td style="padding:8px 12px;">SMAN 1 SBY</td>
+                            <td style="padding:8px 12px;">12</td>
+                            <td style="padding:8px 12px;">IPA</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+        <ul style="font-size:12px;color:var(--color-text-tertiary);margin-bottom:12px;padding-left:16px;line-height:1.8;">
+            <li><strong>participant_id</strong> dan <strong>name</strong> wajib diisi. Kolom lainnya opsional.</li>
+            <li>Kosongkan <strong>access_code</strong> jika ingin sistem *generate* otomatis.</li>
+        </ul>
+        <a href="{{ route('organizer.participants.template') }}" class="btn btn-secondary btn-sm" style="width:100%;text-align:center;"><i class="fas fa-file-download"></i> Download Template Excel</a>
     </div>
-    <form method="POST" action="{{ route('organizer.participants.import', $event) }}" enctype="multipart/form-data" class="flex items-center gap-4">
+    <form method="POST" action="{{ route('organizer.participants.import', $event) }}" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:10px;">
         @csrf
-        <input type="file" name="file" accept=".xlsx,.xls,.csv" required class="form-input" style="max-width:400px;">
-        <button type="submit" class="btn btn-success"><i class="fas fa-upload"></i> Import</button>
+        <input type="file" name="file" accept=".xlsx,.xls,.csv" required class="form-input">
+        <button type="submit" class="btn btn-success" style="width:100%;"><i class="fas fa-upload"></i> Import Peserta</button>
     </form>
 </div>
 

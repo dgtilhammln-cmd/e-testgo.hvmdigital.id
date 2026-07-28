@@ -108,13 +108,33 @@ class TicketController extends Controller
     public function reply(Request $request, ParticipantTicket $ticket)
     {
         abort_if($ticket->user_id !== auth()->id(), 403);
-        $request->validate(['body' => 'required|string|max:3000']);
+        $request->validate([
+            'body'       => 'nullable|string|max:3000',
+            'attachment' => 'nullable|image|max:5120',
+        ]);
+
+        if (!$request->filled('body') && !$request->hasFile('attachment')) {
+            return back()->withErrors(['body' => 'Pesan atau lampiran wajib diisi.'])->with('open_chat', $ticket->id);
+        }
+
+        $attachmentPath = null;
+        if ($request->hasFile('attachment')) {
+            $img    = $request->file('attachment');
+            $source = imagecreatefromstring(file_get_contents($img->getRealPath()));
+            $fname  = 'chat_' . uniqid() . '.webp';
+            $dir    = storage_path('app/public/chat_attachments');
+            if (!is_dir($dir)) mkdir($dir, 0755, true);
+            imagewebp($source, $dir . '/' . $fname, 82);
+            imagedestroy($source);
+            $attachmentPath = 'chat_attachments/' . $fname;
+        }
 
         TicketMessage::create([
-            'ticket_id'   => $ticket->id,
-            'sender_id'   => auth()->id(),
-            'sender_role' => 'participant',
-            'body'        => $request->body,
+            'ticket_id'       => $ticket->id,
+            'sender_id'       => auth()->id(),
+            'sender_role'     => 'participant',
+            'body'            => $request->body ?? '',
+            'attachment_path' => $attachmentPath,
         ]);
 
         // Re-open ticket if it was closed
@@ -147,6 +167,6 @@ class TicketController extends Controller
             }
         }
 
-        return back()->with('success', 'Pesan terkirim.');
+        return back()->with('success', 'Pesan terkirim.')->with('open_chat', $ticket->id);
     }
 }

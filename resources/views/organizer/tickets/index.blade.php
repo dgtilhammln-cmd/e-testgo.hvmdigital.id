@@ -434,19 +434,45 @@
                 @else
                 <div style="display:flex;flex-direction:column;align-items:{{ $isSelf ? 'flex-end' : 'flex-start' }};">
                     <div class="msg-time {{ $isSelf ? 'msg-self-time' : '' }}">{{ $senderName }} · {{ $msg->created_at->format('d M, H:i') }}</div>
-                    <div class="msg-bubble {{ $isSelf ? 'msg-self' : 'msg-other' }}">{!! nl2br(e($msg->body)) !!}</div>
+                    <div class="msg-bubble {{ $isSelf ? 'msg-self' : 'msg-other' }}">
+                        @if($msg->body)
+                            {!! nl2br(e($msg->body)) !!}
+                        @endif
+                        @if($msg->attachment_path)
+                            <div style="margin-top:{{ $msg->body ? '8px' : '0' }};">
+                                <img src="{{ asset('storage/' . $msg->attachment_path) }}" 
+                                     alt="Lampiran" 
+                                     onclick="openLightbox(this.src)" 
+                                     style="max-width:220px;max-height:200px;border-radius:10px;cursor:zoom-in;object-fit:cover;display:block;">
+                            </div>
+                        @endif
+                    </div>
                 </div>
                 @endif
                 @endforeach
             </div>
 
             <div class="chat-input-area">
-                <form action="{{ $actionReply }}" method="POST" style="display:flex;gap:12px;align-items:flex-end;">
+                <form action="{{ $actionReply }}" method="POST" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:8px;">
                     @csrf
-                    <textarea name="body" rows="1" required placeholder="Tulis balasan..." style="flex:1;padding:12px 16px;border:1px solid var(--color-border);border-radius:24px;font-size:13px;font-family:inherit;resize:none;outline:none;background:var(--color-surface-soft);transition:.2s;" onfocus="this.style.borderColor='var(--color-primary)';this.style.background='#fff';" onblur="this.style.borderColor='var(--color-border)';this.style.background='var(--color-surface-soft)';"></textarea>
-                    <button type="submit" style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 4px 12px rgba(29,179,73,.25);transition:.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
-                        <i class="fas fa-paper-plane" style="margin-left:-2px;"></i>
-                    </button>
+                    {{-- Attachment preview --}}
+                    <div id="attach-preview-{{ $tidx }}" style="display:none;padding:6px 10px;background:#f1f5f9;border-radius:12px;font-size:12px;color:var(--color-text-secondary);align-items:center;gap:8px;">
+                        <i class="fas fa-image" style="color:var(--color-primary);"></i>
+                        <span id="attach-name-{{ $tidx }}"></span>
+                        <button type="button" onclick="clearAttach('{{ $tidx }}')" style="margin-left:auto;background:none;border:none;cursor:pointer;color:#dc2626;font-size:12px;"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:flex-end;">
+                        {{-- Hidden file input --}}
+                        <input type="file" name="attachment" id="attach-input-{{ $tidx }}" accept="image/*" style="display:none;" onchange="handleAttachPreview(this, '{{ $tidx }}')">
+                        {{-- Paperclip button --}}
+                        <button type="button" onclick="document.getElementById('attach-input-{{ $tidx }}').click()" style="background:var(--color-surface-soft);color:var(--color-text-secondary);border:1px solid var(--color-border);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:.2s;" title="Lampirkan Gambar">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                        <textarea name="body" rows="1" placeholder="Tulis balasan..." style="flex:1;padding:12px 16px;border:1px solid var(--color-border);border-radius:24px;font-size:13px;font-family:inherit;resize:none;outline:none;background:var(--color-surface-soft);transition:.2s;" onfocus="this.style.borderColor='var(--color-primary)';this.style.background='#fff';" onblur="this.style.borderColor='var(--color-border)';this.style.background='var(--color-surface-soft)';"></textarea>
+                        <button type="submit" style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;border-radius:50%;width:42px;height:42px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;box-shadow:0 4px 12px rgba(29,179,73,.25);transition:.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                            <i class="fas fa-paper-plane" style="margin-left:-2px;"></i>
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -556,9 +582,48 @@
 
 </div>
 
+{{-- Lightbox Modal --}}
+<div id="lightbox-modal" onclick="closeLightbox()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9999;align-items:center;justify-content:center;cursor:zoom-out;">
+    <button onclick="closeLightbox()" style="position:absolute;top:16px;right:20px;background:rgba(255,255,255,0.15);border:none;color:#fff;font-size:22px;width:44px;height:44px;border-radius:50%;cursor:pointer;z-index:10000;"><i class="fas fa-times"></i></button>
+    <img id="lightbox-img" src="" alt="Lampiran" style="max-width:92vw;max-height:88vh;border-radius:12px;object-fit:contain;box-shadow:0 8px 40px rgba(0,0,0,.5);">
+</div>
+
 @push('scripts')
 <script>
 const isMobile = () => window.innerWidth <= 768;
+
+// Lightbox functions
+window.openLightbox = function(src) {
+    const modal = document.getElementById('lightbox-modal');
+    const img   = document.getElementById('lightbox-img');
+    img.src = src;
+    modal.style.display = 'flex';
+    document.body.style.overflow = 'hidden';
+};
+window.closeLightbox = function() {
+    document.getElementById('lightbox-modal').style.display = 'none';
+    document.getElementById('lightbox-img').src = '';
+    document.body.style.overflow = '';
+};
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') closeLightbox();
+});
+
+// Attachment preview functions
+window.handleAttachPreview = function(input, tid) {
+    const preview = document.getElementById('attach-preview-' + tid);
+    const name    = document.getElementById('attach-name-' + tid);
+    if (input.files && input.files[0]) {
+        name.textContent = input.files[0].name;
+        preview.style.display = 'flex';
+    }
+};
+window.clearAttach = function(tid) {
+    const input   = document.getElementById('attach-input-' + tid);
+    const preview = document.getElementById('attach-preview-' + tid);
+    input.value = '';
+    preview.style.display = 'none';
+};
 
 window.openChat = function(id) {
     // Hide all main and profile views
@@ -625,6 +690,16 @@ document.addEventListener('DOMContentLoaded', function() {
     if(activeMsgContainer) {
         activeMsgContainer.scrollTop = activeMsgContainer.scrollHeight;
     }
+    
+    // Auto open chat if redirected from reply
+    @if(session('open_chat'))
+        // Use a short timeout to let the DOM settle, especially on mobile
+        setTimeout(() => {
+            if(typeof openChat === 'function') {
+                openChat({{ session('open_chat') }});
+            }
+        }, 50);
+    @endif
     
     // On mobile, don't show chat panel by default - show list first
     if(isMobile()) {
