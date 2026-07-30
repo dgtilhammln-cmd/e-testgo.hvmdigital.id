@@ -95,6 +95,10 @@
     .podium-card .score-section { text-align: right; }
     .podium-card .score-val { font-size: 20px !important; }
     .podium-card.rank-1::before { display: none; }
+    .lb-hero { padding: 24px 20px; border-radius: 20px; }
+    .lb-hero h2 { font-size: 20px !important; }
+    .lb-table-header { padding: 16px; flex-direction: column; align-items: flex-start; gap: 12px; }
+    .lb-table-header h3 { font-size: 15px !important; }
 }
 </style>
 @endpush

@@ -207,6 +207,14 @@
 @push('styles')
 <style>
 @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+.card { max-width: 100%; overflow: hidden; }
+.table-wrapper { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; display: block; }
+.table-wrapper table { min-width: max-content; width: 100%; }
+@media (max-width: 768px) {
+    .card-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .card-header > div { width: 100%; justify-content: space-between; }
+    td, th { white-space: nowrap; }
+}
 </style>
 @endpush
 
