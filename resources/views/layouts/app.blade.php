@@ -323,6 +323,7 @@
             .mobile-stack { flex-direction: column !important; align-items: flex-start !important; }
             .mobile-wrap { flex-wrap: wrap !important; }
             .mobile-p-4 { padding: 16px !important; }
+            .mobile-p-3 { padding: 12px !important; }
             .mobile-text-sm { font-size: 12px !important; }
             .mobile-hide { display: none !important; }
             .desktop-only { display: none !important; }

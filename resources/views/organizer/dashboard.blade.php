@@ -17,9 +17,9 @@
     @endphp
 
     {{-- Top Section: Greeting & App Info --}}
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px;">
         {{-- Greeting Box --}}
-        <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%;">
+        <div class="mobile-p-3" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%;">
             <div style="display: flex; align-items: center; gap: 16px;">
                 @if($user->getAvatarUrl())
                     <img src="{{ $user->getAvatarUrl() }}" alt="Profile" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 10px rgba(29, 179, 73, 0.3); border: 2px solid #fff;">
@@ -29,7 +29,7 @@
                     </div>
                 @endif
                 <div>
-                    <h2 style="font-size: 18px; font-weight: 800; color: var(--color-text-primary); margin: 0 0 4px 0; letter-spacing: -0.3px;">{{ $greeting }}, {{ explode(' ', $user->name)[0] }}!</h2>
+                    <h2 style="font-size: clamp(16px, 4vw, 18px); font-weight: 800; color: var(--color-text-primary); margin: 0 0 4px 0; letter-spacing: -0.3px; line-height: 1.3;">{{ $greeting }}, {{ explode(' ', $user->name)[0] }}!</h2>
                     <div style="font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <span style="display:flex;align-items:center;gap:4px;"><i class="fas fa-id-badge" style="color:var(--color-primary);"></i> Akun {{ ucfirst($user->subscription_plan) }}</span>
                         <span style="color:var(--color-border);">|</span>
@@ -40,7 +40,7 @@
         </div>
 
         {{-- App Info Card --}}
-        <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden;">
+        <div class="mobile-p-3" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden;">
             <div style="position: absolute; top: 0; right: 0; width: 60px; height: 60px; background: linear-gradient(135deg, var(--color-primary), var(--grad-end)); opacity: 0.05; border-radius: 0 0 0 100%;"></div>
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                 <div style="font-size: 11px; font-weight: 800; color: var(--color-primary); text-transform: uppercase; letter-spacing: 0.5px;">
@@ -107,7 +107,7 @@
         @endphp
         @if($banners->count() > 0)
         <div class="dashboard-banner-col">
-            <div style="position:relative; width:100%; height:100%; min-height:220px; border-radius:16px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.05); background:#f1f5f9;" id="banner-container">
+            <div style="position:relative; width:100%; aspect-ratio:21/9; max-height:300px; border-radius:16px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.05); background:#f1f5f9;" id="banner-container">
                 <div id="banner-slider" style="display:flex;width:100%;height:100%;transition:transform 0.5s ease-in-out;">
                     @foreach($banners as $banner)
                         <div style="min-width:100%;height:100%;">

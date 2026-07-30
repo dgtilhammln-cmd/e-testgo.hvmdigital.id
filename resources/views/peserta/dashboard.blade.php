@@ -29,7 +29,7 @@
     {{-- Top Section: Greeting & App Info --}}
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px;">
         {{-- Greeting Box --}}
-        <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%;">
+        <div class="mobile-p-3" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%;">
             <div style="display: flex; align-items: center; gap: 16px;">
                 {{-- Avatar --}}
                 <div style="position:relative;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('avatarUploadModal').style.display='flex'">
@@ -113,7 +113,7 @@
     @endphp
     @if($banners->count() > 0)
     <div style="margin-bottom: 24px;">
-        <div style="position:relative; width:100%; height:100%; min-height:180px; max-height:240px; border-radius:16px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.05); background:#f1f5f9;" id="banner-container">
+        <div style="position:relative; width:100%; aspect-ratio:21/9; max-height:300px; border-radius:16px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.05); background:#f1f5f9;" id="banner-container">
             <div id="banner-slider" style="display:flex;width:100%;height:100%;transition:transform 0.5s ease-in-out;">
                 @foreach($banners as $banner)
                     <div style="min-width:100%;height:100%;">
@@ -331,7 +331,7 @@
                             }
                         }
                     @endphp
-                    <div style="background:var(--color-surface);border:1px solid {{ $isOpen?'var(--color-primary)':($isDone?'#bbf7d0':($isOngoing?'#fef9c3':'var(--color-border)')) }};border-radius:16px;padding:18px 22px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;transition:.2s;">
+                    <div class="mobile-p-3" style="background:var(--color-surface);border:1px solid {{ $isOpen?'var(--color-primary)':($isDone?'#bbf7d0':($isOngoing?'#fef9c3':'var(--color-border)')) }};border-radius:16px;padding:18px 22px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;transition:.2s;">
                         <div style="flex:1;min-width:240px;">
                             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
                                 <span style="width:26px;height:26px;background:linear-gradient(135deg,#dcfce7,#16a34a);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#166534;flex-shrink:0;">{{ $round->sequence }}</span>
