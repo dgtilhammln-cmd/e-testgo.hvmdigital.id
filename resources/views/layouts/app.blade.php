@@ -85,6 +85,7 @@
             position: fixed;
             top: 0; left: 0; height: 100vh; z-index: 50;
             box-shadow: var(--shadow-sm);
+            overflow: hidden;
         }
         .sidebar-brand {
             padding: 20px 16px;
@@ -105,11 +106,12 @@
         .sidebar-brand-text h2 { font-size: 12px; font-weight: 700; color: var(--color-text-primary); letter-spacing: -0.3px; }
         .sidebar-brand-text small { display: block; font-size: 10px; color: var(--color-text-tertiary); font-weight: 500; }
 
-        .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+        .sidebar-nav { flex: 1; padding: 16px 8px 16px 12px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 2px; scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.08) transparent; }
         .nav-item {
             display: flex; align-items: center; gap: 12px;
-            padding: 10px 14px; color: var(--color-text-secondary);
+            padding: 10px 10px 10px 14px; color: var(--color-text-secondary);
             font-size: 13px; font-weight: 500; border-radius: var(--radius-md); transition: var(--transition);
+            min-width: 0; overflow: hidden;
         }
         .nav-item:hover { background: var(--color-surface-soft); color: var(--color-text-primary); }
         .nav-item.active {

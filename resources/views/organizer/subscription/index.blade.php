@@ -277,11 +277,11 @@
         <div class="popular-badge">Paling Populer</div>
         <div class="plan-name">Pro</div>
         <div class="plan-price">Rp 299K<span>/ bulan</span></div>
-        <div class="plan-desc">Solusi lengkap untuk event berskala besar tanpa batasan.</div>
+        <div class="plan-desc">Solusi lengkap untuk event berskala besar dengan kapasitas tinggi.</div>
         
         <ul class="features-list">
-            <li><i class="fas fa-check-circle"></i> <strong style="color:var(--color-primary)">Unlimited</strong> Event</li>
-            <li><i class="fas fa-check-circle"></i> <strong style="color:var(--color-primary)">Unlimited</strong> Peserta</li>
+            <li><i class="fas fa-check-circle"></i> Maksimal <strong style="color:var(--color-primary)">100</strong> Event</li>
+            <li><i class="fas fa-check-circle"></i> Maksimal <strong style="color:var(--color-primary)">100</strong> Peserta per Event</li>
             <li><i class="fas fa-check-circle"></i> Sistem Penilaian Otomatis</li>
             <li><i class="fas fa-check-circle"></i> Fitur Anti-Kecurangan</li>
             <li class="disabled"><i class="fas fa-times-circle"></i> White-label Domain</li>
@@ -298,14 +298,14 @@
     <div class="pricing-card">
         <div class="plan-name">Custom</div>
         <div class="plan-price">Kontak<span> Kami</span></div>
-        <div class="plan-desc">Untuk instansi dengan kebutuhan khusus dan branding mandiri.</div>
+        <div class="plan-desc">Untuk instansi dengan kebutuhan khusus, branding mandiri, dan kapasitas tak terbatas.</div>
         
         <ul class="features-list">
-            <li><i class="fas fa-bullseye" style="color:var(--color-primary)"></i> Kustomisasi Sesuai Kebutuhan</li>
-            <li><i class="fas fa-server" style="color:var(--color-primary)"></i> Setup Server & Domain Mandiri</li>
-            <li><i class="fas fa-paint-brush" style="color:var(--color-primary)"></i> White-Label & Branding Khusus</li>
+            <li><i class="fas fa-check-circle"></i> <strong style="color:var(--color-primary)">Unlimited</strong> Event</li>
+            <li><i class="fas fa-check-circle"></i> <strong style="color:var(--color-primary)">Unlimited</strong> Peserta</li>
+            <li><i class="fas fa-paint-brush" style="color:var(--color-primary)"></i> White-Label &amp; Branding Khusus</li>
+            <li><i class="fas fa-server" style="color:var(--color-primary)"></i> Setup Server &amp; Domain Mandiri</li>
             <li><i class="fas fa-headset" style="color:var(--color-primary)"></i> Dukungan Teknis Prioritas</li>
-            <li><i class="fas fa-comments" style="color:var(--color-primary)"></i> Perlu Diskusi Lebih Lanjut</li>
         </ul>
 
         <a href="https://wa.me/6285179982373?text=Halo%20Admin%2C%20saya%20tertarik%20dengan%20paket%20CUSTOM%20E-TestGo.%20Bisa%20berdiskusi%20lebih%20lanjut%3F" target="_blank" class="btn-plan btn-outline-plan">Hubungi Kami</a>

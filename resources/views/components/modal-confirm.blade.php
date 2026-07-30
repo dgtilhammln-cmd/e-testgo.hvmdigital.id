@@ -11,7 +11,8 @@
 
         {{-- Icon Container --}}
         <div id="modal-icon-container" style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px;">
-            <i id="modal-icon" class="fas fa-info-circle"></i>
+            <i id="modal-icon" class="fas fa-info-circle" style="display:none;"></i>
+            <img id="modal-logo" src="" alt="Logo" style="display:none;max-width:52px;max-height:52px;object-fit:contain;" />
         </div>
 
         {{-- Content --}}
@@ -102,29 +103,37 @@ function setupModal(title, message, type) {
     document.getElementById('modal-message').innerHTML = message;
     
     const iconContainer = document.getElementById('modal-icon-container');
-    const icon = document.getElementById('modal-icon');
+    const iconEl = document.getElementById('modal-icon');
+    const logoEl = document.getElementById('modal-logo');
+    
+    // Reset both
+    iconEl.style.display = 'none';
+    logoEl.style.display = 'none';
+    iconEl.style.display = '';
     
     switch(type) {
         case 'success':
             iconContainer.style.background = '#dcfce7'; // green-100
             iconContainer.style.color = '#16a34a'; // green-600
-            icon.className = 'fas fa-check-circle';
+            iconEl.className = 'fas fa-check-circle';
             break;
         case 'danger':
             iconContainer.style.background = '#fee2e2'; // red-100
             iconContainer.style.color = '#dc2626'; // red-600
-            icon.className = 'fas fa-exclamation-triangle';
+            iconEl.className = 'fas fa-exclamation-triangle';
             break;
         case 'warning':
             iconContainer.style.background = '#fef3c7'; // amber-100
             iconContainer.style.color = '#d97706'; // amber-600
-            icon.className = 'fas fa-exclamation-circle';
+            iconEl.className = 'fas fa-exclamation-circle';
             break;
-        default: // info
-            iconContainer.style.background = '#e0f2fe'; // sky-100
-            iconContainer.style.color = '#0284c7'; // sky-600
-            icon.className = 'fas fa-info-circle';
-            break;
+        default: // info — show logo
+            iconContainer.style.background = '#f0fdf4'; // green-50
+            iconContainer.style.color = 'var(--color-primary)';
+            iconEl.style.display = 'none';
+            logoEl.src = '{{ \App\Models\WebSetting::get("site_favicon") ? asset("storage/" . \App\Models\WebSetting::get("site_favicon")) : asset("images/logo.png") }}';
+            logoEl.style.display = 'block';
+            return;
     }
 }
 
