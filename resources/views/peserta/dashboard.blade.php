@@ -18,34 +18,58 @@
         <p style="color:var(--color-text-tertiary);">Anda belum terdaftar di event manapun.<br>Hubungi penyelenggara untuk didaftarkan.</p>
     </div>
 @else
-    {{-- Welcome Banner --}}
-    <div class="mobile-p-4 mobile-stack" style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));border-radius:20px;padding:24px 32px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:16px;">
-        <div class="mobile-stack" style="display:flex;align-items:center;gap:20px;">
-            {{-- Avatar --}}
-            <div style="position:relative;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('avatarUploadModal').style.display='flex'">
-                @if(auth()->user()->getAvatarUrl())
-                    <img src="{{ auth()->user()->getAvatarUrl() }}" alt="{{ auth()->user()->name }}" 
-                        style="width:56px;height:56px;border-radius:16px;object-fit:cover;border:3px solid rgba(255,255,255,.3);" />
-                @else
-                    <div style="width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.15);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:22px;border:3px solid rgba(255,255,255,.3);">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+    @php
+        $hour = \Carbon\Carbon::now('Asia/Jakarta')->format('H');
+        if ($hour < 11) $greeting = "Selamat Pagi";
+        elseif ($hour < 15) $greeting = "Selamat Siang";
+        elseif ($hour < 18) $greeting = "Selamat Sore";
+        else $greeting = "Selamat Malam";
+    @endphp
+
+    {{-- Top Section: Greeting & App Info --}}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px;">
+        {{-- Greeting Box --}}
+        <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+                {{-- Avatar --}}
+                <div style="position:relative;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('avatarUploadModal').style.display='flex'">
+                    @if(auth()->user()->getAvatarUrl())
+                        <img src="{{ auth()->user()->getAvatarUrl() }}" alt="{{ auth()->user()->name }}" 
+                            style="width:50px;height:50px;border-radius:50%;object-fit:cover;box-shadow:0 4px 10px rgba(29, 179, 73, 0.3);border:2px solid #fff;" />
+                    @else
+                        <div style="width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:20px;box-shadow:0 4px 10px rgba(29, 179, 73, 0.3);border:2px solid #fff;">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                        </div>
+                    @endif
+                    <div style="position:absolute;bottom:-2px;right:-2px;width:20px;height:20px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.15);">
+                        <i class="fas fa-camera" style="font-size:9px;color:var(--color-primary);"></i>
                     </div>
-                @endif
-                <div style="position:absolute;bottom:-4px;right:-4px;width:22px;height:22px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15);">
-                    <i class="fas fa-camera" style="font-size:10px;color:var(--color-primary);"></i>
+                </div>
+                <div>
+                    <h2 style="font-size: 18px; font-weight: 800; color: var(--color-text-primary); margin: 0 0 4px 0; letter-spacing: -0.3px;">{{ $greeting }}, {{ explode(' ', auth()->user()->name)[0] }}!</h2>
+                    <div style="font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span style="display:flex;align-items:center;gap:4px;"><i class="fas fa-shield-alt" style="color:var(--color-primary);"></i> Pastikan koneksi internet stabil</span>
+                    </div>
                 </div>
             </div>
-            <div>
-                <h2 style="font-size:20px;font-weight:900;color:#fff;margin-bottom:4px;line-height:1.2;">Selamat datang, {{ auth()->user()->name }}! <i class="fas fa-hand-wave" style="color:#fbbf24;margin-left:4px;"></i></h2>
-                <p class="mobile-text-sm" style="font-size:13px;color:rgba(255,255,255,.65);line-height:1.4;">
-                    <i class="fas fa-shield-alt" style="margin-right:6px;color:#4ade80;"></i>
-                    Pastikan koneksi stabil. Jangan refresh saat ujian berlangsung.
-                </p>
+            <div class="mobile-hide" style="text-align:right;flex-shrink:0;">
+                <div style="font-size:10px;color:var(--color-text-tertiary);font-weight:700;margin-bottom:4px;text-transform:uppercase;">Waktu Sistem</div>
+                <div id="clock" style="font-size:16px;font-weight:800;color:var(--color-primary);font-family:monospace;"></div>
             </div>
         </div>
-        <div class="mobile-hide" style="text-align:right;flex-shrink:0;">
-            <div style="font-size:11px;color:rgba(255,255,255,.5);font-weight:600;margin-bottom:4px;">WAKTU SEKARANG</div>
-            <div id="clock" style="font-size:20px;font-weight:900;color:#fff;font-family:monospace;"></div>
+
+        {{-- App Info Card --}}
+        <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: 0; right: 0; width: 60px; height: 60px; background: linear-gradient(135deg, var(--color-primary), var(--grad-end)); opacity: 0.05; border-radius: 0 0 0 100%;"></div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <div style="font-size: 11px; font-weight: 800; color: var(--color-primary); text-transform: uppercase; letter-spacing: 0.5px;">
+                    <i class="fas fa-bullhorn" style="margin-right:4px;"></i> Riwayat Update & Versi
+                </div>
+                <div style="font-size: 12px; font-weight: 800; background: var(--color-surface-soft); padding: 4px 10px; border-radius: 12px; color: var(--color-text-primary); border: 1px solid var(--color-border);">
+                    {{ \App\Models\WebSetting::get('app_version', 'v1.0.0-Beta') }}
+                </div>
+            </div>
+            <div style="font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; flex: 1; overflow-y: auto; max-height: 80px; white-space: pre-wrap; margin-top: 4px;">{{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
         </div>
     </div>
 

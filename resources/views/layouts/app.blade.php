@@ -376,8 +376,11 @@
                     <a href="{{ route('superadmin.web-settings.footer') }}" class="nav-item {{ request()->routeIs('superadmin.web-settings.footer') ? 'active' : '' }}">
                         <i class="fas fa-shoe-prints"></i> Footer & Kontak
                     </a>
+                    <a href="{{ route('superadmin.app-info') }}" class="nav-item {{ request()->routeIs('superadmin.app-info') ? 'active' : '' }}">
+                        <i class="fas fa-code-branch"></i> Info Update & Versi
+                    </a>
                     <a href="{{ route('superadmin.artikel.index') }}" class="nav-item {{ request()->routeIs('superadmin.artikel.*') ? 'active' : '' }}">
-                        <i class="fas fa-newspaper"></i> Artikel (Blog)
+                        <i class="fas fa-newspaper"></i> Blog Artikel
                     </a>
                     <div style="margin: 20px 0 8px 16px; font-size: 11px; font-weight: 800; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 1px;">Laporan</div>
                     <a href="{{ route('superadmin.tickets.index') }}" class="nav-item {{ request()->routeIs('superadmin.tickets.*') ? 'active' : '' }}">

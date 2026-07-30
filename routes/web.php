@@ -231,6 +231,9 @@ Route::middleware(['auth', 'superadmin'])->prefix('superadmin')->name('superadmi
         return view('superadmin.dashboard');
     })->name('dashboard');
 
+    Route::get('/app-info', [App\Http\Controllers\Superadmin\AppInfoController::class, 'index'])->name('app-info');
+    Route::put('/app-info', [App\Http\Controllers\Superadmin\AppInfoController::class, 'update'])->name('app-info.update');
+
     // Web Settings (Logos, Instagram, Footer)
     Route::post('web-settings/site-logo', [App\Http\Controllers\Organizer\WebSettingsController::class, 'updateSiteLogo'])->name('web-settings.site-logo.update');
     Route::post('web-settings/site-favicon', [App\Http\Controllers\Organizer\WebSettingsController::class, 'updateSiteFavicon'])->name('web-settings.site-favicon.update');

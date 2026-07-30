@@ -16,24 +16,41 @@
         $expiresText = $expires ? $expires->format('d M Y') : 'Selamanya';
     @endphp
 
-    {{-- Greeting Box --}}
-    <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.02);">
-        <div style="display: flex; align-items: center; gap: 16px;">
-            @if($user->getAvatarUrl())
-                <img src="{{ $user->getAvatarUrl() }}" alt="Profile" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 10px rgba(29, 179, 73, 0.3); border: 2px solid #fff;">
-            @else
-                <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--grad-start), var(--grad-end)); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; font-weight: bold; box-shadow: 0 4px 10px rgba(29, 179, 73, 0.3);">
-                    {{ strtoupper(substr($user->name, 0, 1)) }}
-                </div>
-            @endif
-            <div>
-                <h2 style="font-size: 18px; font-weight: 800; color: var(--color-text-primary); margin: 0 0 4px 0; letter-spacing: -0.3px;">{{ $greeting }}, {{ explode(' ', $user->name)[0] }}!</h2>
-                <div style="font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <span style="display:flex;align-items:center;gap:4px;"><i class="fas fa-id-badge" style="color:var(--color-primary);"></i> Akun {{ ucfirst($user->subscription_plan) }}</span>
-                    <span style="color:var(--color-border);">|</span>
-                    <span style="display:flex;align-items:center;gap:4px;"><i class="fas fa-clock" style="color:var(--color-primary);"></i> Berlaku s.d: <strong>{{ $expiresText }}</strong></span>
+    {{-- Top Section: Greeting & App Info --}}
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px;">
+        {{-- Greeting Box --}}
+        <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+                @if($user->getAvatarUrl())
+                    <img src="{{ $user->getAvatarUrl() }}" alt="Profile" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 10px rgba(29, 179, 73, 0.3); border: 2px solid #fff;">
+                @else
+                    <div style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--grad-start), var(--grad-end)); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; font-weight: bold; box-shadow: 0 4px 10px rgba(29, 179, 73, 0.3);">
+                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                    </div>
+                @endif
+                <div>
+                    <h2 style="font-size: 18px; font-weight: 800; color: var(--color-text-primary); margin: 0 0 4px 0; letter-spacing: -0.3px;">{{ $greeting }}, {{ explode(' ', $user->name)[0] }}!</h2>
+                    <div style="font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        <span style="display:flex;align-items:center;gap:4px;"><i class="fas fa-id-badge" style="color:var(--color-primary);"></i> Akun {{ ucfirst($user->subscription_plan) }}</span>
+                        <span style="color:var(--color-border);">|</span>
+                        <span style="display:flex;align-items:center;gap:4px;"><i class="fas fa-clock" style="color:var(--color-primary);"></i> Berlaku s.d: <strong>{{ $expiresText }}</strong></span>
+                    </div>
                 </div>
             </div>
+        </div>
+
+        {{-- App Info Card --}}
+        <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: 0; right: 0; width: 60px; height: 60px; background: linear-gradient(135deg, var(--color-primary), var(--grad-end)); opacity: 0.05; border-radius: 0 0 0 100%;"></div>
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                <div style="font-size: 11px; font-weight: 800; color: var(--color-primary); text-transform: uppercase; letter-spacing: 0.5px;">
+                    <i class="fas fa-bullhorn" style="margin-right:4px;"></i> Riwayat Update & Versi
+                </div>
+                <div style="font-size: 12px; font-weight: 800; background: var(--color-surface-soft); padding: 4px 10px; border-radius: 12px; color: var(--color-text-primary); border: 1px solid var(--color-border);">
+                    {{ \App\Models\WebSetting::get('app_version', 'v1.0.0-Beta') }}
+                </div>
+            </div>
+            <div style="font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; flex: 1; overflow-y: auto; max-height: 80px; white-space: pre-wrap; margin-top: 4px;">{{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
         </div>
     </div>
 
