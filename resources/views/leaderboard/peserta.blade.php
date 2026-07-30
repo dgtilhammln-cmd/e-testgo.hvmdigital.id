@@ -82,8 +82,8 @@
         </div>
         <span style="font-size:12px;color:var(--color-text-tertiary);">{{ $allParticipations->count() }} event</span>
     </div>
-    <div class="table-wrapper" style="padding:0;">
-        <table>
+    <div class="table-wrapper" style="padding:0; overflow-x:auto; -webkit-overflow-scrolling:touch;">
+        <table style="min-width:600px;">
             <thead>
                 <tr>
                     <th>Event</th>
@@ -108,13 +108,13 @@
                     </td>
                     <td style="font-size:13px;">{{ $ev->category ?? '—' }}</td>
                     <td>
-                        <span style="background:{{ $ev->scoring_system==='point'?'var(--color-accent-light)':'#fef3c7' }};color:{{ $ev->scoring_system==='point'?'var(--color-primary)':'#d97706' }};padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700;">
+                        <span style="background:{{ $ev->scoring_system==='point'?'var(--color-accent-light)':'#fef3c7' }};color:{{ $ev->scoring_system==='point'?'var(--color-primary)':'#d97706' }};padding:3px 10px;border-radius:100px;font-size:11px;font-weight:700;white-space:nowrap;">
                             {{ $ev->scoring_system === 'point' ? 'Poin' : 'Kualifikasi' }}
                         </span>
                     </td>
-                    <td style="font-size:12px;color:var(--color-text-tertiary);">{{ $ev->start_date->format('d M Y') }}</td>
-                    <td><span class="badge badge-{{ $sl[0] }}">{{ $sl[1] }}</span></td>
-                    <td style="text-align:right;">
+                    <td style="font-size:12px;color:var(--color-text-tertiary);white-space:nowrap;">{{ $ev->start_date->format('d M Y') }}</td>
+                    <td><span class="badge badge-{{ $sl[0] }}" style="white-space:nowrap;">{{ $sl[1] }}</span></td>
+                    <td style="text-align:right;white-space:nowrap;">
                         @if($p->status === 'disqualified')
                         <span style="font-size:12px;color:var(--color-text-tertiary);">
                             <i class="fas fa-heart" style="color:#ef4444;margin-right:4px;"></i>Tetap Semangat!

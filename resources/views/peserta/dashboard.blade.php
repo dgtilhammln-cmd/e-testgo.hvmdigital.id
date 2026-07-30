@@ -46,7 +46,7 @@
                     </div>
                 </div>
                 <div>
-                    <h2 style="font-size: 18px; font-weight: 800; color: var(--color-text-primary); margin: 0 0 4px 0; letter-spacing: -0.3px;">{{ $greeting }}, {{ explode(' ', auth()->user()->name)[0] }}!</h2>
+                    <h2 style="font-size: clamp(16px, 4vw, 18px); font-weight: 800; color: var(--color-text-primary); margin: 0 0 4px 0; letter-spacing: -0.3px; line-height: 1.3;">{{ $greeting }}, {{ explode(' ', auth()->user()->name)[0] }}!</h2>
                     <div style="font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <span style="display:flex;align-items:center;gap:4px;"><i class="fas fa-shield-alt" style="color:var(--color-primary);"></i> Pastikan koneksi internet stabil</span>
                     </div>
@@ -104,7 +104,58 @@
                 </button>
             </form>
         </div>
+        </div>
     </div>
+
+    {{-- Banner Slider --}}
+    @php
+        $banners = \App\Models\PartnerLogo::where('is_active', true)->where('type', 'banner')->orderBy('order', 'asc')->limit(5)->get();
+    @endphp
+    @if($banners->count() > 0)
+    <div style="margin-bottom: 24px;">
+        <div style="position:relative; width:100%; height:100%; min-height:180px; max-height:240px; border-radius:16px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.05); background:#f1f5f9;" id="banner-container">
+            <div id="banner-slider" style="display:flex;width:100%;height:100%;transition:transform 0.5s ease-in-out;">
+                @foreach($banners as $banner)
+                    <div style="min-width:100%;height:100%;">
+                        @if($banner->url)
+                        <a href="{{ $banner->url }}" target="_blank" style="display:block;width:100%;height:100%;">
+                            <img src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center;" />
+                        </a>
+                        @else
+                        <img src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center;" />
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Dots Indicator --}}
+            @if($banners->count() > 1)
+            <div style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:2;">
+                @foreach($banners as $i => $banner)
+                <div class="banner-dot {{ $i==0 ? 'active' : '' }}" style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.5);transition:.3s;" data-idx="{{ $i }}"></div>
+                @endforeach
+            </div>
+            @endif
+        </div>
+        
+        <style>
+            .banner-dot.active { background: #fff !important; transform: scale(1.3); }
+        </style>
+        <script>
+            const totalBanners = {{ $banners->count() }};
+            let currentSlide = 0;
+            if (totalBanners > 1) {
+                setInterval(() => {
+                    currentSlide = (currentSlide + 1) % totalBanners;
+                    document.getElementById('banner-slider').style.transform = `translateX(-${currentSlide * 100}%)`;
+                    document.querySelectorAll('.banner-dot').forEach((dot, idx) => {
+                        dot.classList.toggle('active', idx === currentSlide);
+                    });
+                }, 5000);
+            }
+        </script>
+    </div>
+    @endif
 
     @foreach($participants as $participant)
     @php
@@ -280,9 +331,9 @@
                             }
                         }
                     @endphp
-                    <div style="background:var(--color-surface);border:1px solid {{ $isOpen?'var(--color-primary)':($isDone?'#bbf7d0':($isOngoing?'#fef9c3':'var(--color-border)')) }};border-radius:16px;padding:18px 22px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;transition:.2s;">
-                        <div style="flex:1;">
-                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                    <div style="background:var(--color-surface);border:1px solid {{ $isOpen?'var(--color-primary)':($isDone?'#bbf7d0':($isOngoing?'#fef9c3':'var(--color-border)')) }};border-radius:16px;padding:18px 22px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;transition:.2s;">
+                        <div style="flex:1;min-width:240px;">
+                            <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
                                 <span style="width:26px;height:26px;background:linear-gradient(135deg,#dcfce7,#16a34a);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#166534;flex-shrink:0;">{{ $round->sequence }}</span>
                                 <h4 style="font-size:14px;font-weight:800;color:var(--color-text-primary);">{{ $round->name }}</h4>
                                 @if($isOngoing)

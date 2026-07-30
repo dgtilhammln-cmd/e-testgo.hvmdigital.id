@@ -226,7 +226,25 @@
         updateTimer();
         setInterval(updateTimer, 1000);
 
+        const questionIds = [
+            @foreach($session->examQuestions as $eq) {{ $eq->question_id }}, @endforeach
+        ];
+
         function goToQuestion(idx) {
+            // Prevent skipping ahead if previous questions are not answered
+            if (idx > currentQ) {
+                for (let i = 0; i < idx; i++) {
+                    if (!answeredSet.has(questionIds[i])) {
+                        if (typeof showAlert === 'function') {
+                            showAlert('Peringatan!', 'Anda harus mengisi jawaban Soal Nomor ' + (i+1) + ' terlebih dahulu sebelum dapat melanjutkan.', 'warning');
+                        } else {
+                            alert('Anda harus mengisi jawaban Soal Nomor ' + (i+1) + ' terlebih dahulu sebelum dapat melanjutkan.');
+                        }
+                        return;
+                    }
+                }
+            }
+
             document.getElementById('question-'+currentQ).style.display='none';
             document.getElementById('question-'+idx).style.display='block';
             document.getElementById('qbtn-'+currentQ).classList.remove('active');
