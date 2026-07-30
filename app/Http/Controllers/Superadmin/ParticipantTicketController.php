@@ -29,7 +29,11 @@ class ParticipantTicketController extends Controller
     {
         $request->validate([
             'body'       => 'nullable|string|max:3000',
-            'attachment' => 'nullable|image|max:5120',
+            'attachment' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp,bmp|max:10240',
+        ], [
+            'attachment.image'  => 'File yang dikirim harus berupa gambar.',
+            'attachment.mimes'  => 'Format gambar tidak didukung. Gunakan JPG, PNG, GIF, atau WebP.',
+            'attachment.max'    => 'Ukuran gambar terlalu besar. Maksimal 10MB.',
         ]);
 
         if (!$request->filled('body') && !$request->hasFile('attachment')) {
