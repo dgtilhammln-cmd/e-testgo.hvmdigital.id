@@ -59,6 +59,11 @@ class Event extends Model
         return data_get($this->settings, $key, $default);
     }
 
+    public function getLeaderboardMode(): string
+    {
+        return $this->getSetting('leaderboard_mode', 'accumulative');
+    }
+
     // ─── Scoring System Helpers ──────────────────────────────────────────────
 
     public function isPointSystem(): bool
@@ -270,5 +275,48 @@ class Event extends Model
             ->sortByDesc('total_score')
             ->values()
             ->take($limit);
+    }
+
+    /**
+     * Hitung leaderboard per babak
+     */
+    public function getLeaderboardByRound(int $limit = 100): \Illuminate\Support\Collection
+    {
+        return $this->rounds()->get()->map(function ($round) use ($limit) {
+            $participants = Participant::where('event_id', $this->id)
+                ->whereHas('examSessions', function ($q) use ($round) {
+                    $q->where('round_id', $round->id)
+                      ->whereIn('status', ['submitted', 'auto_submitted'])
+                      ->whereIn('result_status', ['pg_scored', 'essay_pending', 'final']);
+                })
+                ->with(['user', 'examSessions' => function ($q) use ($round) {
+                    $q->where('round_id', $round->id);
+                }])
+                ->get()
+                ->map(function ($p) {
+                    $session = $p->examSessions->first();
+                    return [
+                        'participant_id' => $p->id,
+                        'name'           => $p->user->name,
+                        'avatar_url'     => $p->user->getAvatarUrl(),
+                        'institution'    => $p->institution ?? '—',
+                        'grade'          => $p->grade ?? '—',
+                        'major'          => $p->major ?? null,
+                        'code'           => $p->participant_code,
+                        'status'         => $p->status,
+                        'total_score'    => $session ? round($session->total_score, 1) : 0,
+                        'rounds_done'    => 1,
+                    ];
+                })
+                ->sortByDesc('total_score')
+                ->values()
+                ->take($limit);
+
+            return [
+                'round_id' => $round->id,
+                'round_name' => $round->name,
+                'leaderboard' => $participants
+            ];
+        });
     }
 }

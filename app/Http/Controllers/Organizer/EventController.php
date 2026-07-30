@@ -70,6 +70,7 @@ class EventController extends Controller
             'essay_review_hours'       => 24,
             'certificate_auto_publish' => true,
             'anti_cheat_enabled'       => $isAntiCheat,
+            'leaderboard_mode'         => $request->input('leaderboard_mode', 'accumulative'),
         ];
 
         $event = Event::create($validated);
@@ -126,6 +127,7 @@ class EventController extends Controller
         
         $settings = $event->settings ?? [];
         $settings['anti_cheat_enabled'] = $request->has('anti_cheat_enabled') && $request->user()->hasAntiCheat();
+        $settings['leaderboard_mode'] = $request->input('leaderboard_mode', 'accumulative');
         $validated['settings'] = $settings;
 
         $event->update($validated);

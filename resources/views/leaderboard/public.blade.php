@@ -348,11 +348,12 @@
         border-radius: 28px;
         overflow: hidden;
         position: relative;
-        min-height: 320px;
+        min-height: 280px;
         display: flex;
         align-items: flex-end;
-        margin-bottom: 32px;
+        margin-bottom: 20px;
     }
+    @media (min-width: 769px) { .lb-event-hero { min-height: 320px; margin-bottom: 32px; } }
     .lb-event-hero .hero-bg {
         position: absolute;
         inset: 0;
@@ -369,9 +370,10 @@
     .lb-event-hero .hero-content {
         position: relative;
         z-index: 2;
-        padding: 48px;
+        padding: 28px 20px;
         width: 100%;
     }
+    @media (min-width: 769px) { .lb-event-hero .hero-content { padding: 48px; } }
     .lb-event-hero .hero-badge {
         display: inline-flex;
         align-items: center;
@@ -379,53 +381,53 @@
         background: rgba(29,179,73,0.2);
         border: 1px solid rgba(29,179,73,0.4);
         color: #4ade80;
-        padding: 6px 16px;
+        padding: 5px 14px;
         border-radius: 100px;
         font-size: 11px;
         font-weight: 800;
         letter-spacing: 1.5px;
         text-transform: uppercase;
-        margin-bottom: 16px;
+        margin-bottom: 12px;
     }
     .lb-event-hero h1 {
-        font-size: clamp(24px, 4vw, 36px);
+        font-size: clamp(20px, 5vw, 36px);
         font-weight: 800;
         color: #fff;
-        margin-bottom: 16px;
+        margin-bottom: 14px;
         letter-spacing: -0.3px;
         line-height: 1.2;
     }
     .lb-event-hero .hero-stats {
         display: flex;
-        gap: 32px;
+        gap: 16px;
         flex-wrap: wrap;
     }
+    @media (min-width: 769px) { .lb-event-hero .hero-stats { gap: 32px; } }
     .lb-event-hero .hero-stats .hs-item {
         display: flex;
         align-items: center;
-        gap: 8px;
-        color: rgba(255,255,255,0.7);
-        font-size: 14px;
+        gap: 6px;
+        color: rgba(255,255,255,0.75);
+        font-size: 13px;
         font-weight: 600;
     }
-    .lb-event-hero .hero-stats .hs-item i {
-        color: #4ade80;
-    }
+    .lb-event-hero .hero-stats .hs-item i { color: #4ade80; }
 
     /* ══════ ROUNDS TRACKER ══════ */
     .rounds-tracker {
         background: #fff;
         border-radius: 20px;
-        padding: 28px 32px;
-        margin-bottom: 28px;
+        padding: 20px;
+        margin-bottom: 20px;
         border: 1px solid #e2e8f0;
         box-shadow: 0 4px 16px rgba(0,0,0,0.03);
     }
+    @media (min-width: 769px) { .rounds-tracker { padding: 28px 32px; margin-bottom: 28px; } }
     .rounds-tracker h3 {
-        font-size: 15px;
+        font-size: 14px;
         font-weight: 800;
         color: #0f172a;
-        margin-bottom: 20px;
+        margin-bottom: 16px;
         display: flex;
         align-items: center;
         gap: 8px;
@@ -442,131 +444,79 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        min-width: 120px;
+        min-width: 90px;
         flex-shrink: 0;
         position: relative;
     }
+    @media (min-width: 769px) { .round-step { min-width: 120px; } }
     .round-step .step-circle {
-        width: 44px;
-        height: 44px;
+        width: 40px;
+        height: 40px;
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 16px;
+        font-size: 15px;
         font-weight: 900;
         margin-bottom: 8px;
         position: relative;
         z-index: 2;
         transition: 0.3s;
     }
-    .round-step.active .step-circle {
-        background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
-        color: #fff;
-        box-shadow: 0 8px 20px rgba(29,179,73,0.3);
-    }
-    .round-step.done .step-circle {
-        background: #f0fdf4;
-        color: var(--grad-start);
-        border: 2px solid var(--grad-start);
-    }
-    .round-step.pending .step-circle {
-        background: #f1f5f9;
-        color: #94a3b8;
-        border: 2px solid #e2e8f0;
-    }
-    .round-step .step-name {
-        font-size: 11px;
-        font-weight: 700;
-        color: #64748b;
-        text-align: center;
-        max-width: 100px;
-    }
-    .round-step .step-count {
-        font-size: 10px;
-        color: #94a3b8;
-        font-weight: 600;
-        margin-top: 2px;
-    }
-    .round-connector {
-        flex: 1;
-        min-width: 24px;
-        height: 3px;
-        background: #e2e8f0;
-        margin-top: -30px;
-    }
+    .round-step.active .step-circle { background: linear-gradient(135deg, var(--grad-start), var(--grad-end)); color: #fff; box-shadow: 0 8px 20px rgba(29,179,73,0.3); }
+    .round-step.done .step-circle { background: #f0fdf4; color: var(--grad-start); border: 2px solid var(--grad-start); }
+    .round-step.pending .step-circle { background: #f1f5f9; color: #94a3b8; border: 2px solid #e2e8f0; }
+    .round-step .step-name { font-size: 10px; font-weight: 700; color: #64748b; text-align: center; max-width: 90px; line-height: 1.3; }
+    .round-step .step-count { font-size: 10px; color: #94a3b8; font-weight: 600; margin-top: 2px; }
+    .round-connector { flex: 1; min-width: 16px; height: 3px; background: #e2e8f0; margin-top: -30px; }
     .round-connector.done { background: linear-gradient(90deg, var(--grad-start), var(--grad-end)); }
 
-    /* ══════ PODIUM ══════ */
+    /* ══════ PODIUM – Mobile Horizontal Scroll ══════ */
     .podium-section {
-        display: grid;
-        grid-template-columns: 1fr 1.15fr 1fr;
-        gap: 16px;
-        margin-bottom: 28px;
-        align-items: flex-end;
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+    }
+    @media (min-width: 769px) {
+        .podium-section { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 16px; margin-bottom: 28px; align-items: flex-end; overflow-x: visible; }
     }
     .pod-card {
-        border-radius: 24px;
-        padding: 28px 20px;
+        border-radius: 20px;
+        padding: 20px 16px;
         text-align: center;
         position: relative;
         overflow: hidden;
         cursor: pointer;
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        flex-shrink: 0;
+        min-width: 150px;
     }
+    @media (min-width: 769px) { .pod-card { min-width: auto; border-radius: 24px; padding: 28px 20px; } }
     .pod-card:hover { transform: translateY(-6px); }
-    .pod-card.pod-1 {
-        background: linear-gradient(135deg, #0f2e1a 0%, #1a4a28 100%);
-        border: 1px solid rgba(29,179,73,0.3);
-        box-shadow: 0 16px 40px rgba(29,179,73,0.2);
-    }
-    .pod-card.pod-2 {
-        background: #fff;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.05);
-        border-top: 4px solid #94a3b8;
-    }
-    .pod-card.pod-3 {
-        background: #fff;
-        border: 1px solid #e2e8f0;
-        box-shadow: 0 8px 24px rgba(0,0,0,0.05);
-        border-top: 4px solid #d97706;
-    }
-    .pod-rank {
-        font-size: 32px;
-        font-weight: 800;
-        margin-bottom: 10px;
-    }
+    .pod-card.pod-1 { background: linear-gradient(135deg, #0f2e1a 0%, #1a4a28 100%); border: 1px solid rgba(29,179,73,0.3); box-shadow: 0 16px 40px rgba(29,179,73,0.2); }
+    .pod-card.pod-2 { background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(0,0,0,0.05); border-top: 4px solid #94a3b8; }
+    .pod-card.pod-3 { background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(0,0,0,0.05); border-top: 4px solid #d97706; }
+    .pod-rank { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
     .pod-1 .pod-rank { color: #fbbf24; }
     .pod-2 .pod-rank { color: #94a3b8; }
     .pod-3 .pod-rank { color: #d97706; }
-    .pod-avatar {
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        margin: 0 auto 12px;
-        overflow: hidden;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
+    .pod-avatar { width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    @media (min-width: 769px) { .pod-avatar { width: 60px; height: 60px; } }
     .pod-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .pod-avatar .initial {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 900;
-        font-size: 22px;
-    }
+    .pod-avatar .initial { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; }
     .pod-1 .pod-avatar .initial { background: linear-gradient(135deg, #fef3c7, #fbbf24); color: #92400e; }
     .pod-2 .pod-avatar .initial { background: #f1f5f9; color: #64748b; }
     .pod-3 .pod-avatar .initial { background: linear-gradient(135deg, #ffedd5, #f59e0b); color: #78350f; }
-    .pod-name { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
+    .pod-name { font-weight: 800; font-size: 13px; margin-bottom: 4px; line-height: 1.3; }
     .pod-1 .pod-name { color: #fff; }
-    .pod-inst { font-size: 11px; margin-bottom: 14px; }
+    .pod-inst { font-size: 11px; margin-bottom: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pod-1 .pod-inst { color: rgba(255,255,255,0.5); }
     .pod-2 .pod-inst, .pod-3 .pod-inst { color: #94a3b8; }
-    .pod-score { font-size: 28px; font-weight: 800; }
+    .pod-score { font-size: 24px; font-weight: 800; }
+    @media (min-width: 769px) { .pod-score { font-size: 28px; } }
     .pod-1 .pod-score { color: #fbbf24; }
     .pod-2 .pod-score { color: #64748b; }
     .pod-3 .pod-score { color: #d97706; }
@@ -574,36 +524,114 @@
     .pod-1 .pod-label { color: rgba(255,255,255,0.4); }
     .pod-2 .pod-label, .pod-3 .pod-label { color: #94a3b8; }
 
-    /* ══════ TABLE ══════ */
+    /* ══════ PER-ROUND TABS ══════ */
+    .round-tabs-wrap {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+        margin-bottom: 16px;
+        scrollbar-width: none;
+    }
+    .round-tabs-wrap::-webkit-scrollbar { display: none; }
+    .round-tab {
+        flex-shrink: 0;
+        padding: 8px 18px;
+        border-radius: 100px;
+        border: 2px solid #e2e8f0;
+        background: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        color: #64748b;
+        cursor: pointer;
+        transition: all 0.2s;
+        white-space: nowrap;
+    }
+    .round-tab.active {
+        border-color: var(--grad-start);
+        background: var(--grad-start);
+        color: #fff;
+        box-shadow: 0 4px 12px rgba(29,179,73,0.3);
+    }
+
+    /* ══════ LB TABLE / CARD LIST – Premium Mobile ══════ */
     .lb-table-card {
         background: #fff;
-        border-radius: 24px;
+        border-radius: 20px;
         overflow: hidden;
         border: 1px solid #e2e8f0;
-        box-shadow: 0 4px 16px rgba(0,0,0,0.03);
+        box-shadow: 0 4px 16px rgba(0,0,0,0.04);
     }
+    @media (min-width: 769px) { .lb-table-card { border-radius: 24px; } }
     .lb-table-header {
-        padding: 20px 28px;
+        padding: 16px 20px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         border-bottom: 1px solid #f1f5f9;
     }
-    .lb-table-header h3 {
-        font-size: 16px;
-        font-weight: 800;
-        color: #0f172a;
+    @media (min-width: 769px) { .lb-table-header { padding: 20px 28px; } }
+    .lb-table-header h3 { font-size: 15px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+    .lb-table-header h3 i { color: var(--grad-start); }
+    #lb-updated { font-size: 11px; color: #94a3b8; font-weight: 600; white-space: nowrap; }
+
+    /* Mobile card row */
+    .lb-row {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 12px;
+        padding: 12px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        cursor: pointer;
+        transition: background 0.15s;
     }
-    .lb-table-header h3 i { color: var(--grad-start); }
-    #lb-updated { font-size: 11px; color: #94a3b8; font-weight: 600; }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-row:hover, .lb-row:active { background: #f8fafc; }
+    .lb-rank-badge {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 900;
+        flex-shrink: 0;
+    }
+    .lb-rank-badge.gold { background: linear-gradient(135deg, #fef3c7, #fbbf24); color: #92400e; }
+    .lb-rank-badge.silver { background: linear-gradient(135deg, #f1f5f9, #94a3b8); color: #334155; }
+    .lb-rank-badge.bronze { background: linear-gradient(135deg, #ffedd5, #f59e0b); color: #78350f; }
+    .lb-rank-badge.default { background: #f1f5f9; color: #64748b; font-size: 12px; }
+    .lb-av {
+        width: 40px; height: 40px;
+        border-radius: 12px;
+        flex-shrink: 0;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 900; font-size: 16px; color: #64748b;
+        background: #f1f5f9;
+    }
+    .lb-av img { width: 100%; height: 100%; object-fit: cover; }
+    .lb-info { flex: 1; min-width: 0; }
+    .lb-info .lb-name { font-weight: 800; font-size: 14px; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-info .lb-sub { font-size: 11px; color: #94a3b8; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-score {
+        text-align: right;
+        flex-shrink: 0;
+    }
+    .lb-score .lb-pts { font-size: 20px; font-weight: 900; line-height: 1; }
+    .lb-score .lb-pts-label { font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+    .lb-score.rank-1 .lb-pts { color: #ca8a04; }
+    .lb-score.rank-2 .lb-pts { color: #64748b; }
+    .lb-score.rank-3 .lb-pts { color: #d97706; }
+    .lb-score.rank-n .lb-pts { color: var(--grad-start); }
 
     @media (max-width: 768px) {
-        .lb-event-hero .hero-content { padding: 28px; }
-        .podium-section { grid-template-columns: 1fr; gap: 12px; }
-        .pod-card.pod-1 { order: -1; }
+        .champion-banner { flex-wrap: wrap; }
+        .champion-score { margin-left: 0; text-align: left; }
+        .champion-score .cs-val { font-size: 32px; }
     }
     @keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.5)} }
 </style>
@@ -756,186 +784,217 @@
         </div>
     </div>
 @else
-    {{-- Top 3 Podium --}}
-    @if(count($leaderboard) >= 3)
-    <div class="podium-section">
-    {{-- 2nd Place --}}
-    <div class="pod-card pod-2" onclick='showIdCard({name:`{{ addslashes($leaderboard[1]["name"]) }}`, institution:`{{ addslashes($leaderboard[1]["institution"]) }}`, major:`{{ addslashes($leaderboard[1]["major"]) }}`, rank:2, avatar_url:`{{ $leaderboard[1]["avatar_url"] ?? "" }}`})'>
-        <div class="pod-rank">2</div>
-        <div class="pod-avatar">
-            @if(!empty($leaderboard[1]['avatar_url']))
-                <img src="{{ $leaderboard[1]['avatar_url'] }}" alt="">
-            @else
-                <div class="initial">{{ strtoupper(substr($leaderboard[1]['name'], 0, 1)) }}</div>
-            @endif
-        </div>
-        <div class="pod-name">{{ $leaderboard[1]['name'] }}</div>
-        <div class="pod-inst">{{ $leaderboard[1]['institution'] }}</div>
-        <div class="pod-score">{{ number_format($leaderboard[1]['total_score'], 1) }}</div>
-        <div class="pod-label">Poin</div>
-    </div>
+    {{-- Point System Leaderboard --}}
+    @php $isPerRound = isset($mode) && $mode === 'per_round'; @endphp
 
-    {{-- 1st Place --}}
-    <div class="pod-card pod-1" onclick='showIdCard({name:`{{ addslashes($leaderboard[0]["name"]) }}`, institution:`{{ addslashes($leaderboard[0]["institution"]) }}`, major:`{{ addslashes($leaderboard[0]["major"]) }}`, rank:1, avatar_url:`{{ $leaderboard[0]["avatar_url"] ?? "" }}`})'>
-        <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(29,179,73,0.08);border-radius:50%;"></div>
-        <div style="font-size:24px;margin-bottom:8px;"><i class="fas fa-crown" style="color:#fbbf24;filter:drop-shadow(0 4px 6px rgba(251,191,36,0.4));"></i></div>
-        <div class="pod-avatar" style="width:72px;height:72px;border:3px solid rgba(251,191,36,0.5);">
-            @if(!empty($leaderboard[0]['avatar_url']))
-                <img src="{{ $leaderboard[0]['avatar_url'] }}" alt="">
-            @else
-                <div class="initial">{{ strtoupper(substr($leaderboard[0]['name'], 0, 1)) }}</div>
-            @endif
+    @if(!$isPerRound)
+        {{-- Top 3 Podium --}}
+        @if(count($leaderboard) >= 3)
+        <div class="podium-section">
+        {{-- 2nd Place --}}
+        <div class="pod-card pod-2" onclick='showIdCard({name:`{{ addslashes($leaderboard[1]["name"]) }}`, institution:`{{ addslashes($leaderboard[1]["institution"]) }}`, major:`{{ addslashes($leaderboard[1]["major"]) }}`, rank:2, avatar_url:`{{ $leaderboard[1]["avatar_url"] ?? "" }}`})'>
+            <div class="pod-rank">2</div>
+            <div class="pod-avatar">
+                @if(!empty($leaderboard[1]['avatar_url']))
+                    <img src="{{ $leaderboard[1]['avatar_url'] }}" alt="">
+                @else
+                    <div class="initial">{{ strtoupper(substr($leaderboard[1]['name'], 0, 1)) }}</div>
+                @endif
+            </div>
+            <div class="pod-name">{{ $leaderboard[1]['name'] }}</div>
+            <div class="pod-inst">{{ $leaderboard[1]['institution'] }}</div>
+            <div class="pod-score">{{ number_format($leaderboard[1]['total_score'], 1) }}</div>
+            <div class="pod-label">Poin</div>
         </div>
-        <div class="pod-name" style="font-size:16px;">{{ $leaderboard[0]['name'] }}</div>
-        <div class="pod-inst">{{ $leaderboard[0]['institution'] }}</div>
-        <div class="pod-score" style="font-size:34px;">{{ number_format($leaderboard[0]['total_score'], 1) }}</div>
-        <div class="pod-label">Poin</div>
-    </div>
 
-    {{-- 3rd Place --}}
-    <div class="pod-card pod-3" onclick='showIdCard({name:`{{ addslashes($leaderboard[2]["name"]) }}`, institution:`{{ addslashes($leaderboard[2]["institution"]) }}`, major:`{{ addslashes($leaderboard[2]["major"]) }}`, rank:3, avatar_url:`{{ $leaderboard[2]["avatar_url"] ?? "" }}`})'>
-        <div class="pod-rank">3</div>
-        <div class="pod-avatar">
-            @if(!empty($leaderboard[2]['avatar_url']))
-                <img src="{{ $leaderboard[2]['avatar_url'] }}" alt="">
-            @else
-                <div class="initial">{{ strtoupper(substr($leaderboard[2]['name'], 0, 1)) }}</div>
-            @endif
+        {{-- 1st Place --}}
+        <div class="pod-card pod-1" onclick='showIdCard({name:`{{ addslashes($leaderboard[0]["name"]) }}`, institution:`{{ addslashes($leaderboard[0]["institution"]) }}`, major:`{{ addslashes($leaderboard[0]["major"]) }}`, rank:1, avatar_url:`{{ $leaderboard[0]["avatar_url"] ?? "" }}`})'>
+            <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(29,179,73,0.08);border-radius:50%;"></div>
+            <div style="font-size:22px;margin-bottom:6px;"><i class="fas fa-crown" style="color:#fbbf24;filter:drop-shadow(0 4px 6px rgba(251,191,36,0.4));"></i></div>
+            <div class="pod-avatar" style="width:68px;height:68px;border:3px solid rgba(251,191,36,0.5);">
+                @if(!empty($leaderboard[0]['avatar_url']))
+                    <img src="{{ $leaderboard[0]['avatar_url'] }}" alt="">
+                @else
+                    <div class="initial">{{ strtoupper(substr($leaderboard[0]['name'], 0, 1)) }}</div>
+                @endif
+            </div>
+            <div class="pod-name" style="font-size:15px;">{{ $leaderboard[0]['name'] }}</div>
+            <div class="pod-inst">{{ $leaderboard[0]['institution'] }}</div>
+            <div class="pod-score" style="font-size:30px;">{{ number_format($leaderboard[0]['total_score'], 1) }}</div>
+            <div class="pod-label">Poin</div>
         </div>
-        <div class="pod-name">{{ $leaderboard[2]['name'] }}</div>
-        <div class="pod-inst">{{ $leaderboard[2]['institution'] }}</div>
-        <div class="pod-score">{{ number_format($leaderboard[2]['total_score'], 1) }}</div>
-        <div class="pod-label">Poin</div>
-    </div>
-</div>
-@endif
 
-{{-- Full Leaderboard Table --}}
-<div class="lb-table-card">
-    <div class="lb-table-header">
-        <h3><i class="fas fa-list-ol"></i> Klasemen Lengkap</h3>
-        <span id="lb-updated"></span>
-    </div>
-    <div class="table-wrapper" style="padding:0;" id="lb-table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th style="padding-left:28px;width:60px;">#</th>
-                    <th>Peserta</th>
-                    <th>Institusi</th>
-                    <th>Kelas / Jurusan</th>
-                    <th>Babak Selesai</th>
-                    <th style="text-align:right;padding-right:28px;">Total Poin</th>
-                </tr>
-            </thead>
-            <tbody id="lb-tbody">
-                @foreach($leaderboard as $i => $row)
-                @php
-                    $rank = $i + 1;
-                    $medalColor = $rank === 1 ? '#fbbf24' : ($rank === 2 ? '#94a3b8' : ($rank === 3 ? '#d97706' : null));
-                @endphp
-                <tr style="transition:.2s;cursor:pointer;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''" onclick='showIdCard({name:`{{ addslashes($row["name"]) }}`, institution:`{{ addslashes($row["institution"]) }}`, major:`{{ addslashes($row["major"]) }}`, rank:{{ $rank }}, avatar_url:`{{ $row["avatar_url"] ?? "" }}`})'>
-                    <td style="padding-left:28px;">
-                        @if($medalColor)
-                            <div style="width:30px;height:30px;background:{{ $medalColor }};border-radius:50%;display:flex;align-items:center;justify-content:center;">
-                                <i class="fas fa-medal" style="color:#fff;font-size:13px;"></i>
-                            </div>
-                        @else
-                            <span style="font-size:15px;font-weight:800;color:#94a3b8;">{{ $rank }}</span>
-                        @endif
-                    </td>
-                    <td>
-                        <div style="display:flex;align-items:center;gap:12px;">
-                            <div style="flex-shrink:0;">
-                                @if(!empty($row['avatar_url']))
-                                    <img src="{{ $row['avatar_url'] }}" alt="{{ $row['name'] }}" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid #e2e8f0;" />
-                                @else
-                                    <div style="width:36px;height:36px;border-radius:10px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:800;font-size:14px;border:1px solid #e2e8f0;">
-                                        {{ strtoupper(substr($row['name'], 0, 1)) }}
-                                    </div>
-                                @endif
-                            </div>
-                            <div>
-                                <div style="font-weight:800;font-size:14px;">{{ $row['name'] }}</div>
-                                <div style="font-size:11px;color:#94a3b8;font-family:monospace;">{{ $row['code'] }}</div>
-                            </div>
+        {{-- 3rd Place --}}
+        <div class="pod-card pod-3" onclick='showIdCard({name:`{{ addslashes($leaderboard[2]["name"]) }}`, institution:`{{ addslashes($leaderboard[2]["institution"]) }}`, major:`{{ addslashes($leaderboard[2]["major"]) }}`, rank:3, avatar_url:`{{ $leaderboard[2]["avatar_url"] ?? "" }}`})'>
+            <div class="pod-rank">3</div>
+            <div class="pod-avatar">
+                @if(!empty($leaderboard[2]['avatar_url']))
+                    <img src="{{ $leaderboard[2]['avatar_url'] }}" alt="">
+                @else
+                    <div class="initial">{{ strtoupper(substr($leaderboard[2]['name'], 0, 1)) }}</div>
+                @endif
+            </div>
+            <div class="pod-name">{{ $leaderboard[2]['name'] }}</div>
+            <div class="pod-inst">{{ $leaderboard[2]['institution'] }}</div>
+            <div class="pod-score">{{ number_format($leaderboard[2]['total_score'], 1) }}</div>
+            <div class="pod-label">Poin</div>
+        </div>
+        </div>
+        @endif
+
+        {{-- Full Leaderboard Card List (Mobile-friendly) --}}
+        <div class="lb-table-card">
+            <div class="lb-table-header">
+                <h3><i class="fas fa-list-ol"></i> Klasemen Lengkap</h3>
+                <span id="lb-updated"></span>
+            </div>
+            <div id="lb-list"></div>
+        </div>
+
+    @else
+        {{-- PER ROUND TABS --}}
+        <div class="round-tabs-wrap" id="round-tabs">
+            @foreach($leaderboard as $ri => $rData)
+            <button class="round-tab {{ $ri === 0 ? 'active' : '' }}" onclick="switchRoundTab({{ $ri }})" data-round="{{ $ri }}">
+                {{ $rData['round_name'] }}
+            </button>
+            @endforeach
+        </div>
+
+        @foreach($leaderboard as $ri => $rData)
+        <div class="lb-round-panel" id="round-panel-{{ $ri }}" style="{{ $ri !== 0 ? 'display:none;' : '' }}">
+
+            {{-- Podium per Babak --}}
+            @php $rpLb = collect($rData['leaderboard']); @endphp
+            @if($rpLb->count() >= 3)
+            <div class="podium-section" style="margin-bottom:16px;">
+                @php $p2 = $rpLb->get(1); $p1 = $rpLb->get(0); $p3 = $rpLb->get(2); @endphp
+                <div class="pod-card pod-2" onclick='showIdCard({name:`{{ addslashes($p2["name"]) }}`, institution:`{{ addslashes($p2["institution"]) }}`, major:`{{ addslashes($p2["major"]) }}`, rank:2, avatar_url:`{{ $p2["avatar_url"] ?? "" }}`})'>
+                    <div class="pod-rank">2</div>
+                    <div class="pod-avatar">
+                        @if(!empty($p2['avatar_url']))<img src="{{ $p2['avatar_url'] }}" alt="">@else<div class="initial">{{ strtoupper(substr($p2['name'], 0, 1)) }}</div>@endif
+                    </div>
+                    <div class="pod-name">{{ $p2['name'] }}</div>
+                    <div class="pod-score">{{ number_format($p2['total_score'], 1) }}</div>
+                    <div class="pod-label">Poin</div>
+                </div>
+                <div class="pod-card pod-1" onclick='showIdCard({name:`{{ addslashes($p1["name"]) }}`, institution:`{{ addslashes($p1["institution"]) }}`, major:`{{ addslashes($p1["major"]) }}`, rank:1, avatar_url:`{{ $p1["avatar_url"] ?? "" }}`})'>
+                    <div style="font-size:20px;margin-bottom:6px;"><i class="fas fa-crown" style="color:#fbbf24;"></i></div>
+                    <div class="pod-avatar" style="width:64px;height:64px;border:2px solid rgba(251,191,36,0.5);">
+                        @if(!empty($p1['avatar_url']))<img src="{{ $p1['avatar_url'] }}" alt="">@else<div class="initial">{{ strtoupper(substr($p1['name'], 0, 1)) }}</div>@endif
+                    </div>
+                    <div class="pod-name" style="font-size:14px;">{{ $p1['name'] }}</div>
+                    <div class="pod-score" style="font-size:26px;">{{ number_format($p1['total_score'], 1) }}</div>
+                    <div class="pod-label">Poin</div>
+                </div>
+                <div class="pod-card pod-3" onclick='showIdCard({name:`{{ addslashes($p3["name"]) }}`, institution:`{{ addslashes($p3["institution"]) }}`, major:`{{ addslashes($p3["major"]) }}`, rank:3, avatar_url:`{{ $p3["avatar_url"] ?? "" }}`})'>
+                    <div class="pod-rank">3</div>
+                    <div class="pod-avatar">
+                        @if(!empty($p3['avatar_url']))<img src="{{ $p3['avatar_url'] }}" alt="">@else<div class="initial">{{ strtoupper(substr($p3['name'], 0, 1)) }}</div>@endif
+                    </div>
+                    <div class="pod-name">{{ $p3['name'] }}</div>
+                    <div class="pod-score">{{ number_format($p3['total_score'], 1) }}</div>
+                    <div class="pod-label">Poin</div>
+                </div>
+            </div>
+            @endif
+
+            <div class="lb-table-card">
+                <div class="lb-table-header">
+                    <h3><i class="fas fa-list-ol"></i> Klasemen {{ $rData['round_name'] }}</h3>
+                    <span style="font-size:11px;color:#94a3b8;font-weight:600;">{{ $rpLb->count() }} peserta</span>
+                </div>
+                <div>
+                    @foreach($rpLb as $ri2 => $row)
+                    @php
+                        $rank2 = $ri2 + 1;
+                        $badgeClass = $rank2 === 1 ? 'gold' : ($rank2 === 2 ? 'silver' : ($rank2 === 3 ? 'bronze' : 'default'));
+                        $scoreClass = $rank2 === 1 ? 'rank-1' : ($rank2 === 2 ? 'rank-2' : ($rank2 === 3 ? 'rank-3' : 'rank-n'));
+                    @endphp
+                    <div class="lb-row" onclick='showIdCard({name:`{{ addslashes($row["name"]) }}`, institution:`{{ addslashes($row["institution"]) }}`, major:`{{ addslashes($row["major"]) }}`, rank:{{ $rank2 }}, avatar_url:`{{ $row["avatar_url"] ?? "" }}`})'>
+                        <div class="lb-rank-badge {{ $badgeClass }}">{{ $rank2 }}</div>
+                        <div class="lb-av">
+                            @if(!empty($row['avatar_url']))<img src="{{ $row['avatar_url'] }}" alt="">@else{{ strtoupper(substr($row['name'], 0, 1)) }}@endif
                         </div>
-                    </td>
-                    <td style="font-size:13px;font-weight:600;">{{ $row['institution'] }}</td>
-                    <td style="font-size:13px;">
-                        {{ $row['grade'] }}
-                        @if($row['major'])<span style="color:#94a3b8;"> · {{ $row['major'] }}</span>@endif
-                    </td>
-                    <td>
-                        <span style="background:#f0fdf4;color:#166534;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:700;">
-                            {{ $row['rounds_done'] }} babak
-                        </span>
-                    </td>
-                    <td style="text-align:right;padding-right:28px;">
-                        <span style="font-size:20px;font-weight:800;color:{{ $rank <= 3 ? ($rank==1?'#ca8a04':($rank==2?'#64748b':'#d97706')) : 'var(--grad-start)' }};">
-                            {{ number_format($row['total_score'], 1) }}
-                        </span>
-                    </td>
-                </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
+                        <div class="lb-info">
+                            <div class="lb-name">{{ $row['name'] }}</div>
+                            <div class="lb-sub">{{ $row['institution'] }}@if($row['grade'] !== '—') · {{ $row['grade'] }}@endif</div>
+                        </div>
+                        <div class="lb-score {{ $scoreClass }}">
+                            <div class="lb-pts">{{ number_format($row['total_score'], 1) }}</div>
+                            <div class="lb-pts-label">Poin</div>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+        @endforeach
+    @endif
 @endif
 
 <script>
-// Auto-refresh leaderboard every 30 seconds
 const apiUrl = '{{ route("leaderboard.json", $event) }}';
+const leaderboardMode = '{{ $mode ?? "accumulative" }}';
+
+function renderLbRow(row, rank) {
+    const badgeClass = rank === 1 ? 'gold' : (rank === 2 ? 'silver' : (rank === 3 ? 'bronze' : 'default'));
+    const scoreClass = rank === 1 ? 'rank-1' : (rank === 2 ? 'rank-2' : (rank === 3 ? 'rank-3' : 'rank-n'));
+    const avatar = row.avatar_url
+        ? `<img src="${row.avatar_url}" alt="">`
+        : row.name.charAt(0).toUpperCase();
+    return `<div class="lb-row">
+        <div class="lb-rank-badge ${badgeClass}">${rank}</div>
+        <div class="lb-av">${avatar}</div>
+        <div class="lb-info">
+            <div class="lb-name">${row.name}</div>
+            <div class="lb-sub">${row.institution}${row.code ? ' · ' + row.code : ''}</div>
+        </div>
+        <div class="lb-score ${scoreClass}">
+            <div class="lb-pts">${parseFloat(row.total_score).toFixed(1)}</div>
+            <div class="lb-pts-label">Poin</div>
+        </div>
+    </div>`;
+}
 
 function refreshLeaderboard() {
+    if (leaderboardMode === 'per_round') return;
     fetch(apiUrl)
         .then(r => r.json())
         .then(json => {
-            if (!json.visible || !json.data.length) return;
-            const tbody = document.getElementById('lb-tbody');
-            if (!tbody) return;
-
+            if (!json.visible || !json.data || !json.data.length) return;
+            const list = document.getElementById('lb-list');
+            if (!list) return;
             let html = '';
-            json.data.forEach((row, i) => {
-                const rank = i + 1;
-                const medalColors = { 1: '#fbbf24', 2: '#94a3b8', 3: '#d97706' };
-                const scoreColors = { 1: '#ca8a04', 2: '#64748b', 3: '#d97706' };
-                const rankCell = medalColors[rank]
-                    ? `<div style="width:30px;height:30px;background:${medalColors[rank]};border-radius:50%;display:flex;align-items:center;justify-content:center;"><i class="fas fa-medal" style="color:#fff;font-size:13px;"></i></div>`
-                    : `<span style="font-size:15px;font-weight:800;color:#94a3b8;">${rank}</span>`;
-
-                const avatar = row.avatar_url
-                    ? `<img src="${row.avatar_url}" style="width:36px;height:36px;border-radius:10px;object-fit:cover;border:1px solid #e2e8f0;" />`
-                    : `<div style="width:36px;height:36px;border-radius:10px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;color:#64748b;font-weight:800;font-size:14px;border:1px solid #e2e8f0;">${row.name.charAt(0).toUpperCase()}</div>`;
-
-                html += `<tr style="cursor:pointer;transition:.2s;" onmouseover="this.style.background='#f8fafc'" onmouseout="this.style.background=''">
-                    <td style="padding-left:28px;">${rankCell}</td>
-                    <td>
-                        <div style="display:flex;align-items:center;gap:12px;">
-                            <div style="flex-shrink:0;">${avatar}</div>
-                            <div>
-                                <div style="font-weight:800;font-size:14px;">${row.name}</div>
-                                <div style="font-size:11px;color:#94a3b8;font-family:monospace;">${row.code}</div>
-                            </div>
-                        </div>
-                    </td>
-                    <td style="font-size:13px;font-weight:600;">${row.institution}</td>
-                    <td style="font-size:13px;">${row.grade}${row.major ? ' <span style="color:#94a3b8;">· ' + row.major + '</span>' : ''}</td>
-                    <td><span style="background:#f0fdf4;color:#166534;padding:4px 12px;border-radius:100px;font-size:12px;font-weight:700;">${row.rounds_done} babak</span></td>
-                    <td style="text-align:right;padding-right:28px;"><span style="font-size:20px;font-weight:900;color:${scoreColors[rank]||'var(--grad-start)'};">${parseFloat(row.total_score).toFixed(1)}</span></td>
-                </tr>`;
-            });
-            tbody.innerHTML = html;
-
+            json.data.forEach((row, i) => { html += renderLbRow(row, i + 1); });
+            list.innerHTML = html;
             const el = document.getElementById('lb-updated');
             if (el) el.textContent = 'Diperbarui: ' + json.updated_at;
-        })
-        .catch(() => {});
+        }).catch(() => {});
 }
 
-document.getElementById('lb-updated').textContent = 'Diperbarui: {{ now()->format("H:i:s") }}';
-setInterval(refreshLeaderboard, 30000);
+// Initial render for accumulative mode
+if (leaderboardMode !== 'per_round') {
+    const list = document.getElementById('lb-list');
+    if (list) {
+        @foreach($leaderboard ?? [] as $i => $row)
+        list.innerHTML += renderLbRow({{ json_encode($row) }}, {{ $i + 1 }});
+        @endforeach
+    }
+    const el = document.getElementById('lb-updated');
+    if(el) el.textContent = 'Diperbarui: {{ now()->format("H:i:s") }}';
+    setInterval(refreshLeaderboard, 30000);
+}
+
+// Per-round tab switching
+function switchRoundTab(idx) {
+    document.querySelectorAll('.lb-round-panel').forEach(p => p.style.display = 'none');
+    document.querySelectorAll('.round-tab').forEach(t => t.classList.remove('active'));
+    const panel = document.getElementById('round-panel-' + idx);
+    if (panel) panel.style.display = 'block';
+    const tab = document.querySelector('.round-tab[data-round="' + idx + '"]');
+    if (tab) tab.classList.add('active');
+}
 </script>
 @include('components.id-card-modal')
 @endsection

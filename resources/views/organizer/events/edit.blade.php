@@ -113,6 +113,40 @@
                     </label>
                 </div>
 
+                {{-- Leaderboard Mode --}}
+                @php $lbMode = $event->getSetting('leaderboard_mode', 'accumulative'); @endphp
+                <div class="form-group" id="leaderboardModeSection" style="grid-column:1/-1; {{ $event->scoring_system === 'qualification' ? 'display:none;' : '' }}">
+                    <label class="form-label" style="display:flex;align-items:center;gap:6px;">
+                        Mode Klasemen (Leaderboard) <i class="fas fa-info-circle" style="color:var(--color-text-tertiary);" title="Pilih bagaimana klasemen dihitung dan ditampilkan"></i>
+                    </label>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;">
+                        <label style="cursor:pointer;display:block;">
+                            <input type="radio" name="leaderboard_mode" value="accumulative" {{ old('leaderboard_mode', $lbMode)=='accumulative'?'checked':'' }} style="display:none;" class="lbmode-radio">
+                            <div class="lbmode-option" style="padding:16px;border:2px solid var(--color-primary);border-radius:12px;background:#f0fdf4;transition:.2s;">
+                                <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                                    <div style="width:36px;height:36px;background:var(--color-primary);border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;">
+                                        <i class="fas fa-layer-group"></i>
+                                    </div>
+                                    <div style="font-weight:800;font-size:14px;color:var(--color-text-primary);">Akumulasi Total</div>
+                                </div>
+                                <div style="font-size:12px;color:var(--color-text-tertiary);line-height:1.5;">Nilai dari semua babak digabungkan menjadi satu klasemen akhir.</div>
+                            </div>
+                        </label>
+                        <label style="cursor:pointer;display:block;">
+                            <input type="radio" name="leaderboard_mode" value="per_round" {{ old('leaderboard_mode', $lbMode)=='per_round'?'checked':'' }} style="display:none;" class="lbmode-radio">
+                            <div class="lbmode-option" style="padding:16px;border:2px solid var(--color-border);border-radius:12px;background:var(--color-surface-hover);transition:.2s;">
+                                <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                                    <div style="width:36px;height:36px;background:var(--color-surface);border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);font-size:16px;border:1px solid var(--color-border);">
+                                        <i class="fas fa-list-ol"></i>
+                                    </div>
+                                    <div style="font-weight:800;font-size:14px;color:var(--color-text-primary);">Per Babak (Terpisah)</div>
+                                </div>
+                                <div style="font-size:12px;color:var(--color-text-tertiary);line-height:1.5;">Klasemen dipisah untuk masing-masing babak, peserta bisa melihat peringkat tiap babaknya.</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
                 {{-- Safe Exam Browser (Coming Soon) --}}
                 <div class="form-group" style="grid-column:1/-1">
                     <div style="display:flex;align-items:flex-start;gap:14px;padding:20px 16px;border:1px dashed #cbd5e1;border-radius:12px;background:#f8fafc;opacity:0.8;cursor:not-allowed;">
@@ -145,3 +179,70 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const scoringRadios = document.querySelectorAll('.scoring-radio');
+    const leaderboardModeSection = document.getElementById('leaderboardModeSection');
+
+    function toggleSections() {
+        const selected = document.querySelector('.scoring-radio:checked');
+        if (selected && selected.value === 'qualification') {
+            if(leaderboardModeSection) leaderboardModeSection.style.display = 'none';
+        } else {
+            if(leaderboardModeSection) leaderboardModeSection.style.display = 'block';
+        }
+        
+        // Also update the UI for scoring options
+        scoringRadios.forEach(radio => {
+            const card = radio.closest('label').querySelector('.scoring-option');
+            if(card) {
+                if(radio.checked) {
+                    card.style.borderColor = 'var(--color-primary)';
+                    card.style.background = '#f0fdf4';
+                } else {
+                    card.style.borderColor = 'var(--color-border)';
+                    card.style.background = 'var(--color-surface-hover)';
+                }
+            }
+        });
+    }
+
+    scoringRadios.forEach(radio => {
+        radio.addEventListener('change', toggleSections);
+    });
+
+    // Leaderboard Mode Radio UI handling
+    const lbmodeRadios = document.querySelectorAll('.lbmode-radio');
+    function updateLbmodeCards() {
+        lbmodeRadios.forEach(radio => {
+            const card = radio.closest('label').querySelector('.lbmode-option');
+            const iconWrap = card.querySelector('div > div:first-child');
+            if(card) {
+                if (radio.checked) {
+                    card.style.borderColor = 'var(--color-primary)';
+                    card.style.background = '#f0fdf4';
+                    iconWrap.style.background = 'var(--color-primary)';
+                    iconWrap.style.color = '#fff';
+                    iconWrap.style.border = 'none';
+                } else {
+                    card.style.borderColor = 'var(--color-border)';
+                    card.style.background = 'var(--color-surface-hover)';
+                    iconWrap.style.background = 'var(--color-surface)';
+                    iconWrap.style.color = 'var(--color-text-secondary)';
+                    iconWrap.style.border = '1px solid var(--color-border)';
+                }
+            }
+        });
+    }
+    lbmodeRadios.forEach(radio => {
+        radio.addEventListener('change', updateLbmodeCards);
+    });
+    
+    // Initial check
+    toggleSections();
+    updateLbmodeCards();
+});
+</script>
+@endpush

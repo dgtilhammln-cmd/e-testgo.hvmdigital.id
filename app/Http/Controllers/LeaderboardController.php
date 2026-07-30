@@ -37,11 +37,13 @@ class LeaderboardController extends Controller
             return response()->json(['visible' => false, 'data' => []]);
         }
 
-        $leaderboard = $event->getLeaderboard(100);
+        $mode = $event->getLeaderboardMode();
+        $leaderboard = $mode === 'per_round' ? $event->getLeaderboardByRound(100) : $event->getLeaderboard(100);
 
         return response()->json([
             'visible'        => true,
             'scoring_system' => $event->scoring_system,
+            'leaderboard_mode' => $mode,
             'event_name'     => $event->name,
             'data'           => $leaderboard,
             'updated_at'     => now()->format('H:i:s'),
@@ -54,10 +56,14 @@ class LeaderboardController extends Controller
     public function public(Event $event)
     {
         abort_if(!$event->leaderboard_visible, 404);
-        $leaderboard = $event->getLeaderboard(100);
+        
+        $mode = $event->getLeaderboardMode();
+        $leaderboard = $mode === 'per_round' ? $event->getLeaderboardByRound(100) : $event->getLeaderboard(100);
+        
         $rounds = $event->rounds()->withCount('examSessions')->get();
         $bracketData = $event->isQualificationSystem() ? $event->getBracketData() : null;
-        return view('leaderboard.public', compact('event', 'leaderboard', 'rounds', 'bracketData'));
+        
+        return view('leaderboard.public', compact('event', 'mode', 'leaderboard', 'rounds', 'bracketData'));
     }
 
     /**
