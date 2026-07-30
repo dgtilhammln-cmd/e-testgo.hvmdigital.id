@@ -29,7 +29,7 @@
     {{-- Top Section: Greeting & App Info --}}
     <div style="margin-bottom: 24px;">
         {{-- Greeting Box --}}
-        <div class="mobile-p-3" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%;">
+        <div class="mobile-p-3" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.02);">
             <div style="display: flex; align-items: center; gap: 16px;">
                 {{-- Avatar --}}
                 <div style="position:relative;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('avatarUploadModal').style.display='flex'">
@@ -79,10 +79,9 @@
             min-width: 0;
         }
         .dashboard-stats-col {
-            display: grid;
-            grid-template-columns: 1fr;
+            display: flex;
+            flex-direction: column;
             gap: 16px;
-            align-content: start;
         }
         @media(min-width: 992px) {
             .dashboard-top-layout {
@@ -152,7 +151,7 @@
         {{-- App Info & Stats Column --}}
         <div class="dashboard-stats-col">
             {{-- App Info Card --}}
-            <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); display: flex; flex-direction: column; position: relative; overflow: hidden;">
+            <div style="flex: 1; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); display: flex; flex-direction: column; position: relative; overflow: hidden;">
                 <div style="position: absolute; top: 0; right: 0; width: 60px; height: 60px; background: linear-gradient(135deg, var(--color-primary), var(--grad-end)); opacity: 0.05; border-radius: 0 0 0 100%;"></div>
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                     <div style="font-size: 11px; font-weight: 800; color: var(--color-primary); text-transform: uppercase; letter-spacing: 0.5px;">
@@ -776,4 +775,50 @@ document.addEventListener('keydown', function(e) {
         closeYtModal();
     }
 });
+
+// Clock Updates
+function updateClock() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\./g, ':');
+    const clockDesktop = document.getElementById('clock');
+    const clockMobile = document.getElementById('clock-mobile');
+    if (clockDesktop) clockDesktop.innerText = timeString;
+    if (clockMobile) clockMobile.innerText = timeString;
+}
+setInterval(updateClock, 1000);
+updateClock();
 </script>
+
+{{-- Avatar Upload Modal --}}
+<div id="avatarUploadModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.5);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:24px;padding:36px;max-width:420px;width:90%;box-shadow:0 32px 64px rgba(0,0,0,.15);position:relative;animation:fadeInUp .3s ease;">
+        <button onclick="document.getElementById('avatarUploadModal').style.display='none'" style="position:absolute;top:16px;right:16px;background:var(--color-surface-soft);border:none;width:32px;height:32px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--color-text-secondary);transition:.2s;" onmouseover="this.style.background='#fee2e2';this.style.color='#ef4444'" onmouseout="this.style.background='var(--color-surface-soft)';this.style.color='var(--color-text-secondary)'">
+            <i class="fas fa-times"></i>
+        </button>
+        <div style="text-align:center;margin-bottom:24px;">
+            <div style="width:72px;height:72px;background:linear-gradient(135deg,#dbeafe,#bfdbfe);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                <i class="fas fa-camera-retro" style="font-size:28px;color:#3b82f6;"></i>
+            </div>
+            <h3 style="font-size:20px;font-weight:900;color:var(--color-text-primary);margin-bottom:4px;">Perbarui Foto Profil</h3>
+            <p style="font-size:13px;color:var(--color-text-tertiary);">Unggah foto terbaik Anda. Format: JPG, PNG, WebP (maks 5MB)</p>
+        </div>
+        <form method="POST" action="{{ route('peserta.profile.avatar') }}" enctype="multipart/form-data">
+            @csrf
+            <div style="margin-bottom:20px;">
+                <div id="avatarPreviewContainer" style="display:none;text-align:center;margin-bottom:16px;">
+                    <img id="avatarPreview" src="" alt="Preview" style="width:120px;height:120px;border-radius:20px;object-fit:cover;border:3px solid var(--color-border);" />
+                </div>
+                <label for="avatarInput" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:28px;border:2px dashed var(--color-border);border-radius:16px;cursor:pointer;transition:.2s;background:var(--color-surface-soft);" onmouseover="this.style.borderColor='var(--color-primary)';this.style.background='#f0fdf4'" onmouseout="this.style.borderColor='var(--color-border)';this.style.background='var(--color-surface-soft)'">
+                    <i class="fas fa-cloud-upload-alt" style="font-size:24px;color:var(--color-primary);"></i>
+                    <span style="font-size:14px;font-weight:700;color:var(--color-text-primary);">Klik untuk memilih foto</span>
+                    <span id="avatarFileName" style="font-size:12px;color:var(--color-text-tertiary);">Belum ada file dipilih</span>
+                </label>
+                <input type="file" name="avatar" id="avatarInput" accept="image/*" style="display:none" onchange="previewAvatar(this)" />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:14px;font-size:15px;font-weight:800;border-radius:14px;">
+                <i class="fas fa-save" style="margin-right:8px;"></i>Simpan Foto Profil
+            </button>
+        </form>
+    </div>
+</div>
+@endsection
