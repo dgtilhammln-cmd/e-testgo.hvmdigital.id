@@ -536,7 +536,7 @@
                     <div style="position:relative;">
                         <div class="user-badge" style="cursor:pointer;" onclick="document.getElementById('user-dropdown').style.display = document.getElementById('user-dropdown').style.display === 'block' ? 'none' : 'block'">
                             <i class="fas fa-user-circle" style="color:var(--color-accent);font-size:16px;"></i>
-                            {{ auth()->user()->name }}
+                            {{ explode(' ', trim(auth()->user()->name))[0] }}
                             <i class="fas fa-chevron-down" style="font-size:10px;margin-left:4px;color:var(--color-text-tertiary);"></i>
                         </div>
                         <div id="user-dropdown" style="display:none;position:absolute;right:0;top:40px;background:var(--color-surface);box-shadow:0 8px 24px rgba(0,0,0,.15);border-radius:12px;padding:8px;min-width:180px;z-index:50;border:1px solid var(--color-border);">
