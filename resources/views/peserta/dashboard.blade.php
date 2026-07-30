@@ -821,4 +821,3 @@ updateClock();
         </form>
     </div>
 </div>
-@endsection
