@@ -111,7 +111,7 @@ class LoginController extends Controller
         $request->session()->regenerateToken();
 
         if (in_array($role, ['organizer', 'superadmin'])) {
-            return redirect()->route('admin.login');
+            return redirect('/app');
         }
         
         return redirect()->route('login');
