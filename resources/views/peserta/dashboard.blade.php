@@ -29,7 +29,7 @@
     {{-- Top Section: Greeting & App Info --}}
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px;">
         {{-- Greeting Box --}}
-        <div class="mobile-p-3" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%;">
+        <div class="mobile-p-3" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%;">
             <div style="display: flex; align-items: center; gap: 16px;">
                 {{-- Avatar --}}
                 <div style="position:relative;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('avatarUploadModal').style.display='flex'">
@@ -113,16 +113,16 @@
     @endphp
     @if($banners->count() > 0)
     <div style="margin-bottom: 24px;">
-        <div style="position:relative; width:100%; aspect-ratio:21/9; max-height:300px; border-radius:16px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.05); background:#f1f5f9;" id="banner-container">
-            <div id="banner-slider" style="display:flex;width:100%;height:100%;transition:transform 0.5s ease-in-out;">
+        <div style="position:relative; width:100%; border-radius:16px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.05); background:#f1f5f9;" id="banner-container">
+            <div id="banner-slider" style="display:flex;width:100%;transition:transform 0.5s ease-in-out;">
                 @foreach($banners as $banner)
-                    <div style="min-width:100%;height:100%;">
+                    <div style="min-width:100%;">
                         @if($banner->url)
-                        <a href="{{ $banner->url }}" target="_blank" style="display:block;width:100%;height:100%;">
-                            <img src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center;" />
+                        <a href="{{ $banner->url }}" target="_blank" style="display:block;width:100%;">
+                            <img src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:auto;aspect-ratio:16/5;object-fit:cover;object-position:center;" />
                         </a>
                         @else
-                        <img src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center;" />
+                        <img src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:auto;aspect-ratio:16/5;object-fit:cover;object-position:center;" />
                         @endif
                     </div>
                 @endforeach
@@ -178,7 +178,7 @@
             @if($event->poster_image)
             <div style="height:120px;position:relative;overflow:hidden;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));">
                 <img src="{{ Storage::url($event->poster_image) }}" alt="" style="width:100%;height:100%;object-fit:cover;opacity:.3;">
-                <div class="mobile-p-4" style="position:absolute;inset:0;padding:20px 28px;display:flex;align-items:flex-end;">
+                <div class="mobile-p-4" style="position:absolute;inset:0;padding: 16px 20px;display:flex;align-items:flex-end;">
                     <div>
                         <div style="font-size:11px;color:rgba(255,255,255,.6);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Event Aktif</div>
                         <h3 style="font-size:20px;font-weight:900;color:#fff;">{{ $event->name }}</h3>
@@ -186,13 +186,13 @@
                 </div>
             </div>
             @else
-            <div class="mobile-p-4" style="padding:20px 28px;border-bottom:1px solid var(--color-border);">
+            <div class="mobile-p-4" style="padding: 16px 20px;border-bottom:1px solid var(--color-border);">
                 <div style="font-size:11px;color:var(--color-text-tertiary);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;">Event Aktif</div>
                 <h3 style="font-size:18px;font-weight:900;color:var(--color-text-primary);">{{ $event->name }}</h3>
             </div>
             @endif
 
-            <div class="mobile-p-4 mobile-stack" style="padding:16px 28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;">
+            <div class="mobile-p-4 mobile-stack" style="padding: 14px 16px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;">
                 <div style="display:flex;flex-wrap:wrap;gap:20px;font-size:12px;color:var(--color-text-secondary);">
                     <span><i class="fas fa-user-graduate" style="color:var(--color-primary);margin-right:6px;"></i>{{ $participant->user->name }}</span>
                     <span><i class="fas fa-id-card" style="color:var(--color-primary);margin-right:6px;"></i><span style="font-family:monospace;font-weight:700;color:var(--color-primary);">{{ $participant->participant_code }}</span></span>
@@ -217,7 +217,7 @@
             </div>
             
             @if($event->isQualificationSystem())
-            <div class="mobile-p-4 mobile-center" style="padding:12px 28px;background:var(--color-surface-hover);border-top:1px solid var(--color-border);display:flex;justify-content:flex-end;">
+            <div class="mobile-p-4 mobile-center" style="padding: 12px 16px;background:var(--color-surface-hover);border-top:1px solid var(--color-border);display:flex;justify-content:flex-end;">
                 <a href="{{ route('peserta.bracket.show', $event) }}" class="btn btn-sm" style="background:linear-gradient(135deg, #1d4ed8, #2563eb);color:#fff;font-weight:700;border:none;box-shadow:0 4px 12px rgba(37,99,235,.2);">
                     <i class="fas fa-sitemap" style="margin-right:6px;"></i> Lihat Bagan Turnamen
                 </a>
@@ -233,7 +233,7 @@
                 $ytEmbedId = $matches[1] ?? null;
                 $ytEmbedUrl = $ytEmbedId ? "https://www.youtube.com/embed/{$ytEmbedId}?enablejsapi=1&rel=0&controls=0&modestbranding=1" : $ytUrl;
             @endphp
-            <div class="mobile-p-4 mobile-center" style="padding:16px 28px;background:linear-gradient(135deg,#fef2f2,#fff5f5);border-top:1px solid #fecaca;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+            <div class="mobile-p-4 mobile-center" style="padding: 14px 16px;background:linear-gradient(135deg,#fef2f2,#fff5f5);border-top:1px solid #fecaca;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
                 <div style="display:flex;align-items:center;gap:12px;">
                     <div style="width:44px;height:44px;background:#ef4444;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                         <i class="fab fa-youtube" style="font-size:22px;color:#fff;"></i>
@@ -331,7 +331,7 @@
                             }
                         }
                     @endphp
-                    <div class="mobile-p-3" style="background:var(--color-surface);border:1px solid {{ $isOpen?'var(--color-primary)':($isDone?'#bbf7d0':($isOngoing?'#fef9c3':'var(--color-border)')) }};border-radius:16px;padding:18px 22px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;transition:.2s;">
+                    <div class="mobile-p-3" style="background:var(--color-surface);border:1px solid {{ $isOpen?'var(--color-primary)':($isDone?'#bbf7d0':($isOngoing?'#fef9c3':'var(--color-border)')) }};border-radius:16px;padding: 16px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;transition:.2s;">
                         <div style="flex:1;min-width:240px;">
                             <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
                                 <span style="width:26px;height:26px;background:linear-gradient(135deg,#dcfce7,#16a34a);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#166534;flex-shrink:0;">{{ $round->sequence }}</span>

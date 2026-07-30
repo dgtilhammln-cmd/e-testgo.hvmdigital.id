@@ -310,8 +310,8 @@
             }
             
             /* Premium Mobile Adjustments */
-            .content-area { padding: 16px 16px 90px 16px; }
-            .card { padding: 16px; border-radius: var(--radius-lg); }
+            .content-area { padding: 8px 8px 90px 8px; }
+            .card { padding: 12px; border-radius: var(--radius-lg); }
             .card-header { padding-bottom: 12px; margin-bottom: 12px; flex-direction: column; align-items: flex-start; gap: 8px; }
             .card-title { font-size: 16px; }
             .topbar { padding: 0 16px; height: 50px; }
