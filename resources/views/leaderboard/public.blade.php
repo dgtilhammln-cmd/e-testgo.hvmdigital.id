@@ -580,8 +580,8 @@
     .lb-row {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 12px 16px;
+        gap: 10px;
+        padding: 10px 16px;
         border-bottom: 1px solid #f1f5f9;
         cursor: pointer;
         transition: background 0.15s;
@@ -589,28 +589,28 @@
     .lb-row:last-child { border-bottom: none; }
     .lb-row:hover, .lb-row:active { background: #f8fafc; }
     .lb-rank-badge {
-        width: 32px;
-        height: 32px;
-        border-radius: 10px;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 14px;
+        font-size: 12px;
         font-weight: 900;
         flex-shrink: 0;
     }
     .lb-rank-badge.gold { background: linear-gradient(135deg, #fef3c7, #fbbf24); color: #92400e; }
     .lb-rank-badge.silver { background: linear-gradient(135deg, #f1f5f9, #94a3b8); color: #334155; }
     .lb-rank-badge.bronze { background: linear-gradient(135deg, #ffedd5, #f59e0b); color: #78350f; }
-    .lb-rank-badge.default { background: #f1f5f9; color: #64748b; font-size: 12px; }
+    .lb-rank-badge.default { background: #f1f5f9; color: #64748b; font-size: 11px; }
     .lb-av {
-        width: 40px; height: 40px;
-        border-radius: 12px;
+        width: 36px; height: 36px;
+        border-radius: 10px;
         flex-shrink: 0;
         overflow: hidden;
         border: 1px solid #e2e8f0;
         display: flex; align-items: center; justify-content: center;
-        font-weight: 900; font-size: 16px; color: #64748b;
+        font-weight: 900; font-size: 14px; color: #64748b;
         background: #f1f5f9;
     }
     .lb-av img { width: 100%; height: 100%; object-fit: cover; }

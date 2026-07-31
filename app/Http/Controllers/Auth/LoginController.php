@@ -103,17 +103,10 @@ class LoginController extends Controller
     // --- LOGOUT ---
     public function logout(Request $request)
     {
-        $user = Auth::user();
-        $role = $user ? $user->role : null;
-        
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        if (in_array($role, ['organizer', 'superadmin'])) {
-            return redirect('/app');
-        }
-        
-        return redirect()->route('login');
+        return redirect('/app');
     }
 }

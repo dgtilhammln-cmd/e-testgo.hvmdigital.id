@@ -92,6 +92,16 @@ Route::get('/manifest.json', function() {
 
 Route::get('/', [App\Http\Controllers\LandingController::class, 'index'])->name('home');
 Route::get('/app', function() {
+    if (auth()->check()) {
+        $role = auth()->user()->role;
+        if ($role === 'superadmin') {
+            return redirect()->route('superadmin.dashboard');
+        } elseif ($role === 'organizer') {
+            return redirect()->route('organizer.dashboard');
+        } else {
+            return redirect()->route('peserta.dashboard');
+        }
+    }
     return view('auth.pwa-launcher');
 })->name('pwa.launcher');
 
