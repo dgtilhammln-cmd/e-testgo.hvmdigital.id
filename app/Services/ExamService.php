@@ -62,8 +62,6 @@ class ExamService
                     'question_id'      => $question->id,
                     'display_order'    => $order + 1,
                     'shuffled_options' => $shuffledOptions ? json_encode($shuffledOptions) : null,
-                    'created_at'       => now(),
-                    'updated_at'       => now(),
                 ];
             }
 
