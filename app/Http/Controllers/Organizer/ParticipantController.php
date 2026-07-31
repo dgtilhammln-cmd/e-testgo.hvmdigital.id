@@ -78,10 +78,22 @@ class ParticipantController extends Controller
                 $row = $sheet[$i];
                 if (empty(array_filter($row))) continue; // Skip empty rows
 
+                $access_code = $headerMap['access_code'] !== null ? ($row[$headerMap['access_code']] ?? '') : '';
+                
+                // FIX: Excel Date Serial Number (e.g., 39266 -> 03/07/2007)
+                // Excel menyimpan tanggal sebagai angka (jumlah hari sejak 1 Jan 1900).
+                // Jika user mengetik tanggal di Excel dan terdeteksi sebagai serial number 
+                // (sekitar tahun 1980 - 2030 adalah angka 29000 - 50000), kita convert kembali ke d/m/Y
+                if (is_numeric($access_code) && $access_code >= 29000 && $access_code <= 50000) {
+                    try {
+                        $access_code = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($access_code)->format('d/m/Y');
+                    } catch (\Exception $e) {}
+                }
+
                 $rows[] = [
                     'participant_id' => $row[$headerMap['participant_id']] ?? '',
                     'name' => $row[$headerMap['name']] ?? '',
-                    'access_code' => $headerMap['access_code'] !== null ? ($row[$headerMap['access_code']] ?? '') : '',
+                    'access_code' => $access_code,
                     'wa_number' => $headerMap['wa_number'] !== null ? ($row[$headerMap['wa_number']] ?? '') : '',
                     'institution' => $headerMap['institution'] !== null ? ($row[$headerMap['institution']] ?? '') : '',
                     'grade' => $headerMap['grade'] !== null ? ($row[$headerMap['grade']] ?? '') : '',
