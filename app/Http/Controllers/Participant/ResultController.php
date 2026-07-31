@@ -14,6 +14,22 @@ class ResultController extends Controller
             abort(403);
         }
 
+        // ════════════════════════════════════════════════
+        // LAZY SCORING FALLBACK
+        // Jika Queue job belum sempat berjalan (contoh:
+        // cron belum 1 menit), hitung skor di sini.
+        // Idempotent: hanya berjalan jika score masih 0.
+        // ════════════════════════════════════════════════
+        if ($session->isSubmitted() && $session->result_status === 'pg_scored' && $session->total_score === null) {
+            try {
+                $job = new \App\Jobs\ScoreExamJob($session->id);
+                $job->handle();
+                $session->refresh();
+            } catch (\Throwable $e) {
+                \Illuminate\Support\Facades\Log::warning('Lazy scoring failed: ' . $e->getMessage());
+            }
+        }
+
         $session->load([
             'round.event',
             'participant.user',

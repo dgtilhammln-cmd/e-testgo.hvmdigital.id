@@ -73,7 +73,7 @@ class ExamController extends Controller
 
         $request->validate([
             'question_id' => 'required|integer',
-            'option_id' => 'nullable|integer',
+            'option_id'   => 'nullable|integer',
             'essay_answer' => 'nullable|string',
         ]);
 
@@ -87,6 +87,43 @@ class ExamController extends Controller
 
         return response()->json(['saved' => true, 'answered_at' => $answer->answered_at]);
     }
+
+    /**
+     * ════════════════════════════════════════════════
+     * SYNC — Bulk save semua jawaban dari localStorage
+     * Dipanggil: setiap 60 detik + sebelum submit
+     * Sangat efisien: semua jawaban = 1 DB query
+     * ════════════════════════════════════════════════
+     */
+    public function syncAnswers(Request $request, string $token)
+    {
+        $session = ExamSession::where('token', $token)->firstOrFail();
+
+        if ($session->participant->user_id !== auth()->id()) {
+            return response()->json(['error' => 'Unauthorized'], 403);
+        }
+
+        if ($session->isSubmitted()) {
+            return response()->json(['synced' => 0, 'already_submitted' => true]);
+        }
+
+        $request->validate([
+            'answers' => 'required|array|max:500',
+            'answers.*.question_id' => 'required|integer',
+            'answers.*.option_id'   => 'nullable|integer',
+            'answers.*.essay_answer' => 'nullable|string|max:10000',
+        ]);
+
+        $examService = new ExamService();
+        $count = $examService->bulkSaveAnswers($session, $request->answers);
+
+        return response()->json([
+            'synced'     => $count,
+            'synced_at'  => now()->format('H:i:s'),
+        ]);
+    }
+
+
 
     public function submit(Request $request, string $token)
     {

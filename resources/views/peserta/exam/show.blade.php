@@ -124,11 +124,17 @@
                 <span style="font-size:14px;font-weight:800;color:var(--kinetic-dark)">
                     <i class="fas fa-user-circle" style="color:var(--kinetic-blue);font-size:18px;margin-right:4px;vertical-align:middle;"></i> {{ auth()->user()->name }}
                 </span>
-                @if($session->round->event->getSetting('anti_cheat_enabled', true))
-                <div class="violation-counter" id="violationCounter">
-                    <i class="fas fa-shield-halved"></i> Pelanggaran: <span id="vCount">{{ $session->violation_count }}</span>/{{ $session->round->auto_submit_threshold }}
+                <div style="display:flex;align-items:center;gap:12px;">
+                    {{-- Sync Status Badge --}}
+                    <span id="syncBadge" style="font-size:11px;font-weight:700;color:#94a3b8;background:#f1f5f9;padding:5px 12px;border-radius:100px;cursor:pointer;" onclick="syncNow(true)" title="Klik untuk sync manual">
+                        <i class="fas fa-cloud"></i> Tersimpan lokal
+                    </span>
+                    @if($session->round->event->getSetting('anti_cheat_enabled', true))
+                    <div class="violation-counter" id="violationCounter">
+                        <i class="fas fa-shield-halved"></i> Pelanggaran: <span id="vCount">{{ $session->violation_count }}</span>/{{ $session->round->auto_submit_threshold }}
+                    </div>
+                    @endif
                 </div>
-                @endif
             </div>
 
             <div class="exam-content">
@@ -200,19 +206,84 @@
     <audio id="warningSound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
 
     <script>
-        const TOKEN = "{{ $session->token }}";
-        const SAVE_URL = "{{ route('peserta.exam.save', $session->token) }}";
+        // ══════════════════════════════════════════════════════════
+        // KONFIGURASI
+        // ══════════════════════════════════════════════════════════
+        const TOKEN        = "{{ $session->token }}";
+        const SYNC_URL     = "{{ route('peserta.exam.sync', $session->token) }}";
+        const SAVE_URL     = "{{ route('peserta.exam.save', $session->token) }}";
         const VIOLATION_URL = "{{ route('peserta.exam.violation', $session->token) }}";
-        const CSRF = document.querySelector('meta[name="csrf-token"]').content;
-        let currentQ = 0;
-        let totalQ = {{ $session->examQuestions->count() }};
-        let remainingSeconds = {{ $session->getRemainingSeconds() }};
-        let answeredSet = new Set({!! json_encode($answers->keys()->toArray()) !!});
-        let essayTimers = {};
+        const CSRF         = document.querySelector('meta[name="csrf-token"]').content;
+        const LS_KEY       = "exam_answers_" + TOKEN;
+        const SYNC_INTERVAL_MS = 60000; // sync ke server tiap 60 detik
 
+        let currentQ   = 0;
+        let totalQ     = {{ $session->examQuestions->count() }};
+        let remainingSeconds = {{ $session->getRemainingSeconds() }};
+        let isSyncing  = false;
+        let syncTimer  = null;
+
+        // ══════════════════════════════════════════════════════════
+        // LOCALSTORAGE — Single Source of Truth untuk jawaban
+        // Tidak ada HTTP request saat klik opsi!
+        // ══════════════════════════════════════════════════════════
+        const LS = {
+            get() {
+                try { return JSON.parse(localStorage.getItem(LS_KEY) || '{}'); }
+                catch(e) { return {}; }
+            },
+            set(data) {
+                try { localStorage.setItem(LS_KEY, JSON.stringify(data)); }
+                catch(e) { console.warn('localStorage full', e); }
+            },
+            saveAnswer(qid, optionId, essayAnswer) {
+                const data = this.get();
+                data[qid] = { question_id: qid };
+                if (optionId !== null && optionId !== undefined) data[qid].option_id = optionId;
+                if (essayAnswer !== null && essayAnswer !== undefined) data[qid].essay_answer = essayAnswer;
+                this.set(data);
+            },
+            getAnsweredSet() {
+                return new Set(Object.keys(this.get()).map(Number));
+            },
+            toArray() {
+                return Object.values(this.get());
+            },
+            clear() {
+                try { localStorage.removeItem(LS_KEY); } catch(e) {}
+            }
+        };
+
+        // Inisialisasi answeredSet dari localStorage + data server
+        const serverAnswered = {!! json_encode($answers->keys()->toArray()) !!};
+        // Merge: server answers → localStorage (agar resume ujian benar)
+        (function mergeServerAnswers() {
+            const data = LS.get();
+            @foreach($answers as $qid => $answer)
+            if (!data[{{ $qid }}]) {
+                data[{{ $qid }}] = {
+                    question_id: {{ $qid }},
+                    @if($answer->selected_option_id) option_id: {{ $answer->selected_option_id }}, @endif
+                    @if($answer->essay_answer) essay_answer: {!! json_encode($answer->essay_answer) !!}, @endif
+                };
+            }
+            @endforeach
+            LS.set(data);
+        })();
+
+        function getAnsweredSet() { return LS.getAnsweredSet(); }
+
+        const questionIds = [
+            @foreach($session->examQuestions as $eq) {{ $eq->question_id }}, @endforeach
+        ];
+
+        // ══════════════════════════════════════════════════════════
+        // TIMER
+        // ══════════════════════════════════════════════════════════
         function updateTimer() {
             if (remainingSeconds <= 0) {
-                document.getElementById('submitForm').submit();
+                // Sync terakhir sebelum auto-submit
+                syncNow().finally(() => document.getElementById('submitForm').submit());
                 return;
             }
             remainingSeconds--;
@@ -226,190 +297,232 @@
         updateTimer();
         setInterval(updateTimer, 1000);
 
-        const questionIds = [
-            @foreach($session->examQuestions as $eq) {{ $eq->question_id }}, @endforeach
-        ];
-
+        // ══════════════════════════════════════════════════════════
+        // NAVIGASI SOAL — 0 HTTP Request
+        // ══════════════════════════════════════════════════════════
         function goToQuestion(idx) {
-            // Prevent skipping ahead if previous questions are not answered
+            const answeredSet = getAnsweredSet();
             if (idx > currentQ) {
                 for (let i = 0; i < idx; i++) {
                     if (!answeredSet.has(questionIds[i])) {
                         if (typeof showAlert === 'function') {
-                            showAlert('Peringatan!', 'Anda harus mengisi jawaban Soal Nomor ' + (i+1) + ' terlebih dahulu sebelum dapat melanjutkan.', 'warning');
+                            showAlert('Peringatan!', 'Anda harus mengisi jawaban Soal No.' + (i+1) + ' terlebih dahulu.', 'warning');
                         } else {
-                            alert('Anda harus mengisi jawaban Soal Nomor ' + (i+1) + ' terlebih dahulu sebelum dapat melanjutkan.');
+                            alert('Anda harus mengisi Soal No. ' + (i+1) + ' terlebih dahulu.');
                         }
                         return;
                     }
                 }
             }
-
-            document.getElementById('question-'+currentQ).style.display='none';
-            document.getElementById('question-'+idx).style.display='block';
+            document.getElementById('question-'+currentQ).style.display = 'none';
+            document.getElementById('question-'+idx).style.display = 'block';
             document.getElementById('qbtn-'+currentQ).classList.remove('active');
             document.getElementById('qbtn-'+idx).classList.add('active');
             currentQ = idx;
+            updateNav();
         }
 
+        // ══════════════════════════════════════════════════════════
+        // SELECT OPSI — Simpan ke localStorage SAJA (0 HTTP!)
+        // ══════════════════════════════════════════════════════════
         function selectOption(qid, oid, el) {
-            el.parentElement.querySelectorAll('.option-item').forEach(o=>o.classList.remove('selected'));
+            // Hapus selected dari semua opsi soal ini
+            el.parentElement.querySelectorAll('.option-item').forEach(o => o.classList.remove('selected'));
             el.classList.add('selected');
-            saveAnswer(qid, oid, null);
+
+            // Simpan ke localStorage — instant, tanpa request
+            LS.saveAnswer(qid, oid, null);
+
+            // Update UI
+            const qIdx = questionIds.indexOf(qid);
+            if (qIdx >= 0) {
+                document.getElementById('qbtn-'+qIdx).classList.add('answered');
+            }
+            updateNav();
+
+            // Tunjukkan indikator lokal
+            const statusEl = document.getElementById('save-status-'+qid);
+            if (statusEl) {
+                statusEl.textContent = '✓ Jawaban tersimpan lokal';
+                statusEl.className = 'save-indicator saved';
+            }
         }
 
+        // ══════════════════════════════════════════════════════════
+        // ESSAY — Debounce simpan ke localStorage
+        // ══════════════════════════════════════════════════════════
+        let essayTimers = {};
         function saveEssayDebounced(qid) {
             clearTimeout(essayTimers[qid]);
-            essayTimers[qid] = setTimeout(()=>{
+            essayTimers[qid] = setTimeout(() => {
                 const val = document.getElementById('essay-'+qid).value;
-                saveAnswer(qid, null, val);
-            }, 1500);
-        }
-
-        function saveAnswer(qid, oid, essay) {
-            const body = { question_id: qid };
-            if(oid) body.option_id = oid;
-            if(essay !== null) body.essay_answer = essay;
-
-            const statusEl = document.getElementById('save-status-'+qid);
-            statusEl.textContent = 'Menyimpan...';
-            statusEl.className = 'save-indicator';
-
-            fetch(SAVE_URL, {
-                method:'POST',
-                headers:{'Content-Type':'application/json','X-CSRF-TOKEN':CSRF,'Accept':'application/json'},
-                body:JSON.stringify(body)
-            }).then(r=>r.json()).then(d=>{
-                if(d.saved) {
-                    answeredSet.add(qid);
-                    document.getElementById('qbtn-'+currentQ).classList.add('answered');
-                    updateNav();
-                    statusEl.textContent = '✓ Jawaban tersimpan otomatis';
+                LS.saveAnswer(qid, null, val);
+                const qIdx = questionIds.indexOf(qid);
+                if (qIdx >= 0 && val.trim().length > 0) {
+                    document.getElementById('qbtn-'+qIdx).classList.add('answered');
+                }
+                updateNav();
+                const statusEl = document.getElementById('save-status-'+qid);
+                if (statusEl) {
+                    statusEl.textContent = '✓ Esai tersimpan lokal';
                     statusEl.className = 'save-indicator saved';
                 }
-            }).catch(()=>{
-                statusEl.textContent = '✗ Gagal menyimpan, cek koneksi Anda';
-                statusEl.className = 'save-indicator';
-                statusEl.style.color = '#dc2626';
-            });
+            }, 1000);
         }
 
-        function updateNav() {
-            document.getElementById('answeredCount').textContent = answeredSet.size;
-            document.getElementById('unansweredCount').textContent = totalQ - answeredSet.size;
-        }
+        // ══════════════════════════════════════════════════════════
+        // SYNC KE SERVER — Bulk upsert, 1 request = semua jawaban
+        // ══════════════════════════════════════════════════════════
+        function syncNow(showStatus = false) {
+            const answers = LS.toArray();
+            if (answers.length === 0) return Promise.resolve({ synced: 0 });
+            if (isSyncing) return Promise.resolve({ syncing: true });
 
-        function confirmSubmit() {
-            const unanswered = totalQ - answeredSet.size;
-            let msg = '<div style="text-align:left;line-height:1.6;font-size:14px;color:var(--color-text-secondary);">Apakah Anda yakin ingin mengumpulkan ujian? <b>Anda tidak bisa mengubah jawaban lagi setelah ini.</b></div>';
-            if(unanswered > 0) {
-                msg = `<div style="text-align:left;line-height:1.6;font-size:14px;color:var(--color-text-secondary);"><div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:12px;color:#dc2626;margin-bottom:12px;"><b>⚠️ Peringatan!</b><br>Masih ada <b>${unanswered} soal yang BELUM dijawab</b>.</div>Apakah Anda yakin ingin mengumpulkan ujian sekarang?</div>`;
-            }
-            showConfirm('Konfirmasi Kumpul', msg, unanswered > 0 ? 'danger' : 'info').then(res => {
-                if(res) document.getElementById('submitForm').submit();
-            });
-        }
+            isSyncing = true;
+            if (showStatus) setSyncBadge('syncing');
 
-        /**
-         * ══════════════════════════════════════════════════════════
-         * VIOLATION SYSTEM (with debounce to prevent multi-count)
-         * ══════════════════════════════════════════════════════════
-         * 
-         * BUG FIX: Saat peserta buka tab baru, 3 event browser 
-         * terpicu sekaligus: visibilitychange, blur, fullscreenchange.
-         * Tanpa debounce, 1 aksi = 3 pelanggaran tercatat.
-         * 
-         * Solusi: "focus-loss" events (tab_switch, window_blur, 
-         * fullscreen_exit) di-group dengan cooldown 3 detik.
-         * Event lain (copy, paste, dll) tetap langsung tercatat.
-         */
-        
-        @if($session->round->event->getSetting('anti_cheat_enabled', true))
-        // Track focus-loss cooldown
-        let lastFocusLossTime = 0;
-        const FOCUS_LOSS_COOLDOWN_MS = 3000; // 3 seconds
-        const FOCUS_LOSS_TYPES = ['tab_switch', 'window_blur', 'fullscreen_exit'];
-
-        // Prevent duplicate sends while a request is in-flight
-        let violationInFlight = false;
-
-        function reportViolation(type) {
-            // Debounce focus-loss events
-            if (FOCUS_LOSS_TYPES.includes(type)) {
-                const now = Date.now();
-                if (now - lastFocusLossTime < FOCUS_LOSS_COOLDOWN_MS) {
-                    return; // Skip
-                }
-                lastFocusLossTime = now;
-                type = 'tab_switch';
-            }
-
-            if (violationInFlight) return;
-            violationInFlight = true;
-
-            fetch(VIOLATION_URL, {
+            return fetch(SYNC_URL, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': CSRF,
                     'Accept': 'application/json'
                 },
-                body: JSON.stringify({ type: type })
+                body: JSON.stringify({ answers })
             })
             .then(r => r.json())
             .then(data => {
-                if(data.status === 'success') {
+                if (data.synced >= 0) {
+                    setSyncBadge('ok', data.synced_at);
+                }
+                return data;
+            })
+            .catch(err => {
+                setSyncBadge('error');
+                console.warn('Sync gagal (akan dicoba lagi):', err);
+                return { error: true };
+            })
+            .finally(() => { isSyncing = false; });
+        }
+
+        function setSyncBadge(state, time) {
+            const el = document.getElementById('syncBadge');
+            if (!el) return;
+            if (state === 'syncing') {
+                el.innerHTML = '<i class="fas fa-sync fa-spin"></i> Menyinkron...';
+                el.style.color = '#f59e0b';
+            } else if (state === 'ok') {
+                el.innerHTML = `<i class="fas fa-cloud-upload-alt"></i> Tersimpan ${time||''}`;
+                el.style.color = '#10b981';
+            } else {
+                el.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Cek koneksi';
+                el.style.color = '#dc2626';
+            }
+        }
+
+        // Periodic sync tiap 60 detik
+        syncTimer = setInterval(() => syncNow(true), SYNC_INTERVAL_MS);
+
+        // Sync saat tab tidak aktif (visibilitychange) untuk keamanan
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) syncNow();
+        });
+
+        // ══════════════════════════════════════════════════════════
+        // NAVIGASI COUNTER
+        // ══════════════════════════════════════════════════════════
+        function updateNav() {
+            const answered = getAnsweredSet().size;
+            document.getElementById('answeredCount').textContent = answered;
+            document.getElementById('unansweredCount').textContent = totalQ - answered;
+        }
+        updateNav(); // init
+
+        // ══════════════════════════════════════════════════════════
+        // SUBMIT — sync dulu, baru submit form
+        // ══════════════════════════════════════════════════════════
+        function confirmSubmit() {
+            const unanswered = totalQ - getAnsweredSet().size;
+            let msg = '<div style="text-align:left;line-height:1.6;font-size:14px;color:var(--color-text-secondary);">Apakah Anda yakin ingin mengumpulkan ujian? <b>Anda tidak bisa mengubah jawaban lagi setelah ini.</b></div>';
+            if (unanswered > 0) {
+                msg = `<div style="text-align:left;line-height:1.6;font-size:14px;color:var(--color-text-secondary);"><div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:12px;color:#dc2626;margin-bottom:12px;"><b>⚠️ Peringatan!</b><br>Masih ada <b>${unanswered} soal yang BELUM dijawab</b>.</div>Apakah Anda yakin ingin mengumpulkan ujian sekarang?</div>`;
+            }
+            showConfirm('Konfirmasi Kumpul', msg, unanswered > 0 ? 'danger' : 'info').then(res => {
+                if (!res) return;
+                // Sync semua jawaban dulu sebelum submit
+                setSyncBadge('syncing');
+                syncNow().finally(() => {
+                    LS.clear(); // bersihkan localStorage setelah berhasil submit
+                    document.getElementById('submitForm').submit();
+                });
+            });
+        }
+
+        /**
+         * ══════════════════════════════════════════════════════════
+         * VIOLATION SYSTEM
+         * ══════════════════════════════════════════════════════════
+         */
+        @if($session->round->event->getSetting('anti_cheat_enabled', true))
+        let lastFocusLossTime = 0;
+        const FOCUS_LOSS_COOLDOWN_MS = 3000;
+        const FOCUS_LOSS_TYPES = ['tab_switch', 'window_blur', 'fullscreen_exit'];
+        let violationInFlight = false;
+
+        function reportViolation(type) {
+            if (FOCUS_LOSS_TYPES.includes(type)) {
+                const now = Date.now();
+                if (now - lastFocusLossTime < FOCUS_LOSS_COOLDOWN_MS) return;
+                lastFocusLossTime = now;
+                type = 'tab_switch';
+            }
+            if (violationInFlight) return;
+            violationInFlight = true;
+
+            fetch(VIOLATION_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
+                body: JSON.stringify({ type })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'success') {
                     document.getElementById('vCount').innerText = data.violation_count;
-                    
                     const audio = document.getElementById('warningSound');
-                    if(audio) audio.play().catch(e=>console.log("Audio play failed:", e));
-
-                    if(typeof showAlert === 'function') {
-                        showAlert('⚠️ Peringatan Pelanggaran!', `Aktivitas mencurigakan terdeteksi (${data.violation_count}/${data.max_violations}). Jika melewati batas, ujian akan otomatis diakhiri.`, 'warning');
-                    } else {
-                        alert(`PERINGATAN! Aktivitas mencurigakan terdeteksi. Pelanggaran ke-${data.violation_count}`);
+                    if (audio) audio.play().catch(() => {});
+                    if (typeof showAlert === 'function') {
+                        showAlert('⚠️ Pelanggaran!', `Aktivitas mencurigakan (${data.violation_count}/${data.max_violations}). Jika melewati batas, ujian otomatis diakhiri.`, 'warning');
                     }
-
-                    if(data.action === 'auto_submitted') {
-                        window.location.href = "{{ route('peserta.result', $session->id) }}";
+                    if (data.action === 'auto_submitted') {
+                        syncNow().finally(() => { window.location.href = "{{ route('peserta.result', $session->id) }}"; });
                     }
                 }
             })
             .catch(err => console.error('Violation Error:', err))
-            .finally(() => {
-                setTimeout(() => {
-                    violationInFlight = false;
-                }, 1500);
-            });
+            .finally(() => { setTimeout(() => { violationInFlight = false; }, 1500); });
         }
 
-        document.addEventListener('visibilitychange', ()=>{ if(document.hidden) reportViolation('tab_switch'); });
-        document.addEventListener('fullscreenchange', ()=>{
-            if(!document.fullscreenElement) reportViolation('fullscreen_exit');
-        });
-
-        // ─── Other violation events (each fires independently) ───
-        document.addEventListener('copy', e=>{ e.preventDefault(); reportViolation('copy_attempt'); });
-        document.addEventListener('paste', e=>{ e.preventDefault(); reportViolation('paste_attempt'); });
-        document.addEventListener('contextmenu', e=>{ e.preventDefault(); reportViolation('right_click'); });
-
-        document.addEventListener('keydown', e=>{
-            if((e.ctrlKey || e.metaKey) && ['c','v','x','p','s','u'].includes(e.key.toLowerCase())){
+        document.addEventListener('visibilitychange', () => { if (document.hidden) reportViolation('tab_switch'); });
+        document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) reportViolation('fullscreen_exit'); });
+        document.addEventListener('copy', e => { e.preventDefault(); reportViolation('copy_attempt'); });
+        document.addEventListener('paste', e => { e.preventDefault(); reportViolation('paste_attempt'); });
+        document.addEventListener('contextmenu', e => { e.preventDefault(); reportViolation('right_click'); });
+        document.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && ['c','v','x','p','s','u'].includes(e.key.toLowerCase())) {
                 e.preventDefault(); reportViolation('keyboard_shortcut');
             }
-            if(e.key === 'F12'){
-                e.preventDefault(); reportViolation('keyboard_shortcut');
-            }
+            if (e.key === 'F12') { e.preventDefault(); reportViolation('keyboard_shortcut'); }
         });
         @else
-        console.log("Anti-cheat detector is disabled for this event.");
+        console.log("Anti-cheat disabled for this event.");
         @endif
 
-        // ─── Fullscreen on load ───
-        document.addEventListener('DOMContentLoaded', ()=>{
-            if(document.documentElement.requestFullscreen) {
-                document.documentElement.requestFullscreen().catch(()=>{});
+        // Fullscreen on load
+        document.addEventListener('DOMContentLoaded', () => {
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen().catch(() => {});
             }
+            updateNav();
         });
     </script>
     <x-modal-confirm />

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\ScoreExamJob;
 use App\Models\{ExamSession, ExamQuestion, Round, Participant, Question, Option, Answer};
 use Illuminate\Support\{Str, Collection};
 use Illuminate\Support\Facades\DB;
@@ -35,18 +36,19 @@ class ExamService
             // Buat session
             $session = ExamSession::create([
                 'participant_id' => $participant->id,
-                'round_id' => $round->id,
-                'token' => Str::random(64),
-                'started_at' => now(),
-                'status' => 'ongoing',
-                'ip_address' => request()->ip(),
-                'user_agent' => request()->userAgent(),
+                'round_id'       => $round->id,
+                'token'          => Str::random(64),
+                'started_at'     => now(),
+                'status'         => 'ongoing',
+                'ip_address'     => request()->ip(),
+                'user_agent'     => request()->userAgent(),
             ]);
 
             // Ambil soal dari bank yang terhubung
             $questions = $this->getRandomizedQuestions($round);
 
-            // Buat exam_questions
+            // Bulk insert exam_questions (1 query, bukan N queries)
+            $examQuestionsData = [];
             foreach ($questions as $order => $question) {
                 $shuffledOptions = null;
                 if ($question->isMultipleChoice() && $round->randomize_options) {
@@ -55,12 +57,18 @@ class ExamService
                     $shuffledOptions = $question->options->pluck('id')->toArray();
                 }
 
-                ExamQuestion::create([
-                    'session_id' => $session->id,
-                    'question_id' => $question->id,
-                    'display_order' => $order + 1,
-                    'shuffled_options' => $shuffledOptions,
-                ]);
+                $examQuestionsData[] = [
+                    'session_id'       => $session->id,
+                    'question_id'      => $question->id,
+                    'display_order'    => $order + 1,
+                    'shuffled_options' => $shuffledOptions ? json_encode($shuffledOptions) : null,
+                    'created_at'       => now(),
+                    'updated_at'       => now(),
+                ];
+            }
+
+            if (!empty($examQuestionsData)) {
+                DB::table('exam_questions')->insert($examQuestionsData);
             }
 
             $session->update(['unanswered_count' => count($questions)]);
@@ -90,21 +98,93 @@ class ExamService
     }
 
     /**
-     * Simpan jawaban (auto-save).
+     * ════════════════════════════════════════════════
+     * BULK SAVE — endpoint /sync
+     * Semua jawaban disimpan dalam 1 DB upsert query.
+     * Jauh lebih efisien dari saveAnswer() per-klik.
+     * ════════════════════════════════════════════════
+     */
+    public function bulkSaveAnswers(ExamSession $session, array $answers): int
+    {
+        if (empty($answers)) return 0;
+
+        $now = now();
+
+        // Preload semua soal & opsi (2 query total, bukan N×2)
+        $questionIds = array_values(array_filter(array_column($answers, 'question_id')));
+        $optionIds   = array_values(array_filter(array_column($answers, 'option_id')));
+
+        $questions = Question::whereIn('id', $questionIds)->with('options')->get()->keyBy('id');
+        $options   = $optionIds
+            ? Option::whereIn('id', $optionIds)->get()->keyBy('id')
+            : collect();
+
+        $upsertData = [];
+
+        foreach ($answers as $ans) {
+            $qId = $ans['question_id'] ?? null;
+            if (!$qId || !$questions->has($qId)) continue;
+
+            $question = $questions->get($qId);
+
+            $row = [
+                'session_id'         => $session->id,
+                'question_id'        => $qId,
+                'answered_at'        => $now,
+                'selected_option_id' => null,
+                'is_correct'         => null,
+                'score'              => null,
+                'essay_answer'       => null,
+                'essay_status'       => null,
+                'created_at'         => $now,
+                'updated_at'         => $now,
+            ];
+
+            if ($question->isMultipleChoice() && !empty($ans['option_id'])) {
+                $opt = $options->get($ans['option_id']);
+                if ($opt) {
+                    $row['selected_option_id'] = $opt->id;
+                    $row['is_correct']          = $opt->is_correct;
+                    $row['score']               = $opt->is_correct
+                        ? $question->score
+                        : -$question->negative_score;
+                }
+            } elseif ($question->isEssay() && isset($ans['essay_answer']) && $ans['essay_answer'] !== null) {
+                $row['essay_answer'] = $ans['essay_answer'];
+                $row['essay_status'] = 'pending';
+            } else {
+                continue; // skip jika tidak ada data valid
+            }
+
+            $upsertData[] = $row;
+        }
+
+        if (empty($upsertData)) return 0;
+
+        // 1 query untuk seluruh jawaban
+        DB::table('answers')->upsert(
+            $upsertData,
+            ['session_id', 'question_id'],
+            ['selected_option_id', 'is_correct', 'score', 'essay_answer', 'essay_status', 'answered_at', 'updated_at']
+        );
+
+        return count($upsertData);
+    }
+
+    /**
+     * Simpan 1 jawaban individual (fallback / essay debounce).
      */
     public function saveAnswer(ExamSession $session, int $questionId, ?int $optionId = null, ?string $essayAnswer = null): Answer
     {
         $question = Question::findOrFail($questionId);
 
-        $data = [
-            'answered_at' => now(),
-        ];
+        $data = ['answered_at' => now()];
 
         if ($question->isMultipleChoice() && $optionId) {
             $option = Option::findOrFail($optionId);
             $data['selected_option_id'] = $optionId;
-            $data['is_correct'] = $option->is_correct;
-            $data['score'] = $option->is_correct ? $question->score : -$question->negative_score;
+            $data['is_correct']         = $option->is_correct;
+            $data['score']              = $option->is_correct ? $question->score : -$question->negative_score;
         } elseif ($question->isEssay()) {
             $data['essay_answer'] = $essayAnswer;
             $data['essay_status'] = 'pending';
@@ -117,7 +197,11 @@ class ExamService
     }
 
     /**
-     * Submit ujian (manual atau auto).
+     * ════════════════════════════════════════════════
+     * SUBMIT — ASYNC (instant response ~10ms)
+     * Scoring dilempar ke ScoreExamJob di background.
+     * Peserta tidak perlu menunggu kalkulasi nilai.
+     * ════════════════════════════════════════════════
      */
     public function submitExam(ExamSession $session, bool $autoSubmit = false): ExamSession
     {
@@ -125,35 +209,18 @@ class ExamService
             return $session;
         }
 
-        return DB::transaction(function () use ($session, $autoSubmit) {
-            // Hitung skor PG
-            $scoreCalculator = new ScoreCalculatorService();
-            $scores = $scoreCalculator->calculatePGScore($session);
-
-            $hasEssay = $session->examQuestions()
-                ->whereHas('question', fn($q) => $q->where('type', 'essay'))
-                ->exists();
-
+        // Tandai submitted — langsung, tanpa kalkulasi
+        DB::transaction(function () use ($session, $autoSubmit) {
             $session->update([
-                'submitted_at' => now(),
-                'status' => $autoSubmit ? 'auto_submitted' : 'submitted',
-                'score_pg' => $scores['score_pg'],
-                'correct_count' => $scores['correct_count'],
-                'wrong_count' => $scores['wrong_count'],
-                'unanswered_count' => $scores['unanswered_count'],
-                'total_score' => $scores['score_pg'], // Sementara, tunggu esai
-                'result_status' => $hasEssay ? 'essay_pending' : 'pg_scored',
+                'submitted_at'  => now(),
+                'status'        => $autoSubmit ? 'auto_submitted' : 'submitted',
+                'result_status' => 'pg_scored', // job akan update ke 'final'
             ]);
-
-            // Jika tidak ada esai, langsung finalize
-            if (!$hasEssay) {
-                $session->update([
-                    'result_status' => 'final',
-                    'result_published_at' => now(),
-                ]);
-            }
-
-            return $session->fresh();
         });
+
+        // Dispatch scoring ke queue background
+        ScoreExamJob::dispatch($session->id);
+
+        return $session->fresh();
     }
 }

@@ -395,9 +395,9 @@
                                 @php
                                     $requireAvatar = $event->organizer && $event->organizer->require_participant_avatar;
                                 @endphp
-                                <form method="POST" action="{{ route('peserta.exam.start', $round) }}" onsubmit="confirmStart(event, this, {{ $requireAvatar ? 'true' : 'false' }}, {{ $hasAvatar ? 'true' : 'false' }})">
+                                <form method="POST" action="{{ route('peserta.exam.start', $round) }}" id="startForm-{{ $round->id }}" onsubmit="startWithJitter(event, this, {{ $requireAvatar ? 'true' : 'false' }}, {{ $hasAvatar ? 'true' : 'false' }})">
                                     @csrf
-                                    <button type="submit" class="btn btn-primary btn-sm" style="font-weight:700;">
+                                    <button type="submit" class="btn btn-primary btn-sm" id="startBtn-{{ $round->id }}" style="font-weight:700;">
                                         <i class="fas fa-play-circle"></i> Mulai Ujian
                                     </button>
                                 </form>
@@ -547,7 +547,7 @@ document.querySelectorAll('[data-time]').forEach(el => {
     setInterval(tick, 1000);
 });
 
-function confirmStart(e, form, requireAvatar, hasAvatar) {
+function startWithJitter(e, form, requireAvatar, hasAvatar) {
     e.preventDefault();
 
     if (requireAvatar && !hasAvatar) {
@@ -575,10 +575,42 @@ function confirmStart(e, form, requireAvatar, hasAvatar) {
         @endif
         Pastikan koneksi internet stabil!
     </div>`;
+
     showConfirm('Konfirmasi Ujian', msg, 'warning').then(res => {
-        if(res) form.submit();
+        if (!res) return;
+
+        // ══════════════════════════════════════════════════
+        // RANDOM JITTER: Tunda 2-12 detik secara acak
+        // Mencegah 250 peserta hit server di detik yang sama
+        // ══════════════════════════════════════════════════
+        const jitterSec = Math.floor(Math.random() * 11) + 2; // 2–12 detik
+        const btn = form.querySelector('button[type="submit"]');
+        let countdown = jitterSec;
+
+        if (btn) {
+            btn.disabled = true;
+            btn.style.opacity = '0.7';
+            btn.style.cursor = 'not-allowed';
+        }
+
+        // Tampilkan countdown visual
+        const countdownInterval = setInterval(() => {
+            if (btn) {
+                btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Menyambung (${countdown}s)...`;
+            }
+            countdown--;
+            if (countdown < 0) {
+                clearInterval(countdownInterval);
+                form.submit();
+            }
+        }, 1000);
+
+        if (btn) {
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Menyambung (${jitterSec}s)...`;
+        }
     });
 }
+
 
 // Auto-refresh leaderboard widgets every 30s
 @foreach($participants as $p)

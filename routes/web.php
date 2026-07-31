@@ -304,6 +304,7 @@ Route::middleware(['auth', 'participant'])->prefix('peserta')->name('peserta.')-
     Route::post('/exam/{round}/start', [Participant\ExamController::class, 'start'])->name('exam.start');
     Route::get('/exam/{token}', [Participant\ExamController::class, 'show'])->name('exam.show');
     Route::post('/exam/{token}/save', [Participant\ExamController::class, 'saveAnswer'])->name('exam.save');
+    Route::post('/exam/{token}/sync', [Participant\ExamController::class, 'syncAnswers'])->name('exam.sync');
     Route::post('/exam/{token}/submit', [Participant\ExamController::class, 'submit'])->name('exam.submit');
     Route::post('/exam/{token}/violation', [Participant\ExamController::class, 'violation'])->name('exam.violation');
     Route::get('/exam/{session}/thankyou', [Participant\ExamController::class, 'thankyou'])->name('exam.thankyou');
