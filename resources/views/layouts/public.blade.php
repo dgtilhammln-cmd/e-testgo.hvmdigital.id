@@ -230,6 +230,10 @@
         color: #fff; padding: 80px 40px 20px; font-family: 'Montserrat', sans-serif; position: relative; overflow: hidden;
         margin-top: 60px;
     }
+    /* Hide footer in PWA standalone mode */
+    @media (display-mode: standalone) {
+        .main-footer { display: none !important; }
+    }
     .main-footer::before {
         content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
         background: rgba(255,255,255,0.2);

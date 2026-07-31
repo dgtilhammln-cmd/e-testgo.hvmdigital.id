@@ -875,8 +875,12 @@
                         @if(!empty($p2['avatar_url']))<img src="{{ $p2['avatar_url'] }}" alt="">@else<div class="initial">{{ strtoupper(substr($p2['name'], 0, 1)) }}</div>@endif
                     </div>
                     <div class="pod-name">{{ $p2['name'] }}</div>
-                    <div class="pod-score">{{ number_format($p2['total_score'], 1) }}</div>
-                    <div class="pod-label">Poin</div>
+                    @if($p2['has_submitted'] ?? true)
+                        <div class="pod-score">{{ number_format($p2['total_score'], 1) }}</div>
+                        <div class="pod-label">Poin</div>
+                    @else
+                        <div class="pod-score" style="font-size:16px; color:#94a3b8; font-weight:600;">Belum Ujian</div>
+                    @endif
                 </div>
                 <div class="pod-card pod-1" onclick='showIdCard({name:`{{ addslashes($p1["name"]) }}`, institution:`{{ addslashes($p1["institution"]) }}`, major:`{{ addslashes($p1["major"]) }}`, rank:1, avatar_url:`{{ $p1["avatar_url"] ?? "" }}`})'>
                     <div style="font-size:20px;margin-bottom:6px;"><i class="fas fa-crown" style="color:#fbbf24;"></i></div>
@@ -884,8 +888,12 @@
                         @if(!empty($p1['avatar_url']))<img src="{{ $p1['avatar_url'] }}" alt="">@else<div class="initial">{{ strtoupper(substr($p1['name'], 0, 1)) }}</div>@endif
                     </div>
                     <div class="pod-name" style="font-size:14px;">{{ $p1['name'] }}</div>
-                    <div class="pod-score" style="font-size:26px;">{{ number_format($p1['total_score'], 1) }}</div>
-                    <div class="pod-label">Poin</div>
+                    @if($p1['has_submitted'] ?? true)
+                        <div class="pod-score" style="font-size:26px;">{{ number_format($p1['total_score'], 1) }}</div>
+                        <div class="pod-label">Poin</div>
+                    @else
+                        <div class="pod-score" style="font-size:16px; color:#94a3b8; font-weight:600; margin-top:10px;">Belum Ujian</div>
+                    @endif
                 </div>
                 <div class="pod-card pod-3" onclick='showIdCard({name:`{{ addslashes($p3["name"]) }}`, institution:`{{ addslashes($p3["institution"]) }}`, major:`{{ addslashes($p3["major"]) }}`, rank:3, avatar_url:`{{ $p3["avatar_url"] ?? "" }}`})'>
                     <div class="pod-rank">3</div>
@@ -893,8 +901,12 @@
                         @if(!empty($p3['avatar_url']))<img src="{{ $p3['avatar_url'] }}" alt="">@else<div class="initial">{{ strtoupper(substr($p3['name'], 0, 1)) }}</div>@endif
                     </div>
                     <div class="pod-name">{{ $p3['name'] }}</div>
-                    <div class="pod-score">{{ number_format($p3['total_score'], 1) }}</div>
-                    <div class="pod-label">Poin</div>
+                    @if($p3['has_submitted'] ?? true)
+                        <div class="pod-score">{{ number_format($p3['total_score'], 1) }}</div>
+                        <div class="pod-label">Poin</div>
+                    @else
+                        <div class="pod-score" style="font-size:16px; color:#94a3b8; font-weight:600;">Belum Ujian</div>
+                    @endif
                 </div>
             </div>
             @endif
@@ -921,8 +933,13 @@
                             <div class="lb-sub">{{ $row['institution'] }}@if($row['grade'] !== '—') · {{ $row['grade'] }}@endif</div>
                         </div>
                         <div class="lb-score {{ $scoreClass }}">
-                            <div class="lb-pts">{{ number_format($row['total_score'], 1) }}</div>
-                            <div class="lb-pts-label">Poin</div>
+                            @if($row['has_submitted'] ?? true)
+                                <div class="lb-pts">{{ number_format($row['total_score'], 1) }}</div>
+                                <div class="lb-pts-label">Poin</div>
+                            @else
+                                <div class="lb-pts" style="font-size: 14px; font-weight: 600; color: #94a3b8;">Belum</div>
+                                <div class="lb-pts-label" style="color: #94a3b8;">Ujian</div>
+                            @endif
                         </div>
                     </div>
                     @endforeach
@@ -977,9 +994,11 @@ function refreshLeaderboard() {
 if (leaderboardMode !== 'per_round') {
     const list = document.getElementById('lb-list');
     if (list) {
-        @foreach($leaderboard ?? [] as $i => $row)
-        list.innerHTML += renderLbRow({{ json_encode($row) }}, {{ $i + 1 }});
-        @endforeach
+        @if((!isset($mode) || $mode !== 'per_round') && isset($leaderboard))
+            @foreach($leaderboard as $i => $row)
+            list.innerHTML += renderLbRow({!! json_encode($row) !!}, {{ $i + 1 }});
+            @endforeach
+        @endif
     }
     const el = document.getElementById('lb-updated');
     if(el) el.textContent = 'Diperbarui: {{ now()->format("H:i:s") }}';

@@ -278,19 +278,17 @@ class Event extends Model
     }
 
     /**
-     * Hitung leaderboard per babak
+     * Hitung leaderboard per babak (tampilkan semua peserta, nilai 0 jika belum ujian)
      */
     public function getLeaderboardByRound(int $limit = 100): \Illuminate\Support\Collection
     {
         return $this->rounds()->get()->map(function ($round) use ($limit) {
+            // Ambil semua peserta event
             $participants = Participant::where('event_id', $this->id)
-                ->whereHas('examSessions', function ($q) use ($round) {
+                ->with(['user', 'examSessions' => function ($q) use ($round) {
                     $q->where('round_id', $round->id)
                       ->whereIn('status', ['submitted', 'auto_submitted'])
                       ->whereIn('result_status', ['pg_scored', 'essay_pending', 'final']);
-                })
-                ->with(['user', 'examSessions' => function ($q) use ($round) {
-                    $q->where('round_id', $round->id);
                 }])
                 ->get()
                 ->map(function ($p) {
@@ -304,16 +302,17 @@ class Event extends Model
                         'major'          => $p->major ?? null,
                         'code'           => $p->participant_code,
                         'status'         => $p->status,
-                        'total_score'    => $session ? round($session->total_score, 1) : 0,
-                        'rounds_done'    => 1,
+                        'total_score'    => $session ? round($session->total_score, 1) : null,
+                        'rounds_done'    => $session ? 1 : 0,
+                        'has_submitted'  => $session !== null,
                     ];
                 })
-                ->sortByDesc('total_score')
+                ->sortByDesc(fn ($r) => $r['total_score'] ?? -1)
                 ->values()
                 ->take($limit);
 
             return [
-                'round_id' => $round->id,
+                'round_id'   => $round->id,
                 'round_name' => $round->name,
                 'leaderboard' => $participants
             ];

@@ -63,7 +63,7 @@ class ParticipantController extends Controller
             $headerMap = [
                 'participant_id' => $this->findHeaderIndex($header, ['participant_id', 'id_peserta', 'id peserta', 'no_peserta', 'kode_peserta']),
                 'name' => $this->findHeaderIndex($header, ['name', 'nama', 'nama_peserta', 'nama peserta']),
-                'access_code' => $this->findHeaderIndex($header, ['access_code', 'kode_akses', 'kode akses', 'password']),
+                'access_code' => $this->findHeaderIndex($header, ['access_code', 'acces_code', 'kode_akses', 'kode akses', 'password', 'kode akses', 'accesscode']),
                 'wa_number' => $this->findHeaderIndex($header, ['wa_number', 'no_wa', 'no wa', 'whatsapp', 'nomor_wa', 'nomor wa', 'phone', 'telepon']),
                 'institution' => $this->findHeaderIndex($header, ['institution', 'institusi', 'asal', 'sekolah', 'universitas']),
                 'grade' => $this->findHeaderIndex($header, ['grade', 'kelas', 'tingkat', 'angkatan']),
