@@ -104,6 +104,32 @@
     .rh-motivasi { font-size: 11px; }
     .grid-2-result { grid-template-columns: 1fr !important; }
 }
+
+/* ═══ DOWNLOAD BUTTON ═══ */
+.rh-dl-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 24px; border-radius: 100px;
+    background: linear-gradient(135deg,#15803d,#1db349);
+    color: #fff; font-size: 13px; font-weight: 700;
+    border: none; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(21,128,61,.35);
+    transition: transform .15s, box-shadow .15s;
+    text-decoration: none;
+    margin: 0 auto 24px; display: flex; width: fit-content;
+}
+.rh-dl-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(21,128,61,.4); }
+.rh-dl-btn:active { transform: translateY(0); }
+.rh-dl-btn.loading { opacity: .75; cursor: wait; }
+
+/* ═══ HIDDEN SHARE CARD (for html2canvas) ═══ */
+#rhShareCard {
+    position: fixed; left: -9999px; top: 0; z-index: -1;
+    width: 640px; height: 360px;
+    background: linear-gradient(145deg, #15803d 0%, #1db349 45%, #84cc16 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    overflow: hidden; font-family: 'Inter', sans-serif;
+}
 </style>
 @endpush
 
@@ -207,6 +233,69 @@
     <a href="https://hvmdigital.id" target="_blank" rel="noopener" class="rh-watermark">
         Powered by <strong>hvmdigital.id</strong> &middot; Platform Ujian Online Terpercaya
     </a>
+</div>
+
+{{-- ══════════ DOWNLOAD BUTTON ══════════ --}}
+<div style="text-align:center;margin-bottom:20px;">
+    <button class="rh-dl-btn" id="rhDlBtn" onclick="downloadCard()">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+        </svg>
+        Unduh Kartu Hasil
+    </button>
+</div>
+
+{{-- ══════════ SHARE CARD (hidden, for capture) ══════════ --}}
+<div id="rhShareCard">
+    {{-- bg deco --}}
+    <div style="position:absolute;top:-50px;right:-50px;width:200px;height:200px;background:rgba(255,255,255,.07);border-radius:50%;"></div>
+    <div style="position:absolute;bottom:-70px;left:-30px;width:240px;height:240px;background:rgba(255,255,255,.05);border-radius:50%;"></div>
+    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 75% 15%, rgba(255,255,255,.12) 0%, transparent 55%);"></div>
+
+    {{-- Event & Round --}}
+    <p style="position:relative;font-size:10px;color:rgba(255,255,255,.65);font-weight:700;letter-spacing:3px;margin:0 0 2px;">BABAK</p>
+    <p style="position:relative;font-size:17px;font-weight:900;color:#fff;margin:0 0 2px;">{{ $session->round->name }}</p>
+    <p style="position:relative;font-size:11px;color:rgba(255,255,255,.65);margin:0 0 18px;">{{ $session->round->event->name }}</p>
+
+    {{-- Gauge SVG (static, at final position) --}}
+    @php
+        $sharePct    = min(100, max(0, (float)$session->total_score / 100 * 100));
+        $shareCirc   = round(M_PI * 72, 3);
+        $shareOffset = round($shareCirc * (1 - $sharePct / 100), 3);
+    @endphp
+    <div style="position:relative;width:175px;height:95px;margin:0 auto 10px;">
+        <svg width="175" height="95" viewBox="0 0 175 95" style="overflow:visible;">
+            <path fill="none" stroke="rgba(255,255,255,.2)" stroke-width="14" stroke-linecap="round"
+                  stroke-dasharray="{{ $shareCirc }}" stroke-dashoffset="0"
+                  d="M 15,91 A 72,72 0 0,1 160,91"/>
+            <path fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"
+                  stroke-dasharray="{{ $shareCirc }}" stroke-dashoffset="{{ $shareOffset }}"
+                  d="M 15,91 A 72,72 0 0,1 160,91"
+                  style="filter:drop-shadow(0 0 5px rgba(255,255,255,.5))"/>
+            <text x="13" y="91" fill="rgba(255,255,255,.5)" font-size="8" text-anchor="middle">0</text>
+            <text x="87" y="18" fill="rgba(255,255,255,.5)" font-size="8" text-anchor="middle">50</text>
+            <text x="162" y="91" fill="rgba(255,255,255,.5)" font-size="8" text-anchor="middle">100</text>
+        </svg>
+        {{-- Needle at final angle --}}
+        @php $shareNeedleDeg = -90 + ($sharePct / 100 * 180); @endphp
+        <div style="position:absolute;bottom:0;left:50%;width:3px;height:65px;background:linear-gradient(to top,rgba(255,255,255,.9),rgba(255,255,255,.2));border-radius:2px;transform-origin:bottom center;transform:translateX(-50%) rotate({{ $shareNeedleDeg }}deg);"></div>
+        <div style="position:absolute;bottom:-6px;left:50%;width:14px;height:14px;background:#fff;border-radius:50%;transform:translateX(-50%);"></div>
+    </div>
+
+    {{-- Score & Name --}}
+    <p style="position:relative;font-size:9px;color:rgba(255,255,255,.7);font-weight:700;letter-spacing:3px;margin:0 0 2px;">TOTAL SKOR</p>
+    <p style="position:relative;font-size:58px;font-weight:900;color:#fff;line-height:1;letter-spacing:-2px;margin:0 0 6px;text-shadow:0 4px 16px rgba(0,0,0,.12);">{{ number_format($session->total_score, 1) }}</p>
+    <p style="position:relative;font-size:14px;font-weight:800;color:#fff;margin:0 0 2px;">{{ $verdict }}</p>
+    <p style="position:relative;font-size:10px;color:rgba(255,255,255,.7);margin:0 0 14px;max-width:320px;text-align:center;line-height:1.5;">{{ $sub }}</p>
+
+    {{-- Peserta name --}}
+    <div style="position:relative;display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:100px;padding:6px 16px;font-size:11px;font-weight:700;color:#fff;margin-bottom:10px;">
+        <svg width="11" height="11" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+        {{ $session->participant->user->name ?? 'Peserta' }}
+    </div>
+
+    {{-- Watermark --}}
+    <p style="position:absolute;bottom:12px;right:18px;font-size:9px;color:rgba(255,255,255,.5);font-weight:600;margin:0;">hvmdigital.id</p>
 </div>
 
 {{-- ══════════ DETAIL CARDS ══════════ --}}
@@ -386,7 +475,48 @@
         }
     }, 350);
 })();
+
+/* ════ DOWNLOAD CARD as JPG ════ */
+function downloadCard() {
+    var btn = document.getElementById('rhDlBtn');
+    btn.classList.add('loading');
+    btn.innerHTML = '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Memproses...';
+
+    var card = document.getElementById('rhShareCard');
+    // Temporarily make visible for capture
+    card.style.left = '-9999px';
+    card.style.position = 'fixed';
+    card.style.top = '0';
+    card.style.zIndex = '-1';
+    card.style.display = 'flex';
+
+    html2canvas(card, {
+        width: 640, height: 360, scale: 2,
+        useCORS: true, allowTaint: true,
+        backgroundColor: null,
+        logging: false,
+        onclone: function(doc) {
+            var el = doc.getElementById('rhShareCard');
+            el.style.left = '0';
+            el.style.position = 'relative';
+            el.style.zIndex = 'auto';
+        }
+    }).then(function(canvas) {
+        var link = document.createElement('a');
+        var name = {{ json_encode(($session->participant->user->name ?? 'Peserta')) }};
+        link.download = 'Hasil-Ujian-' + name.replace(/\s+/g,'-') + '.jpg';
+        link.href = canvas.toDataURL('image/jpeg', 0.95);
+        link.click();
+    }).catch(function(e){
+        console.error(e);
+        alert('Gagal mengunduh. Silakan coba screenshot manual.');
+    }).finally(function(){
+        btn.classList.remove('loading');
+        btn.innerHTML = '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> Unduh Kartu Hasil';
+    });
+}
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
 @endpush
 
 @endsection
