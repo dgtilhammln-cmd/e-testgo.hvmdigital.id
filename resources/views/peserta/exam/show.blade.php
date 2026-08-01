@@ -390,7 +390,12 @@
                 },
                 body: JSON.stringify({ answers })
             })
-            .then(r => r.json())
+            .then(r => {
+                if (!r.ok) {
+                    throw new Error('HTTP status ' + r.status);
+                }
+                return r.json();
+            })
             .then(data => {
                 if (data.synced >= 0) {
                     setSyncBadge('ok', data.synced_at);
@@ -451,9 +456,20 @@
                 if (!res) return;
                 // Sync semua jawaban dulu sebelum submit
                 setSyncBadge('syncing');
-                syncNow().finally(() => {
-                    LS.clear(); // bersihkan localStorage setelah berhasil submit
-                    document.getElementById('submitForm').submit();
+                
+                const btn = document.querySelector('.exam-footer-right .btn-primary');
+                if(btn) btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Menyinkron...';
+
+                syncNow().then(result => {
+                    if (result.error) {
+                        // Sync gagal (koneksi terputus atau server error)
+                        showAlert('Koneksi Gagal', 'Gagal menyimpan jawaban terakhir ke server. Pastikan koneksi internet Anda stabil, lalu coba kumpulkan lagi.', 'danger');
+                        if(btn) btn.innerHTML = '<i class="fas fa-paper-plane"></i> Selesai & Kumpulkan';
+                    } else {
+                        // Sync berhasil
+                        LS.clear(); // bersihkan localStorage
+                        document.getElementById('submitForm').submit();
+                    }
                 });
             });
         }
