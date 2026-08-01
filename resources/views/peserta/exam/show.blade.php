@@ -376,7 +376,17 @@
         function syncNow(showStatus = false) {
             const answers = LS.toArray();
             if (answers.length === 0) return Promise.resolve({ synced: 0 });
-            if (isSyncing) return Promise.resolve({ syncing: true });
+            
+            if (isSyncing) {
+                return new Promise(resolve => {
+                    const check = setInterval(() => {
+                        if (!isSyncing) {
+                            clearInterval(check);
+                            syncNow(showStatus).then(resolve);
+                        }
+                    }, 500);
+                });
+            }
 
             isSyncing = true;
             if (showStatus) setSyncBadge('syncing');

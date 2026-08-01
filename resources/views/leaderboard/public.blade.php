@@ -1,4 +1,4 @@
-@extends('layouts.public')
+@extends(request()->routeIs('peserta.*') ? 'layouts.app' : 'layouts.public')
 @section('title', 'Klasemen — ' . $event->name)
 @section('page-title', $event->name)
 @section('page-desc', 'Saksikan klasemen lengkap perolehan poin dari para peserta secara real-time.')
