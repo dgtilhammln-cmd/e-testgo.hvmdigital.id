@@ -12,7 +12,8 @@ class EssayGradingController extends Controller
     public function index(Round $round)
     {
         $sessions = $round->examSessions()
-            ->where('result_status', 'essay_pending')
+            ->whereIn('result_status', ['essay_pending', 'pg_scored'])
+            ->whereHas('answers', fn($q) => $q->whereHas('question', fn($q2) => $q2->where('type', 'essay')))
             ->with(['participant.user', 'answers' => fn($q) => $q->whereHas('question', fn($q2) => $q2->where('type', 'essay'))->with('question')])
             ->get();
 
