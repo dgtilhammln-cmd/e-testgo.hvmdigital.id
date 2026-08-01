@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Participant;
 
 use App\Http\Controllers\Controller;
 use App\Models\{ExamSession, Certificate};
+use App\Services\ScoreCalculatorService;
 use Illuminate\Http\Request;
 
 class ResultController extends Controller
@@ -16,17 +17,38 @@ class ResultController extends Controller
 
         // ════════════════════════════════════════════════
         // LAZY SCORING FALLBACK
-        // Jika Queue job belum sempat berjalan (contoh:
-        // cron belum 1 menit), hitung skor di sini.
-        // Idempotent: hanya berjalan jika score masih 0.
+        // Jalankan jika skor masih null ATAU 0 (race
+        // condition saat sync & submit bersamaan).
+        // Idempotent karena dicek jawaban terlebih dulu.
         // ════════════════════════════════════════════════
-        if ($session->isSubmitted() && $session->result_status === 'pg_scored' && $session->total_score === null) {
+        $needsRescore = $session->isSubmitted()
+            && in_array($session->result_status, ['pg_scored', 'final'])
+            && (float) $session->total_score == 0.0;
+
+        if ($needsRescore) {
             try {
-                $job = new \App\Jobs\ScoreExamJob($session->id);
-                $job->handle();
-                $session->refresh();
+                $scoreCalculator = new ScoreCalculatorService();
+                $scores = $scoreCalculator->calculatePGScore($session);
+
+                // Hanya update jika ada jawaban benar (bukan memang 0)
+                if ($scores['correct_count'] > 0 || $scores['wrong_count'] > 0) {
+                    $hasEssay = $session->examQuestions()
+                        ->whereHas('question', fn($q) => $q->where('type', 'essay'))
+                        ->exists();
+
+                    $session->update([
+                        'score_pg'            => $scores['score_pg'],
+                        'total_score'         => $scores['score_pg'],
+                        'correct_count'       => $scores['correct_count'],
+                        'wrong_count'         => $scores['wrong_count'],
+                        'unanswered_count'    => $scores['unanswered_count'],
+                        'result_status'       => $hasEssay ? 'essay_pending' : 'final',
+                        'result_published_at' => $hasEssay ? null : now(),
+                    ]);
+                    $session->refresh();
+                }
             } catch (\Throwable $e) {
-                \Illuminate\Support\Facades\Log::warning('Lazy scoring failed: ' . $e->getMessage());
+                \Illuminate\Support\Facades\Log::warning('Lazy rescore failed: ' . $e->getMessage());
             }
         }
 
