@@ -766,7 +766,6 @@
     </script>
     @endif
 
-    @stack('scripts')
 <script>
 // ─── Scoring System Selector (create/edit event forms) ───
 document.addEventListener('DOMContentLoaded', function () {
