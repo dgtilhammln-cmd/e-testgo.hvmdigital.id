@@ -476,16 +476,17 @@
         display: flex;
         align-items: flex-end;
         justify-content: center;
-        gap: 6px;
+        gap: 8px;
         margin-bottom: 24px;
-        padding-top: 20px;
+        padding-top: 24px;
+        width: 100%;
     }
     .pod-item {
         display: flex;
         flex-direction: column;
         align-items: center;
-        width: 31%;
-        max-width: 140px;
+        flex: 1;
+        min-width: 0;
         cursor: pointer;
         transition: transform 0.2s;
     }
@@ -562,14 +563,18 @@
         .pb-2 { height: 140px; } .pb-1 { height: 190px; } .pb-3 { height: 110px; }
     }
     .pb-rank {
-        font-size: 28px;
+        font-size: 22px;
         font-weight: 900;
         color: #fff;
         text-shadow: 0 2px 4px rgba(0,0,0,0.1);
         position: relative; z-index: 1;
         line-height: 1;
     }
-    .pb-1 .pb-rank { font-size: 36px; }
+    .pb-1 .pb-rank { font-size: 28px; }
+    @media (min-width: 769px) {
+        .pb-rank { font-size: 28px; }
+        .pb-1 .pb-rank { font-size: 36px; }
+    }
     .pb-stars {
         color: #fff; font-size: 8px; margin-bottom: 2px;
         text-shadow: 0 1px 2px rgba(0,0,0,0.1);
