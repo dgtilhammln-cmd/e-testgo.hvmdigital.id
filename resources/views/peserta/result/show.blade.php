@@ -5,291 +5,322 @@
 
 @push('styles')
 <style>
-/* ════════ HERO RESULT CARD ════════ */
-.result-hero {
-    background: linear-gradient(135deg, #16a34a 0%, #1db349 50%, #a5cf36 100%);
-    border-radius: 28px;
-    padding: 48px 32px 40px;
-    margin-bottom: 24px;
+/* ═══ RESET & BASE ═══ */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* ═══ HERO ═══ */
+.rh-hero {
+    background: linear-gradient(145deg, #15803d 0%, #1db349 45%, #84cc16 100%);
+    border-radius: 24px;
+    padding: 36px 20px 28px;
+    margin-bottom: 20px;
     text-align: center;
     position: relative;
     overflow: hidden;
-    box-shadow: 0 16px 48px rgba(29,179,73,0.4);
+    box-shadow: 0 12px 40px rgba(21,128,61,.35);
 }
-.result-hero::before {
+.rh-hero::after {
     content: '';
     position: absolute; inset: 0;
-    background: radial-gradient(ellipse at 70% 20%, rgba(255,255,255,0.12) 0%, transparent 60%);
+    background: radial-gradient(ellipse at 75% 15%, rgba(255,255,255,.12) 0%, transparent 55%);
     pointer-events: none;
 }
-.result-hero .deco-circle {
-    position: absolute;
-    border-radius: 50%;
-    background: rgba(255,255,255,0.07);
-    pointer-events: none;
+.rh-deco { position: absolute; border-radius: 50%; background: rgba(255,255,255,.07); pointer-events: none; }
+
+/* ═══ GREETING ═══ */
+.rh-greeting {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,.18); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.28); border-radius: 100px;
+    padding: 8px 18px; margin-bottom: 24px;
+    font-size: 13px; font-weight: 700; color: #fff; position: relative; z-index: 1;
 }
 
-/* ════════ GAUGE ════════ */
-.gauge-wrapper { position: relative; width: 220px; height: 120px; margin: 0 auto 16px; }
-.gauge-svg { width: 220px; height: 120px; overflow: visible; }
-.gauge-bg   { fill: none; stroke: rgba(255,255,255,0.2); stroke-width: 18; stroke-linecap: round; }
-.gauge-fill { fill: none; stroke: #fff; stroke-width: 18; stroke-linecap: round;
-              filter: drop-shadow(0 0 8px rgba(255,255,255,0.6));
-              transition: stroke-dashoffset 1.8s cubic-bezier(.4,0,.2,1); }
-.gauge-needle {
+/* ═══ GAUGE ═══ */
+.rh-gauge-wrap { position: relative; width: 200px; height: 108px; margin: 0 auto 20px; }
+.rh-gauge-svg  { width: 200px; height: 108px; overflow: visible; }
+.rh-gauge-bg   { fill: none; stroke: rgba(255,255,255,.2); stroke-width: 16; stroke-linecap: round; }
+.rh-gauge-fill { fill: none; stroke: #fff; stroke-width: 16; stroke-linecap: round;
+                 filter: drop-shadow(0 0 6px rgba(255,255,255,.55));
+                 transition: stroke-dashoffset 1.8s cubic-bezier(.4,0,.2,1); }
+.rh-needle {
     position: absolute; bottom: 0; left: 50%;
-    width: 4px; height: 80px;
-    background: linear-gradient(to top, rgba(255,255,255,0.9), rgba(255,255,255,0.3));
+    width: 3px; height: 72px;
+    background: linear-gradient(to top, rgba(255,255,255,.9), rgba(255,255,255,.2));
     border-radius: 2px;
     transform-origin: bottom center;
     transform: translateX(-50%) rotate(-90deg);
     transition: transform 1.8s cubic-bezier(.4,0,.2,1);
-    box-shadow: 0 0 10px rgba(255,255,255,0.5);
+    box-shadow: 0 0 8px rgba(255,255,255,.45);
 }
-.gauge-center-dot {
-    position: absolute; bottom: -8px; left: 50%;
-    width: 18px; height: 18px;
+.rh-needle-dot {
+    position: absolute; bottom: -7px; left: 50%;
+    width: 16px; height: 16px;
     background: #fff; border-radius: 50%;
     transform: translateX(-50%);
-    box-shadow: 0 0 12px rgba(255,255,255,0.6);
+    box-shadow: 0 0 10px rgba(255,255,255,.5);
 }
 
-/* ════════ SCORE DISPLAY ════════ */
-.score-number {
-    font-size: 72px; font-weight: 900; color: #fff; line-height: 1;
-    text-shadow: 0 4px 20px rgba(0,0,0,0.15);
-    letter-spacing: -2px;
-}
-.score-label-text {
-    font-size: 11px; color: rgba(255,255,255,0.8); font-weight: 700;
-    letter-spacing: 3px; margin-bottom: 4px;
-}
-.score-verdict {
-    font-size: 18px; font-weight: 800; color: #fff; margin: 6px 0 4px;
-}
-.score-sub {
-    font-size: 13px; color: rgba(255,255,255,0.75);
+/* ═══ SCORE ═══ */
+.rh-score-label { font-size: 10px; color: rgba(255,255,255,.75); font-weight: 700; letter-spacing: 3px; margin-bottom: 2px; position: relative; z-index: 1; }
+.rh-score-num   { font-size: 64px; font-weight: 900; color: #fff; line-height: 1; letter-spacing: -2px; text-shadow: 0 4px 16px rgba(0,0,0,.12); position: relative; z-index: 1; }
+.rh-verdict     { font-size: 16px; font-weight: 800; color: #fff; margin: 8px 0 4px; position: relative; z-index: 1; }
+.rh-motivasi    { font-size: 12px; color: rgba(255,255,255,.78); line-height: 1.5; max-width: 300px; margin: 0 auto; position: relative; z-index: 1; }
+
+/* ═══ STATUS BADGE ═══ */
+.rh-status {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.28);
+    border-radius: 100px; padding: 7px 18px; margin-top: 16px;
+    font-size: 12px; font-weight: 700; color: #fff; position: relative; z-index: 1;
 }
 
-/* ════════ GREETING BADGE ════════ */
-.greeting-badge {
-    display: inline-flex; align-items: center; gap: 10px;
-    background: rgba(255,255,255,0.18); backdrop-filter: blur(10px);
-    border: 1px solid rgba(255,255,255,0.3); border-radius: 100px;
-    padding: 10px 24px; margin-bottom: 28px;
-    font-size: 14px; font-weight: 700; color: #fff;
+/* ═══ WATERMARK ═══ */
+.rh-watermark {
+    display: block; margin-top: 16px;
+    font-size: 11px; color: rgba(255,255,255,.55); font-weight: 600;
+    text-decoration: none; letter-spacing: .4px; position: relative; z-index: 1;
+    transition: color .2s;
 }
+.rh-watermark:hover { color: rgba(255,255,255,.9); }
+.rh-watermark strong { color: rgba(255,255,255,.85); }
 
-/* ════════ STATUS BADGE ════════ */
-.status-badge {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
-    border-radius: 100px; padding: 8px 20px;
-    font-size: 13px; font-weight: 700; color: #fff; margin-top: 20px;
-}
+/* ═══ STAT BARS ═══ */
+.rh-stat { flex: 1; text-align: center; padding: 12px 8px; border-radius: 12px; }
+.rh-stat-num { font-size: 24px; font-weight: 900; line-height: 1; }
+.rh-stat-lbl { font-size: 10px; color: var(--color-text-secondary); margin-top: 3px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
 
-/* ════════ WATERMARK ════════ */
-.result-watermark {
-    display: block; text-align: center; margin-top: 20px;
-    font-size: 12px; color: rgba(255,255,255,0.6); font-weight: 600;
-    text-decoration: none; letter-spacing: 0.5px;
-}
-.result-watermark:hover { color: rgba(255,255,255,0.9); }
-.result-watermark span { color: rgba(255,255,255,0.85); font-weight: 800; }
+/* ═══ CONFETTI ═══ */
+@keyframes rh-float { 0%{opacity:1;transform:translateY(0) rotate(0deg) scale(1)} 100%{opacity:0;transform:translateY(-110px) rotate(360deg) scale(.4)} }
+.rh-confetti { position: absolute; width: 8px; height: 8px; border-radius: 2px; animation: rh-float 1.8s ease-out forwards; pointer-events: none; }
 
-/* ════════ COUNFETTI PARTICLES ════════ */
-@keyframes float-up {
-    0%   { opacity:1; transform: translateY(0) scale(1) rotate(0deg); }
-    100% { opacity:0; transform: translateY(-120px) scale(0.5) rotate(360deg); }
-}
-.confetti-particle {
-    position: absolute; width: 8px; height: 8px; border-radius: 2px;
-    animation: float-up 2s ease-out forwards;
-    pointer-events: none;
+/* ═══ MOBILE ═══ */
+@media (max-width: 640px) {
+    .rh-hero { padding: 28px 16px 22px; border-radius: 18px; }
+    .rh-score-num { font-size: 52px; }
+    .rh-gauge-wrap { width: 180px; height: 98px; }
+    .rh-gauge-svg  { width: 180px; height: 98px; }
+    .rh-verdict { font-size: 14px; }
+    .rh-motivasi { font-size: 11px; }
+    .grid-2-result { grid-template-columns: 1fr !important; }
 }
 </style>
 @endpush
 
 @section('content')
-<a href="{{ route('peserta.dashboard') }}" class="btn btn-secondary btn-sm mb-6"><i class="fas fa-arrow-left"></i> Kembali</a>
 
 @php
-    $score       = (float) $session->total_score;
-    $maxScore    = 100; // base max for gauge
-    $pct         = min(100, max(0, $score / $maxScore * 100));
-    $name        = $session->participant->user->name ?? 'Peserta';
-    $firstName   = explode(' ', $name)[0];
+    $score     = (float) $session->total_score;
+    $maxScore  = 100;
+    $pct       = min(100, max(0, $score / $maxScore * 100));
+    $name      = $session->participant->user->name ?? 'Peserta';
+    $firstName = explode(' ', $name)[0];
+    $circ      = round(M_PI * 82, 3); // semicircle r=82
 
-    if ($score >= 90)      { $verdict = '🏆 Luar Biasa!';    $motivasi = 'Hasil sempurna! Kamu membuktikan bahwa kerja keras selalu terbayar.'; }
-    elseif ($score >= 75)  { $verdict = '⭐ Sangat Bagus!';  $motivasi = 'Nilai yang membanggakan! Terus asah kemampuanmu untuk menjadi yang terbaik.'; }
-    elseif ($score >= 60)  { $verdict = '👍 Bagus!';          $motivasi = 'Kamu sudah berada di jalur yang benar. Sedikit lagi menuju puncak!'; }
-    elseif ($score >= 40)  { $verdict = '💪 Semangat!';       $motivasi = 'Masih banyak ruang untuk berkembang. Jadikan ini pelajaran berharga!'; }
-    else                   { $verdict = '📚 Ayo Belajar!';    $motivasi = 'Jangan menyerah! Setiap kegagalan adalah awal dari kesuksesan.'; }
-
-    // Gauge arc: half-circle, r=90
-    $circumference = M_PI * 90; // semicircle
-    $dashOffset    = $circumference * (1 - $pct / 100);
-    $needleDeg     = -90 + ($pct / 100 * 180);
+    if ($score >= 90)     { $verdict = 'Luar Biasa!';   $sub = 'Hasil sempurna! Kamu membuktikan kerja keras selalu terbayar.';    $icon = 'trophy'; }
+    elseif ($score >= 75) { $verdict = 'Sangat Bagus!'; $sub = 'Nilai membanggakan! Terus asah kemampuanmu menuju yang terbaik.';  $icon = 'star'; }
+    elseif ($score >= 60) { $verdict = 'Bagus!';        $sub = 'Kamu sudah di jalur yang benar. Sedikit lagi menuju puncak!';      $icon = 'thumbsup'; }
+    elseif ($score >= 40) { $verdict = 'Semangat!';     $sub = 'Masih banyak ruang berkembang. Jadikan ini pelajaran berharga!';   $icon = 'muscle'; }
+    else                  { $verdict = 'Ayo Belajar!';  $sub = 'Jangan menyerah! Setiap langkah kecil membawa kamu lebih maju.';   $icon = 'book'; }
 @endphp
 
-{{-- ══════════ HERO SECTION ══════════ --}}
-<div class="result-hero" id="resultHero">
-    {{-- Decorative circles --}}
-    <div class="deco-circle" style="top:-40px;right:-40px;width:160px;height:160px;"></div>
-    <div class="deco-circle" style="bottom:-60px;left:-20px;width:200px;height:200px;"></div>
-    <div class="deco-circle" style="top:20px;left:30px;width:40px;height:40px;"></div>
+{{-- Back button --}}
+<a href="{{ route('peserta.dashboard') }}" class="btn btn-secondary btn-sm mb-6">
+    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="vertical-align:middle;margin-right:4px;"><path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+    Kembali
+</a>
+
+{{-- ══════════ HERO ══════════ --}}
+<div class="rh-hero" id="rhHero">
+    <div class="rh-deco" style="top:-40px;right:-40px;width:150px;height:150px;"></div>
+    <div class="rh-deco" style="bottom:-55px;left:-20px;width:190px;height:190px;"></div>
+    <div class="rh-deco" style="top:16px;left:24px;width:36px;height:36px;"></div>
 
     {{-- Greeting --}}
-    <div class="greeting-badge">
-        <i class="fas fa-user-graduate"></i>
-        Selamat, <strong>{{ $firstName }}</strong>! Hasil ujianmu sudah keluar 🎉
+    <div class="rh-greeting">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+        Selamat, <strong>{{ $firstName }}</strong>! Hasil ujianmu sudah keluar
     </div>
 
-    {{-- Gauge speedometer --}}
-    <div class="gauge-wrapper" id="gaugeWrapper">
-        <svg class="gauge-svg" viewBox="0 0 220 120">
-            {{-- background arc (half circle) --}}
-            <path class="gauge-bg"
-                  d="M 20,110 A 90,90 0 0,1 200,110"
-                  stroke-dasharray="{{ round(M_PI * 90, 2) }}"
-                  stroke-dashoffset="0"/>
-            {{-- colored fill arc --}}
-            <path class="gauge-fill" id="gaugeFill"
-                  d="M 20,110 A 90,90 0 0,1 200,110"
-                  stroke-dasharray="{{ round(M_PI * 90, 2) }}"
-                  stroke-dashoffset="{{ round(M_PI * 90, 2) }}"/>
-            {{-- tick marks --}}
+    {{-- Speedometer --}}
+    <div class="rh-gauge-wrap">
+        <svg class="rh-gauge-svg" viewBox="0 0 200 108">
+            <path class="rh-gauge-bg" d="M 18,104 A 82,82 0 0,1 182,104"
+                  stroke-dasharray="{{ $circ }}" stroke-dashoffset="0"/>
+            <path class="rh-gauge-fill" id="rhGaugeFill" d="M 18,104 A 82,82 0 0,1 182,104"
+                  stroke-dasharray="{{ $circ }}" stroke-dashoffset="{{ $circ }}"/>
             @for($t = 0; $t <= 10; $t++)
                 @php
                     $ang = M_PI * ($t / 10);
-                    $x1  = 110 - 90 * cos($ang);
-                    $y1  = 110 - 90 * sin($ang);
-                    $x2  = 110 - 75 * cos($ang);
-                    $y2  = 110 - 75 * sin($ang);
+                    $x1 = 100 - 82 * cos($ang); $y1 = 104 - 82 * sin($ang);
+                    $x2 = 100 - 70 * cos($ang); $y2 = 104 - 70 * sin($ang);
                 @endphp
-                <line x1="{{ round($x1,1) }}" y1="{{ round($y1,1) }}" x2="{{ round($x2,1) }}" y2="{{ round($y2,1) }}"
-                      stroke="rgba(255,255,255,0.25)" stroke-width="{{ $t % 5 === 0 ? 2.5 : 1.2 }}"/>
+                <line x1="{{ round($x1,1) }}" y1="{{ round($y1,1) }}"
+                      x2="{{ round($x2,1) }}" y2="{{ round($y2,1) }}"
+                      stroke="rgba(255,255,255,.22)"
+                      stroke-width="{{ $t % 5 === 0 ? 2 : 1 }}"/>
             @endfor
+            {{-- score range labels --}}
+            <text x="16" y="104" fill="rgba(255,255,255,.55)" font-size="9" text-anchor="middle">0</text>
+            <text x="100" y="22" fill="rgba(255,255,255,.55)" font-size="9" text-anchor="middle">50</text>
+            <text x="184" y="104" fill="rgba(255,255,255,.55)" font-size="9" text-anchor="middle">100</text>
         </svg>
-        <div class="gauge-needle" id="gaugeNeedle" style="transform: translateX(-50%) rotate(-90deg);"></div>
-        <div class="gauge-center-dot"></div>
+        <div class="rh-needle" id="rhNeedle"></div>
+        <div class="rh-needle-dot"></div>
     </div>
 
-    {{-- Animated Score Number --}}
-    <p class="score-label-text">TOTAL SKOR</p>
-    <div class="score-number" id="scoreNumber">0</div>
-    <div class="score-verdict">{{ $verdict }}</div>
-    <p class="score-sub">{{ $motivasi }}</p>
+    {{-- Score --}}
+    <p class="rh-score-label">TOTAL SKOR</p>
+    <div class="rh-score-num" id="rhScoreNum">0</div>
 
-    {{-- Status badge --}}
+    {{-- Verdict with SVG icon --}}
+    <div class="rh-verdict" style="display:inline-flex;align-items:center;gap:8px;justify-content:center;">
+        @if($icon === 'trophy')
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15.5h.01M8 21h8a2 2 0 002-2v-1a2 2 0 00-2-2H8a2 2 0 00-2 2v1a2 2 0 002 2zM12 15.5V12m-4-7.5V3h8v1.5M4 4.5h2M18 4.5h2M6 4.5a6 6 0 0012 0"/></svg>
+        @elseif($icon === 'star')
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+        @elseif($icon === 'thumbsup')
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>
+        @elseif($icon === 'muscle')
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        @else
+            <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        @endif
+        {{ $verdict }}
+    </div>
+    <p class="rh-motivasi">{{ $sub }}</p>
+
+    {{-- Status --}}
     @if($session->result_status === 'essay_pending')
-        <div class="status-badge">
-            <i class="fas fa-hourglass-half"></i> Skor ini belum final — Esai sedang dinilai
+        <div class="rh-status">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Skor belum final — Esai sedang dinilai
         </div>
     @elseif($session->result_status === 'final')
-        <div class="status-badge">
-            <i class="fas fa-check-circle"></i> Skor Final — Semua Penilaian Selesai
+        <div class="rh-status">
+            <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Skor Final — Semua Penilaian Selesai
         </div>
     @endif
 
     {{-- Watermark --}}
-    <a href="https://hvmdigital.id" target="_blank" class="result-watermark">
-        Powered by <span>hvmdigital.id</span> &middot; Platform Ujian Online Terbaik
+    <a href="https://hvmdigital.id" target="_blank" rel="noopener" class="rh-watermark">
+        Powered by <strong>hvmdigital.id</strong> &middot; Platform Ujian Online Terpercaya
     </a>
 </div>
 
 {{-- ══════════ DETAIL CARDS ══════════ --}}
-<div class="grid grid-2 mb-6">
+<div class="grid grid-2 grid-2-result mb-6">
+    {{-- Score Breakdown --}}
     <div class="card">
         <h3 class="card-title" style="margin-bottom:16px;">Rincian Skor</h3>
-        <table style="width:100%;font-size:13px;">
-            <tr><td style="padding:8px 0;color:var(--color-text-secondary)">Pilihan Ganda</td><td style="text-align:right;font-weight:700;">{{ number_format($session->score_pg, 1) }}</td></tr>
-            <tr><td style="padding:8px 0;color:var(--color-text-secondary)">Esai</td><td style="text-align:right;font-weight:700;">{{ $session->result_status==='essay_pending' ? '(Menunggu)' : number_format($session->score_essay, 1) }}</td></tr>
-            <tr style="border-top:1px solid var(--color-border)"><td style="padding:12px 0;color:var(--color-primary);font-weight:700;">Total</td><td style="text-align:right;font-weight:800;color:var(--color-primary);">{{ number_format($session->total_score, 1) }}</td></tr>
+        <table style="width:100%;font-size:13px;border-collapse:collapse;">
+            <tr>
+                <td style="padding:10px 0;color:var(--color-text-secondary);">Pilihan Ganda</td>
+                <td style="text-align:right;font-weight:700;font-size:15px;">{{ number_format($session->score_pg, 1) }}</td>
+            </tr>
+            <tr>
+                <td style="padding:10px 0;color:var(--color-text-secondary);">Esai</td>
+                <td style="text-align:right;font-weight:700;font-size:15px;">
+                    {{ $session->result_status === 'essay_pending' ? '—' : number_format($session->score_essay, 1) }}
+                </td>
+            </tr>
+            <tr style="border-top:2px solid var(--color-border)">
+                <td style="padding:12px 0;color:var(--color-primary);font-weight:800;">Total</td>
+                <td style="text-align:right;font-weight:900;font-size:18px;color:var(--color-primary);">{{ number_format($session->total_score, 1) }}</td>
+            </tr>
         </table>
 
-        <div style="display:flex;gap:12px;margin-top:20px;">
-            <div style="flex:1;text-align:center;padding:12px;background:rgba(22,163,74,0.08);border-radius:12px;">
-                <div style="font-size:22px;font-weight:900;color:#16a34a;">{{ $session->correct_count }}</div>
-                <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px;">Benar</div>
+        {{-- Stat bars --}}
+        <div style="display:flex;gap:10px;margin-top:18px;">
+            <div class="rh-stat" style="background:rgba(22,163,74,.08);">
+                <div class="rh-stat-num" style="color:#16a34a;">{{ $session->correct_count }}</div>
+                <div class="rh-stat-lbl">Benar</div>
             </div>
-            <div style="flex:1;text-align:center;padding:12px;background:rgba(220,38,38,0.08);border-radius:12px;">
-                <div style="font-size:22px;font-weight:900;color:#dc2626;">{{ $session->wrong_count }}</div>
-                <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px;">Salah</div>
+            <div class="rh-stat" style="background:rgba(220,38,38,.08);">
+                <div class="rh-stat-num" style="color:#dc2626;">{{ $session->wrong_count }}</div>
+                <div class="rh-stat-lbl">Salah</div>
             </div>
-            <div style="flex:1;text-align:center;padding:12px;background:rgba(100,116,139,0.08);border-radius:12px;">
-                <div style="font-size:22px;font-weight:900;color:#64748b;">{{ $session->unanswered_count }}</div>
-                <div style="font-size:11px;color:var(--color-text-secondary);margin-top:2px;">Kosong</div>
+            <div class="rh-stat" style="background:rgba(100,116,139,.08);">
+                <div class="rh-stat-num" style="color:#64748b;">{{ $session->unanswered_count }}</div>
+                <div class="rh-stat-lbl">Kosong</div>
             </div>
         </div>
     </div>
 
+    {{-- Certificate --}}
     <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:2px solid #bbf7d0;border-radius:20px;overflow:hidden;">
-        <div style="background:linear-gradient(135deg,#1db349,#a5cf36);padding:16px 20px;">
-            <h3 style="font-size:14px;font-weight:800;color:#fff;margin:0;"><i class="fas fa-certificate" style="margin-right:6px;"></i>E-Sertifikat / Raport</h3>
+        <div style="background:linear-gradient(135deg,#1db349,#a5cf36);padding:14px 18px;display:flex;align-items:center;gap:8px;">
+            <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+            <h3 style="font-size:13px;font-weight:800;color:#fff;margin:0;">E-Sertifikat / Raport</h3>
         </div>
-        <div style="padding:24px;">
+        <div style="padding:22px;text-align:center;">
         @if($session->certificate)
-            <div style="text-align:center;padding:12px 0;">
-                <div style="width:64px;height:64px;background:linear-gradient(135deg,#1db349,#a5cf36);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 6px 20px rgba(29,179,73,0.3);">
-                    <i class="fas fa-award" style="font-size:28px;color:#fff;"></i>
-                </div>
-                <p style="font-size:13px;color:#15803d;font-weight:600;margin-bottom:16px;">Sertifikat / Raport Anda sudah siap!</p>
-                <a href="{{ route('peserta.certificate.download', $session->certificate) }}" class="btn btn-primary" target="_blank" style="background:linear-gradient(135deg,#1db349,#a5cf36);border:none;box-shadow:0 4px 16px rgba(29,179,73,0.35);">
-                    <i class="fas fa-download"></i> Unduh Sertifikat / Raport
-                </a>
+            <div style="width:56px;height:56px;background:linear-gradient(135deg,#1db349,#a5cf36);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;box-shadow:0 6px 18px rgba(29,179,73,.3);">
+                <svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke="#fff" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/></svg>
             </div>
+            <p style="font-size:13px;color:#15803d;font-weight:600;margin-bottom:14px;">Sertifikat / Raport Anda sudah siap!</p>
+            <a href="{{ route('peserta.certificate.download', $session->certificate) }}" class="btn btn-primary" target="_blank" style="background:linear-gradient(135deg,#1db349,#a5cf36);border:none;box-shadow:0 4px 14px rgba(29,179,73,.35);">
+                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:4px;"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Unduh Sertifikat
+            </a>
         @else
-            <div style="text-align:center;padding:12px 0;">
-                <div style="width:56px;height:56px;background:#dcfce7;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
-                    <i class="fas fa-award" style="font-size:24px;color:#86efac;"></i>
-                </div>
-                <p style="font-size:13px;color:#16a34a;font-weight:600;margin-bottom:4px;">Sertifikat / Raport belum tersedia</p>
-                <p style="font-size:12px;color:#4ade80;margin-bottom:16px;">Akan muncul jika penyelenggara sudah mengirimkannya.</p>
-                <a href="{{ route('peserta.events') }}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 20px;background:linear-gradient(135deg,#1db349,#a5cf36);color:#fff;border-radius:100px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 16px rgba(29,179,73,0.3);">
-                    <i class="fas fa-search"></i> Lihat Event &amp; E-Raport
-                </a>
+            <div style="width:52px;height:52px;background:#dcfce7;border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="#86efac" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/></svg>
             </div>
+            <p style="font-size:13px;color:#16a34a;font-weight:600;margin-bottom:4px;">Sertifikat belum tersedia</p>
+            <p style="font-size:11px;color:#4ade80;margin-bottom:14px;">Akan muncul jika penyelenggara sudah mengirimkannya.</p>
+            <a href="{{ route('peserta.events') }}" style="display:inline-flex;align-items:center;gap:6px;padding:8px 18px;background:linear-gradient(135deg,#1db349,#a5cf36);color:#fff;border-radius:100px;font-size:12px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(29,179,73,.3);">
+                <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                Lihat Event &amp; E-Raport
+            </a>
         @endif
         </div>
     </div>
 </div>
 
+{{-- ══════════ REVIEW ══════════ --}}
 @if($session->round->allow_review)
 <div class="card">
     <div class="card-header"><h3 class="card-title">Review Jawaban</h3></div>
 
     @foreach($session->answers as $i => $answer)
-    <div style="padding:20px;margin-bottom:16px;background:var(--color-surface-card);border-radius:16px;border:1px solid rgba(0,0,0,0.05);box-shadow:var(--shadow-sm);">
-        <div class="flex justify-between items-start mb-4">
-            <span style="font-size:12px;font-weight:700;color:var(--color-text-tertiary)">SOAL {{ $i+1 }}</span>
+    <div style="padding:16px;margin-bottom:12px;background:var(--color-surface-card);border-radius:14px;border:1px solid rgba(0,0,0,0.05);box-shadow:var(--shadow-sm);">
+        <div class="flex justify-between items-start mb-3">
+            <span style="font-size:11px;font-weight:700;color:var(--color-text-tertiary);">SOAL {{ $i+1 }}</span>
             @if($answer->question->type === 'multiple_choice')
-                <span class="badge badge-{{ $answer->is_correct ? 'success' : 'danger' }}">
-                    <i class="fas fa-{{ $answer->is_correct ? 'check' : 'times' }}"></i> {{ $answer->is_correct ? 'Benar' : 'Salah' }}
+                <span class="badge badge-{{ $answer->is_correct ? 'success' : ($answer->selected_option_id ? 'danger' : 'secondary') }}">
+                    @if($answer->is_correct)
+                        <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Benar
+                    @elseif($answer->selected_option_id)
+                        <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg> Salah
+                    @else
+                        <svg width="10" height="10" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4"/></svg> Kosong
+                    @endif
                 </span>
             @else
-                <span class="badge badge-{{ $answer->essay_status=='graded'?'success':'warning' }}">
-                    {{ $answer->essay_status=='graded' ? 'Dinilai ('.$answer->score.')' : 'Menunggu Penilaian' }}
+                <span class="badge badge-{{ $answer->essay_status === 'graded' ? 'success' : 'warning' }}">
+                    {{ $answer->essay_status === 'graded' ? 'Dinilai ('.$answer->score.')' : 'Menunggu Penilaian' }}
                 </span>
             @endif
         </div>
 
-        <p style="font-size:13px;font-weight:600;margin-bottom:16px;line-height:1.6">{{ $answer->question->content }}</p>
+        <p style="font-size:13px;font-weight:600;margin-bottom:12px;line-height:1.6;">{{ $answer->question->content }}</p>
 
         @if($answer->question->type === 'multiple_choice')
-            <div style="padding:12px;background:var(--color-surface-soft);border-radius:6px;font-size:12px;color:var(--color-text-primary);">
-                <strong style="color:var(--color-text-primary);">Jawaban Anda:</strong><br>
-                {{ $answer->selectedOption->content ?? '(Kosong)' }}
+            <div style="padding:10px 12px;background:var(--color-surface-soft);border-radius:8px;font-size:12px;">
+                <span style="color:var(--color-text-tertiary);font-weight:600;">Jawaban Anda:</span>
+                <span style="margin-left:6px;">{{ $answer->selectedOption->content ?? '(Kosong)' }}</span>
             </div>
         @else
-            <div style="padding:12px;background:var(--color-surface-soft);border-radius:6px;font-size:12px;color:var(--color-text-primary);margin-bottom:12px;">
-                <strong style="color:var(--color-text-primary);">Jawaban Anda:</strong><br>
-                {{ $answer->essay_answer ?? '(Kosong)' }}
+            <div style="padding:10px 12px;background:var(--color-surface-soft);border-radius:8px;font-size:12px;margin-bottom:8px;">
+                <span style="color:var(--color-text-tertiary);font-weight:600;">Jawaban Anda:</span><br>
+                <span style="display:block;margin-top:4px;line-height:1.6;">{{ $answer->essay_answer ?? '(Kosong)' }}</span>
             </div>
             @if($answer->essay_feedback)
-            <div style="padding:12px;background:rgba(200,169,81,0.1);border:1px solid rgba(200,169,81,0.2);border-radius:6px;font-size:12px;color:var(--color-accent);">
-                <strong>Feedback Penilai:</strong><br>
-                {{ $answer->essay_feedback }}
+            <div style="padding:10px 12px;background:rgba(200,169,81,.08);border:1px solid rgba(200,169,81,.2);border-radius:8px;font-size:12px;">
+                <span style="color:var(--color-accent);font-weight:600;">Feedback Penilai:</span><br>
+                <span style="display:block;margin-top:4px;line-height:1.6;">{{ $answer->essay_feedback }}</span>
             </div>
             @endif
         @endif
@@ -300,63 +331,60 @@
 
 @push('scripts')
 <script>
-(function() {
+(function(){
     const finalScore = {{ (float) $session->total_score }};
     const maxScore   = {{ $maxScore }};
     const pct        = Math.min(100, Math.max(0, finalScore / maxScore * 100));
-    const circumference = Math.PI * 90;
+    const circ       = Math.PI * 82;
+    const scoreEl    = document.getElementById('rhScoreNum');
+    const fillEl     = document.getElementById('rhGaugeFill');
+    const needleEl   = document.getElementById('rhNeedle');
 
-    const scoreEl  = document.getElementById('scoreNumber');
-    const fillEl   = document.getElementById('gaugeFill');
-    const needleEl = document.getElementById('gaugeNeedle');
-
-    // Start animation after short delay
-    setTimeout(() => {
-        // 1. Animate score counter
-        const duration = 1800;
-        const start    = performance.now();
-        function animateCounter(now) {
-            const elapsed = now - start;
-            const progress = Math.min(1, elapsed / duration);
-            // Ease out cubic
-            const eased = 1 - Math.pow(1 - progress, 3);
-            const current = finalScore * eased;
-            scoreEl.textContent = current.toFixed(1);
-            if (progress < 1) requestAnimationFrame(animateCounter);
+    setTimeout(function(){
+        // Counter animation
+        var start = null;
+        var duration = 1800;
+        function step(ts){
+            if(!start) start = ts;
+            var prog = Math.min(1,(ts - start) / duration);
+            var eased = 1 - Math.pow(1 - prog, 3);
+            scoreEl.textContent = (finalScore * eased).toFixed(1);
+            if(prog < 1) requestAnimationFrame(step);
             else scoreEl.textContent = finalScore.toFixed(1);
         }
-        requestAnimationFrame(animateCounter);
+        requestAnimationFrame(step);
 
-        // 2. Animate gauge arc
-        const targetOffset = circumference * (1 - pct / 100);
-        fillEl.style.strokeDashoffset = targetOffset;
+        // Gauge arc
+        fillEl.style.strokeDashoffset = circ * (1 - pct / 100);
 
-        // 3. Animate needle: -90deg (left) → -90 + pct*1.8 deg
-        const needleDeg = -90 + (pct / 100 * 180);
-        needleEl.style.transform = `translateX(-50%) rotate(${needleDeg}deg)`;
+        // Needle
+        var deg = -90 + (pct / 100 * 180);
+        needleEl.style.transform = 'translateX(-50%) rotate(' + deg + 'deg)';
 
-        // 4. Confetti burst for high scores
-        if (finalScore >= 75) {
-            const hero   = document.getElementById('resultHero');
-            const colors = ['#fff', '#a5cf36', '#fbbf24', '#34d399', '#60a5fa'];
-            for (let i = 0; i < 30; i++) {
-                setTimeout(() => {
-                    const p  = document.createElement('div');
-                    p.className = 'confetti-particle';
-                    p.style.cssText = `
-                        left: ${20 + Math.random() * 60}%;
-                        bottom: ${10 + Math.random() * 30}%;
-                        background: ${colors[Math.floor(Math.random() * colors.length)]};
-                        border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
-                        animation-delay: ${Math.random() * 0.5}s;
-                        animation-duration: ${1.2 + Math.random() * 1}s;
-                    `;
-                    hero.appendChild(p);
-                    setTimeout(() => p.remove(), 2500);
-                }, i * 60);
+        // Confetti for high scores
+        if(finalScore >= 75){
+            var hero   = document.getElementById('rhHero');
+            var colors = ['#fff','#a5cf36','#fbbf24','#34d399','#60a5fa','#f472b6'];
+            for(var i = 0; i < 25; i++){
+                (function(idx){
+                    setTimeout(function(){
+                        var p = document.createElement('div');
+                        p.className = 'rh-confetti';
+                        p.style.cssText = [
+                            'left:' + (15 + Math.random() * 70) + '%',
+                            'bottom:' + (8 + Math.random() * 28) + '%',
+                            'background:' + colors[Math.floor(Math.random() * colors.length)],
+                            'border-radius:' + (Math.random() > .5 ? '50%' : '3px'),
+                            'animation-delay:' + (Math.random() * .4) + 's',
+                            'animation-duration:' + (1.2 + Math.random() * .9) + 's'
+                        ].join(';');
+                        hero.appendChild(p);
+                        setTimeout(function(){ p.remove(); }, 2400);
+                    }, idx * 55);
+                })(i);
             }
         }
-    }, 300);
+    }, 350);
 })();
 </script>
 @endpush
