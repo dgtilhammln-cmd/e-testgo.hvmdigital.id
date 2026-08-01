@@ -133,7 +133,7 @@ class ExamService
                 'is_correct'         => null,
                 'score'              => null,
                 'essay_answer'       => null,
-                'essay_status'       => null,
+                'essay_status'       => 'pending',
                 'created_at'         => $now,
                 'updated_at'         => $now,
             ];
