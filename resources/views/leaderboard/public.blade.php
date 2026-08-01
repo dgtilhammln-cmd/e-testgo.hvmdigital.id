@@ -471,58 +471,117 @@
     .round-connector { flex: 1; min-width: 16px; height: 3px; background: #e2e8f0; margin-top: -30px; }
     .round-connector.done { background: linear-gradient(90deg, var(--grad-start), var(--grad-end)); }
 
-    /* ══════ PODIUM – Mobile Horizontal Scroll ══════ */
+    /* ══════ PODIUM – Image 2 Style ══════ */
     .podium-section {
         display: flex;
-        gap: 12px;
-        margin-bottom: 20px;
-        overflow-x: auto;
-        padding-bottom: 4px;
-        -webkit-overflow-scrolling: touch;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 24px;
+        padding-top: 20px;
     }
-    @media (min-width: 769px) {
-        .podium-section { display: grid; grid-template-columns: 1fr 1.15fr 1fr; gap: 16px; margin-bottom: 28px; align-items: flex-end; overflow-x: visible; }
-    }
-    .pod-card {
-        border-radius: 20px;
-        padding: 20px 16px;
-        text-align: center;
-        position: relative;
-        overflow: hidden;
+    .pod-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 31%;
+        max-width: 140px;
         cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        flex-shrink: 0;
-        min-width: 150px;
+        transition: transform 0.2s;
     }
-    @media (min-width: 769px) { .pod-card { min-width: auto; border-radius: 24px; padding: 28px 20px; } }
-    .pod-card:hover { transform: translateY(-6px); }
-    .pod-card.pod-1 { background: linear-gradient(135deg, #0f2e1a 0%, #1a4a28 100%); border: 1px solid rgba(29,179,73,0.3); box-shadow: 0 16px 40px rgba(29,179,73,0.2); }
-    .pod-card.pod-2 { background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(0,0,0,0.05); border-top: 4px solid #94a3b8; }
-    .pod-card.pod-3 { background: #fff; border: 1px solid #e2e8f0; box-shadow: 0 8px 24px rgba(0,0,0,0.05); border-top: 4px solid #d97706; }
-    .pod-rank { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
-    .pod-1 .pod-rank { color: #fbbf24; }
-    .pod-2 .pod-rank { color: #94a3b8; }
-    .pod-3 .pod-rank { color: #d97706; }
-    .pod-avatar { width: 52px; height: 52px; border-radius: 50%; margin: 0 auto 10px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-    @media (min-width: 769px) { .pod-avatar { width: 60px; height: 60px; } }
-    .pod-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    .pod-avatar .initial { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px; }
-    .pod-1 .pod-avatar .initial { background: linear-gradient(135deg, #fef3c7, #fbbf24); color: #92400e; }
-    .pod-2 .pod-avatar .initial { background: #f1f5f9; color: #64748b; }
-    .pod-3 .pod-avatar .initial { background: linear-gradient(135deg, #ffedd5, #f59e0b); color: #78350f; }
-    .pod-name { font-weight: 800; font-size: 13px; margin-bottom: 4px; line-height: 1.3; }
-    .pod-1 .pod-name { color: #fff; }
-    .pod-inst { font-size: 11px; margin-bottom: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .pod-1 .pod-inst { color: rgba(255,255,255,0.5); }
-    .pod-2 .pod-inst, .pod-3 .pod-inst { color: #94a3b8; }
-    .pod-score { font-size: 24px; font-weight: 800; }
-    @media (min-width: 769px) { .pod-score { font-size: 28px; } }
-    .pod-1 .pod-score { color: #fbbf24; }
-    .pod-2 .pod-score { color: #64748b; }
-    .pod-3 .pod-score { color: #d97706; }
-    .pod-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
-    .pod-1 .pod-label { color: rgba(255,255,255,0.4); }
-    .pod-2 .pod-label, .pod-3 .pod-label { color: #94a3b8; }
+    .pod-item:hover { transform: translateY(-4px); }
+    .pod-info {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 8px;
+    }
+    .pod-avatar-wrap {
+        position: relative;
+        margin-bottom: 6px;
+    }
+    .crown-icon {
+        position: absolute;
+        top: -14px; left: 50%;
+        transform: translateX(-50%);
+        color: #fbbf24;
+        font-size: 16px;
+        filter: drop-shadow(0 2px 4px rgba(251,191,36,0.4));
+        z-index: 2;
+    }
+    .pod-av {
+        width: 44px; height: 44px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        display: flex; align-items: center; justify-content: center;
+        overflow: hidden;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        border: 2px solid #fff;
+    }
+    @media (min-width: 769px) { .pod-av { width: 56px; height: 56px; border-radius: 16px; } }
+    .pod-av img { width: 100%; height: 100%; object-fit: cover; }
+    .pod-av .initial { font-weight: 900; font-size: 18px; color: #64748b; }
+    .pod-name {
+        font-size: 11px;
+        font-weight: 700;
+        color: #334155;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        max-width: 100%;
+        margin-bottom: 2px;
+    }
+    @media (min-width: 769px) { .pod-name { font-size: 13px; } }
+    .pod-score {
+        font-size: 10px;
+        font-weight: 700;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+    }
+    @media (min-width: 769px) { .pod-score { font-size: 12px; } }
+    .pod-block {
+        width: 100%;
+        border-radius: 8px 8px 0 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        padding-top: 12px;
+        box-shadow: inset 0 6px 12px rgba(255,255,255,0.3), 0 4px 8px rgba(0,0,0,0.05);
+        position: relative;
+    }
+    .pod-block::before {
+        content: ''; position: absolute; inset: 0;
+        background: linear-gradient(180deg, rgba(255,255,255,0.2) 0%, transparent 100%);
+        border-radius: 8px 8px 0 0;
+    }
+    .pb-2 { height: 110px; background: linear-gradient(180deg, #93c5fd, #bfdbfe); }
+    .pb-1 { height: 150px; background: linear-gradient(180deg, #fcd34d, #fef3c7); }
+    .pb-3 { height: 90px; background: linear-gradient(180deg, #fdba74, #fed7aa); }
+    @media (min-width: 769px) {
+        .pb-2 { height: 140px; } .pb-1 { height: 190px; } .pb-3 { height: 110px; }
+    }
+    .pb-rank {
+        font-size: 28px;
+        font-weight: 900;
+        color: #fff;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        position: relative; z-index: 1;
+        line-height: 1;
+    }
+    .pb-1 .pb-rank { font-size: 36px; }
+    .pb-stars {
+        color: #fff; font-size: 8px; margin-bottom: 2px;
+        text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        position: relative; z-index: 1;
+        display: flex; gap: 2px;
+    }
+    .pb-laurel {
+        color: rgba(255,255,255,0.8);
+        font-size: 16px;
+        margin-top: -4px;
+        position: relative; z-index: 1;
+    }
 
     /* ══════ PER-ROUND TABS ══════ */
     .round-tabs-wrap {
@@ -791,54 +850,60 @@
         {{-- Top 3 Podium --}}
         @if(count($leaderboard) >= 3)
         <div class="podium-section">
-        {{-- 2nd Place --}}
-        <div class="pod-card pod-2" onclick='showIdCard({name:`{{ addslashes($leaderboard[1]["name"]) }}`, institution:`{{ addslashes($leaderboard[1]["institution"]) }}`, major:`{{ addslashes($leaderboard[1]["major"]) }}`, rank:2, avatar_url:`{{ $leaderboard[1]["avatar_url"] ?? "" }}`})'>
-            <div class="pod-rank">2</div>
-            <div class="pod-avatar">
-                @if(!empty($leaderboard[1]['avatar_url']))
-                    <img src="{{ $leaderboard[1]['avatar_url'] }}" alt="">
-                @else
-                    <div class="initial">{{ strtoupper(substr($leaderboard[1]['name'], 0, 1)) }}</div>
-                @endif
+            {{-- 2nd Place --}}
+            <div class="pod-item" onclick='showIdCard({name:`{{ addslashes($leaderboard[1]["name"]) }}`, institution:`{{ addslashes($leaderboard[1]["institution"]) }}`, major:`{{ addslashes($leaderboard[1]["major"]) }}`, rank:2, avatar_url:`{{ $leaderboard[1]["avatar_url"] ?? "" }}`})'>
+                <div class="pod-info">
+                    <div class="pod-avatar-wrap">
+                        <div class="pod-av">
+                            @if(!empty($leaderboard[1]['avatar_url'])) <img src="{{ $leaderboard[1]['avatar_url'] }}"> @else <div class="initial">{{ strtoupper(substr($leaderboard[1]['name'], 0, 1)) }}</div> @endif
+                        </div>
+                    </div>
+                    <div class="pod-name">{{ $leaderboard[1]['name'] }}</div>
+                    <div class="pod-score"><i class="fas fa-gem" style="color:#60a5fa;"></i> {{ number_format($leaderboard[1]['total_score'], 1) }}</div>
+                </div>
+                <div class="pod-block pb-2">
+                    <div class="pb-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <div class="pb-rank">2</div>
+                    <div class="pb-laurel"><i class="fab fa-pagelines"></i></div>
+                </div>
             </div>
-            <div class="pod-name">{{ $leaderboard[1]['name'] }}</div>
-            <div class="pod-inst">{{ $leaderboard[1]['institution'] }}</div>
-            <div class="pod-score">{{ number_format($leaderboard[1]['total_score'], 1) }}</div>
-            <div class="pod-label">Poin</div>
-        </div>
 
-        {{-- 1st Place --}}
-        <div class="pod-card pod-1" onclick='showIdCard({name:`{{ addslashes($leaderboard[0]["name"]) }}`, institution:`{{ addslashes($leaderboard[0]["institution"]) }}`, major:`{{ addslashes($leaderboard[0]["major"]) }}`, rank:1, avatar_url:`{{ $leaderboard[0]["avatar_url"] ?? "" }}`})'>
-            <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;background:rgba(29,179,73,0.08);border-radius:50%;"></div>
-            <div style="font-size:22px;margin-bottom:6px;"><i class="fas fa-crown" style="color:#fbbf24;filter:drop-shadow(0 4px 6px rgba(251,191,36,0.4));"></i></div>
-            <div class="pod-avatar" style="width:68px;height:68px;border:3px solid rgba(251,191,36,0.5);">
-                @if(!empty($leaderboard[0]['avatar_url']))
-                    <img src="{{ $leaderboard[0]['avatar_url'] }}" alt="">
-                @else
-                    <div class="initial">{{ strtoupper(substr($leaderboard[0]['name'], 0, 1)) }}</div>
-                @endif
+            {{-- 1st Place --}}
+            <div class="pod-item" style="z-index:10;" onclick='showIdCard({name:`{{ addslashes($leaderboard[0]["name"]) }}`, institution:`{{ addslashes($leaderboard[0]["institution"]) }}`, major:`{{ addslashes($leaderboard[0]["major"]) }}`, rank:1, avatar_url:`{{ $leaderboard[0]["avatar_url"] ?? "" }}`})'>
+                <div class="pod-info">
+                    <div class="pod-avatar-wrap">
+                        <i class="fas fa-crown crown-icon"></i>
+                        <div class="pod-av" style="border-color:#fbbf24;">
+                            @if(!empty($leaderboard[0]['avatar_url'])) <img src="{{ $leaderboard[0]['avatar_url'] }}"> @else <div class="initial">{{ strtoupper(substr($leaderboard[0]['name'], 0, 1)) }}</div> @endif
+                        </div>
+                    </div>
+                    <div class="pod-name">{{ $leaderboard[0]['name'] }}</div>
+                    <div class="pod-score"><i class="fas fa-gem" style="color:#fbbf24;"></i> {{ number_format($leaderboard[0]['total_score'], 1) }}</div>
+                </div>
+                <div class="pod-block pb-1">
+                    <div class="pb-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                    <div class="pb-rank">1</div>
+                    <div class="pb-laurel"><i class="fab fa-pagelines"></i></div>
+                </div>
             </div>
-            <div class="pod-name" style="font-size:15px;">{{ $leaderboard[0]['name'] }}</div>
-            <div class="pod-inst">{{ $leaderboard[0]['institution'] }}</div>
-            <div class="pod-score" style="font-size:30px;">{{ number_format($leaderboard[0]['total_score'], 1) }}</div>
-            <div class="pod-label">Poin</div>
-        </div>
 
-        {{-- 3rd Place --}}
-        <div class="pod-card pod-3" onclick='showIdCard({name:`{{ addslashes($leaderboard[2]["name"]) }}`, institution:`{{ addslashes($leaderboard[2]["institution"]) }}`, major:`{{ addslashes($leaderboard[2]["major"]) }}`, rank:3, avatar_url:`{{ $leaderboard[2]["avatar_url"] ?? "" }}`})'>
-            <div class="pod-rank">3</div>
-            <div class="pod-avatar">
-                @if(!empty($leaderboard[2]['avatar_url']))
-                    <img src="{{ $leaderboard[2]['avatar_url'] }}" alt="">
-                @else
-                    <div class="initial">{{ strtoupper(substr($leaderboard[2]['name'], 0, 1)) }}</div>
-                @endif
+            {{-- 3rd Place --}}
+            <div class="pod-item" onclick='showIdCard({name:`{{ addslashes($leaderboard[2]["name"]) }}`, institution:`{{ addslashes($leaderboard[2]["institution"]) }}`, major:`{{ addslashes($leaderboard[2]["major"]) }}`, rank:3, avatar_url:`{{ $leaderboard[2]["avatar_url"] ?? "" }}`})'>
+                <div class="pod-info">
+                    <div class="pod-avatar-wrap">
+                        <div class="pod-av">
+                            @if(!empty($leaderboard[2]['avatar_url'])) <img src="{{ $leaderboard[2]['avatar_url'] }}"> @else <div class="initial">{{ strtoupper(substr($leaderboard[2]['name'], 0, 1)) }}</div> @endif
+                        </div>
+                    </div>
+                    <div class="pod-name">{{ $leaderboard[2]['name'] }}</div>
+                    <div class="pod-score"><i class="fas fa-gem" style="color:#fb923c;"></i> {{ number_format($leaderboard[2]['total_score'], 1) }}</div>
+                </div>
+                <div class="pod-block pb-3">
+                    <div class="pb-stars"><i class="fas fa-star"></i></div>
+                    <div class="pb-rank">3</div>
+                    <div class="pb-laurel"><i class="fab fa-pagelines"></i></div>
+                </div>
             </div>
-            <div class="pod-name">{{ $leaderboard[2]['name'] }}</div>
-            <div class="pod-inst">{{ $leaderboard[2]['institution'] }}</div>
-            <div class="pod-score">{{ number_format($leaderboard[2]['total_score'], 1) }}</div>
-            <div class="pod-label">Poin</div>
-        </div>
         </div>
         @endif
 
@@ -869,44 +934,57 @@
             @if($rpLb->count() >= 3)
             <div class="podium-section" style="margin-bottom:16px;">
                 @php $p2 = $rpLb->get(1); $p1 = $rpLb->get(0); $p3 = $rpLb->get(2); @endphp
-                <div class="pod-card pod-2" onclick='showIdCard({name:`{{ addslashes($p2["name"]) }}`, institution:`{{ addslashes($p2["institution"]) }}`, major:`{{ addslashes($p2["major"]) }}`, rank:2, avatar_url:`{{ $p2["avatar_url"] ?? "" }}`})'>
-                    <div class="pod-rank">2</div>
-                    <div class="pod-avatar">
-                        @if(!empty($p2['avatar_url']))<img src="{{ $p2['avatar_url'] }}" alt="">@else<div class="initial">{{ strtoupper(substr($p2['name'], 0, 1)) }}</div>@endif
+                {{-- 2nd --}}
+                <div class="pod-item" onclick='showIdCard({name:`{{ addslashes($p2["name"]) }}`, institution:`{{ addslashes($p2["institution"]) }}`, major:`{{ addslashes($p2["major"]) }}`, rank:2, avatar_url:`{{ $p2["avatar_url"] ?? "" }}`})'>
+                    <div class="pod-info">
+                        <div class="pod-avatar-wrap">
+                            <div class="pod-av">
+                                @if(!empty($p2['avatar_url']))<img src="{{ $p2['avatar_url'] }}">@else<div class="initial">{{ strtoupper(substr($p2['name'], 0, 1)) }}</div>@endif
+                            </div>
+                        </div>
+                        <div class="pod-name">{{ $p2['name'] }}</div>
+                        <div class="pod-score"><i class="fas fa-gem" style="color:#60a5fa;"></i> {{ ($p2['has_submitted'] ?? true) ? number_format($p2['total_score'], 1) : '-' }}</div>
                     </div>
-                    <div class="pod-name">{{ $p2['name'] }}</div>
-                    @if($p2['has_submitted'] ?? true)
-                        <div class="pod-score">{{ number_format($p2['total_score'], 1) }}</div>
-                        <div class="pod-label">Poin</div>
-                    @else
-                        <div class="pod-score" style="font-size:16px; color:#94a3b8; font-weight:600;">Belum Ujian</div>
-                    @endif
+                    <div class="pod-block pb-2">
+                        <div class="pb-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <div class="pb-rank">2</div>
+                        <div class="pb-laurel"><i class="fab fa-pagelines"></i></div>
+                    </div>
                 </div>
-                <div class="pod-card pod-1" onclick='showIdCard({name:`{{ addslashes($p1["name"]) }}`, institution:`{{ addslashes($p1["institution"]) }}`, major:`{{ addslashes($p1["major"]) }}`, rank:1, avatar_url:`{{ $p1["avatar_url"] ?? "" }}`})'>
-                    <div style="font-size:20px;margin-bottom:6px;"><i class="fas fa-crown" style="color:#fbbf24;"></i></div>
-                    <div class="pod-avatar" style="width:64px;height:64px;border:2px solid rgba(251,191,36,0.5);">
-                        @if(!empty($p1['avatar_url']))<img src="{{ $p1['avatar_url'] }}" alt="">@else<div class="initial">{{ strtoupper(substr($p1['name'], 0, 1)) }}</div>@endif
+                {{-- 1st --}}
+                <div class="pod-item" style="z-index:10;" onclick='showIdCard({name:`{{ addslashes($p1["name"]) }}`, institution:`{{ addslashes($p1["institution"]) }}`, major:`{{ addslashes($p1["major"]) }}`, rank:1, avatar_url:`{{ $p1["avatar_url"] ?? "" }}`})'>
+                    <div class="pod-info">
+                        <div class="pod-avatar-wrap">
+                            <i class="fas fa-crown crown-icon"></i>
+                            <div class="pod-av" style="border-color:#fbbf24;">
+                                @if(!empty($p1['avatar_url']))<img src="{{ $p1['avatar_url'] }}">@else<div class="initial">{{ strtoupper(substr($p1['name'], 0, 1)) }}</div>@endif
+                            </div>
+                        </div>
+                        <div class="pod-name">{{ $p1['name'] }}</div>
+                        <div class="pod-score"><i class="fas fa-gem" style="color:#fbbf24;"></i> {{ ($p1['has_submitted'] ?? true) ? number_format($p1['total_score'], 1) : '-' }}</div>
                     </div>
-                    <div class="pod-name" style="font-size:14px;">{{ $p1['name'] }}</div>
-                    @if($p1['has_submitted'] ?? true)
-                        <div class="pod-score" style="font-size:26px;">{{ number_format($p1['total_score'], 1) }}</div>
-                        <div class="pod-label">Poin</div>
-                    @else
-                        <div class="pod-score" style="font-size:16px; color:#94a3b8; font-weight:600; margin-top:10px;">Belum Ujian</div>
-                    @endif
+                    <div class="pod-block pb-1">
+                        <div class="pb-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                        <div class="pb-rank">1</div>
+                        <div class="pb-laurel"><i class="fab fa-pagelines"></i></div>
+                    </div>
                 </div>
-                <div class="pod-card pod-3" onclick='showIdCard({name:`{{ addslashes($p3["name"]) }}`, institution:`{{ addslashes($p3["institution"]) }}`, major:`{{ addslashes($p3["major"]) }}`, rank:3, avatar_url:`{{ $p3["avatar_url"] ?? "" }}`})'>
-                    <div class="pod-rank">3</div>
-                    <div class="pod-avatar">
-                        @if(!empty($p3['avatar_url']))<img src="{{ $p3['avatar_url'] }}" alt="">@else<div class="initial">{{ strtoupper(substr($p3['name'], 0, 1)) }}</div>@endif
+                {{-- 3rd --}}
+                <div class="pod-item" onclick='showIdCard({name:`{{ addslashes($p3["name"]) }}`, institution:`{{ addslashes($p3["institution"]) }}`, major:`{{ addslashes($p3["major"]) }}`, rank:3, avatar_url:`{{ $p3["avatar_url"] ?? "" }}`})'>
+                    <div class="pod-info">
+                        <div class="pod-avatar-wrap">
+                            <div class="pod-av">
+                                @if(!empty($p3['avatar_url']))<img src="{{ $p3['avatar_url'] }}">@else<div class="initial">{{ strtoupper(substr($p3['name'], 0, 1)) }}</div>@endif
+                            </div>
+                        </div>
+                        <div class="pod-name">{{ $p3['name'] }}</div>
+                        <div class="pod-score"><i class="fas fa-gem" style="color:#fb923c;"></i> {{ ($p3['has_submitted'] ?? true) ? number_format($p3['total_score'], 1) : '-' }}</div>
                     </div>
-                    <div class="pod-name">{{ $p3['name'] }}</div>
-                    @if($p3['has_submitted'] ?? true)
-                        <div class="pod-score">{{ number_format($p3['total_score'], 1) }}</div>
-                        <div class="pod-label">Poin</div>
-                    @else
-                        <div class="pod-score" style="font-size:16px; color:#94a3b8; font-weight:600;">Belum Ujian</div>
-                    @endif
+                    <div class="pod-block pb-3">
+                        <div class="pb-stars"><i class="fas fa-star"></i></div>
+                        <div class="pb-rank">3</div>
+                        <div class="pb-laurel"><i class="fab fa-pagelines"></i></div>
+                    </div>
                 </div>
             </div>
             @endif
