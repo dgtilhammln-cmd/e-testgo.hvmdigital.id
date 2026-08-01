@@ -131,7 +131,7 @@ class ExamService
                 'answered_at'        => $now,
                 'selected_option_id' => null,
                 'is_correct'         => null,
-                'score'              => null,
+                'score'              => 0,
                 'essay_answer'       => null,
                 'essay_status'       => 'pending',
                 'created_at'         => $now,
