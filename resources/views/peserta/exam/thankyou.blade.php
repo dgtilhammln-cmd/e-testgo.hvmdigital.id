@@ -22,20 +22,28 @@
     </p>
 
     <div class="card" style="text-align:left;margin-bottom:24px;">
-        <div class="grid grid-3">
-            <div class="stat-card">
-                <span class="stat-value" style="font-size:20px;color:var(--color-success)">{{ $session->correct_count }}</span>
-                <span class="stat-label">Benar</span>
+        @if($session->result_status === 'pending' || ($session->result_status === 'pg_scored' && $session->score_pg == 0))
+            <div style="text-align:center; padding: 20px;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 24px; color: var(--color-primary); margin-bottom: 12px;"></i>
+                <h3 style="font-size: 16px; margin-bottom: 4px;">Sedang Dihitung...</h3>
+                <p style="font-size: 13px; color: var(--color-text-secondary);">Nilai Anda sedang diproses oleh sistem. Silakan klik tombol Detail Hasil di bawah untuk melihat skor akhir.</p>
             </div>
-            <div class="stat-card">
-                <span class="stat-value" style="font-size:20px;color:var(--color-danger)">{{ $session->wrong_count }}</span>
-                <span class="stat-label">Salah</span>
+        @else
+            <div class="grid grid-3">
+                <div class="stat-card">
+                    <span class="stat-value" style="font-size:20px;color:var(--color-success)">{{ $session->correct_count }}</span>
+                    <span class="stat-label">Benar</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" style="font-size:20px;color:var(--color-danger)">{{ $session->wrong_count }}</span>
+                    <span class="stat-label">Salah</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-value" style="font-size:20px;">{{ $session->unanswered_count }}</span>
+                    <span class="stat-label">Kosong</span>
+                </div>
             </div>
-            <div class="stat-card">
-                <span class="stat-value" style="font-size:20px;">{{ $session->unanswered_count }}</span>
-                <span class="stat-label">Kosong</span>
-            </div>
-        </div>
+        @endif
     </div>
 
     @if($session->result_status === 'essay_pending')
