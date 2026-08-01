@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Jobs\ScoreExamJob;
 use App\Models\{ExamSession, ExamQuestion, Round, Participant, Question, Option, Answer};
+use App\Services\ScoreCalculatorService;
 use Illuminate\Support\{Str, Collection};
 use Illuminate\Support\Facades\DB;
 
@@ -147,12 +148,12 @@ class ExamService
                         ? $question->score
                         : -$question->negative_score;
                 }
-            } elseif ($question->isEssay() && isset($ans['essay_answer']) && $ans['essay_answer'] !== null) {
-                $row['essay_answer'] = $ans['essay_answer'];
+            } elseif ($question->isEssay()) {
+                // Simpan esai meskipun kosong supaya muncul di halaman grading
+                $row['essay_answer'] = $ans['essay_answer'] ?? null;
                 $row['essay_status'] = 'pending';
-            } else {
-                continue; // skip jika tidak ada data valid
             }
+            // Untuk PG tanpa jawaban: biarkan row default (selected_option_id=null, score=0)
 
             $upsertData[] = $row;
         }
@@ -196,9 +197,9 @@ class ExamService
 
     /**
      * ════════════════════════════════════════════════
-     * SUBMIT — ASYNC (instant response ~10ms)
-     * Scoring dilempar ke ScoreExamJob di background.
-     * Peserta tidak perlu menunggu kalkulasi nilai.
+     * SUBMIT — Skor dihitung LANGSUNG saat submit.
+     * Tidak menunggu cron/queue supaya nilai instan.
+     * ScoreExamJob tetap di-dispatch sebagai backup.
      * ════════════════════════════════════════════════
      */
     public function submitExam(ExamSession $session, bool $autoSubmit = false): ExamSession
@@ -207,17 +208,37 @@ class ExamService
             return $session;
         }
 
-        // Tandai submitted — langsung, tanpa kalkulasi
-        DB::transaction(function () use ($session, $autoSubmit) {
-            $session->update([
-                'submitted_at'  => now(),
-                'status'        => $autoSubmit ? 'auto_submitted' : 'submitted',
-                'result_status' => 'pg_scored', // job akan update ke 'final'
-            ]);
-        });
+        // Tandai submitted dulu
+        $session->update([
+            'submitted_at' => now(),
+            'status'       => $autoSubmit ? 'auto_submitted' : 'submitted',
+            'result_status'=> 'pg_scored',
+        ]);
 
-        // Dispatch scoring ke queue background
-        ScoreExamJob::dispatch($session->id);
+        // Hitung skor LANGSUNG (synchronous) — tidak perlu cron/queue
+        try {
+            $scoreCalculator = new ScoreCalculatorService();
+            $scores = $scoreCalculator->calculatePGScore($session);
+
+            $hasEssay = $session->examQuestions()
+                ->whereHas('question', fn($q) => $q->where('type', 'essay'))
+                ->exists();
+
+            $session->update([
+                'score_pg'           => $scores['score_pg'],
+                'score_essay'        => 0,
+                'total_score'        => $scores['score_pg'],
+                'correct_count'      => $scores['correct_count'],
+                'wrong_count'        => $scores['wrong_count'],
+                'unanswered_count'   => $scores['unanswered_count'],
+                'result_status'      => $hasEssay ? 'essay_pending' : 'final',
+                'result_published_at'=> $hasEssay ? null : now(),
+            ]);
+        } catch (\Throwable $e) {
+            // Jika gagal sinkron, fallback ke queue job
+            \Illuminate\Support\Facades\Log::error('Sync scoring gagal, dispatch job: ' . $e->getMessage());
+            ScoreExamJob::dispatch($session->id);
+        }
 
         return $session->fresh();
     }
