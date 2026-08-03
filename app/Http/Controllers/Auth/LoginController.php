@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\UserNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class LoginController extends Controller
 {
@@ -22,6 +24,15 @@ class LoginController extends Controller
             'access_code' => 'required|string',
         ]);
 
+        // Rate Limiting: maks 5 percobaan per IP per menit
+        $throttleKey = 'peserta-login:' . Str::lower($request->input('participant_id')) . '|' . $request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return back()->withErrors([
+                'login' => "Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik."
+            ])->withInput();
+        }
+
         $credentials = [
             'participant_id' => $request->participant_id,
             'password' => $request->access_code,
@@ -30,6 +41,7 @@ class LoginController extends Controller
         ];
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
             $user = Auth::user();
             $isFirstLogin = is_null($user->last_login_at);
@@ -54,6 +66,7 @@ class LoginController extends Controller
             return redirect()->intended(route('peserta.dashboard'));
         }
 
+        RateLimiter::hit($throttleKey, 60); // Decay 60 detik
         return back()->withErrors(['login' => 'ID Peserta atau Kode Akses salah.'])->withInput();
     }
 
@@ -70,6 +83,15 @@ class LoginController extends Controller
             'password' => 'required',
         ]);
 
+        // Rate Limiting: maks 5 percobaan per IP per menit untuk login admin
+        $throttleKey = 'admin-login:' . Str::lower($request->input('email')) . '|' . $request->ip();
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            return back()->withErrors([
+                'login' => "Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik."
+            ])->withInput();
+        }
+
         // We try to authenticate without strict role first to see if credentials match
         $credentials = [
             'email' => $request->email,
@@ -81,9 +103,11 @@ class LoginController extends Controller
             $user = Auth::user();
             if (!in_array($user->role, ['organizer', 'superadmin'])) {
                 Auth::logout();
+                RateLimiter::hit($throttleKey, 60);
                 return back()->withErrors(['login' => 'Akses ditolak. Anda bukan admin.'])->withInput();
             }
 
+            RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
             $request->session()->forget('url.intended');
             $user->update([
@@ -97,6 +121,7 @@ class LoginController extends Controller
             return redirect()->route('organizer.dashboard');
         }
 
+        RateLimiter::hit($throttleKey, 60); // Decay 60 detik
         return back()->withErrors(['login' => 'Email atau password salah.'])->withInput();
     }
 
