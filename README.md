@@ -61,9 +61,13 @@ Dengan konfigurasi server **Hostinger Business Web Hosting** (Spesifikasi: 2 Cor
 
 | Metrik Kapasitas | Estimasi & Penjelasan |
 |------------------|-----------------------|
-| **Kapasitas Ujian Serentak (Concurrent)** | Mampu menangani **300 hingga 500 peserta aktif** secara bersamaan. Jika dibagi beberapa sesi/gelombang, sanggup melayani ribuan peserta per harinya. |
+| **1 Sesi Serentak (Aman & Stabil)** | Maksimal **100 – 150 peserta aktif** dalam waktu bersamaan dalam satu sesi ujian. Di angka ini server masih beroperasi nyaman dengan sisa headroom yang aman. |
+| **1 Sesi Serentak (Batas Maksimal)** | Bisa dipaksa hingga **200 – 300 peserta**, namun beresiko memperlambat respons server jika banyak peserta melakukan *submit* di waktu yang berdekatan. |
+| **Multi-Sesi / Gelombang (Total Per Hari)** | Jika dibagi 3–5 sesi/gelombang berbeda waktu, platform sanggup melayani **500 hingga 1.000+ peserta per harinya** tanpa beban berlebih. |
 | **Limitasi Server Shared (Entry Processes)** | Server *Shared* memiliki batas maksimal 60 koneksi HTTP/PHP per detik. Berkat *DOM Caching* dan *AJAX Sync*, koneksi HTTP tidak menumpuk sehingga batas ini lebih sulit tertembus. |
 | **Kapasitas Database** | Arsitektur tabel dinormalisasi agar *query* sangat ringan. Mampu menampung jutaan baris jawaban asalkan limit 300 *Active Database Connections* dari paket hosting tidak dilampaui. |
+
+> **💡 Rekomendasi Aman:** Untuk satu sesi ujian serentak, batas paling aman adalah **100 peserta**. Di atas 150, disarankan membagi ke dalam beberapa gelombang waktu yang berbeda.
 
 ---
 
