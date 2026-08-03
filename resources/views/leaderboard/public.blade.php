@@ -685,6 +685,7 @@
     .lb-score {
         text-align: right;
         flex-shrink: 0;
+        min-width: 60px;
     }
     .lb-score .lb-pts { font-size: 20px; font-weight: 900; line-height: 1; }
     .lb-score .lb-pts-label { font-size: 10px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }

@@ -297,7 +297,7 @@
             .grid-2,.grid-3,.grid-4{grid-template-columns:1fr; gap:12px;}
             .mobile-grid-2 { grid-template-columns: repeat(2, 1fr) !important; gap: 12px !important; }
             .sidebar{display:none;} /* Completely hide sidebar on mobile */
-            .main-content{margin-left:0; padding-bottom: 80px;} /* Extra padding for bottom nav */
+            .main-content{margin-left:0; padding-bottom: 80px; min-width: 0;} /* Extra padding for bottom nav */
             .bottom-nav { display: block; } /* Show bottom nav on mobile */
             
             /* Hide hamburger menu button on topbar if any */
@@ -310,7 +310,7 @@
             }
             
             /* Premium Mobile Adjustments */
-            .content-area { padding: 8px 8px 90px 8px; }
+            .content-area { padding: 8px 8px 90px 8px; min-width: 0; max-width: 100vw; overflow-x: hidden; }
             .card { padding: 12px; border-radius: var(--radius-lg); }
             .card-header { padding-bottom: 12px; margin-bottom: 12px; flex-direction: column; align-items: flex-start; gap: 8px; }
             .card-title { font-size: 16px; }
