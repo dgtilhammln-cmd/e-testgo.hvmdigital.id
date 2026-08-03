@@ -5,7 +5,14 @@
         --grad-end: #a5cf36;
         --color-primary: #1db349;
     }
+    #idCardDownloadArea.pdf-mode {
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0;
+    }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
 <div id="idCardModal"
     style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.8);z-index:9999;backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:20px;opacity:0;transition:.3s;">
 
@@ -13,16 +20,23 @@
         id="idCardModalContent">
 
         {{-- Area Kartu Utama (Bisa di-download ke PDF) --}}
+        @php
+            $customBg = isset($event) && $event->organizer && $event->organizer->id_card_bg_path 
+                ? asset('storage/' . $event->organizer->id_card_bg_path) 
+                : null;
+        @endphp
         <div id="idCardDownloadArea"
-            style="background:#ffffff;border-radius:24px;overflow:hidden;position:relative;box-shadow:0 24px 48px rgba(0,0,0,.4);">
+            style="background: {!! $customBg ? 'url('.$customBg.') center/cover no-repeat' : '#ffffff' !!}; border-radius:24px;overflow:hidden;position:relative;box-shadow:0 24px 48px rgba(0,0,0,.4);">
 
-            {{-- Background Texture & Geometry --}}
+            @if(!$customBg)
+            {{-- Background Texture & Geometry (Hanya tampil jika tidak ada background kustom) --}}
             <div
                 style="position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle at center, rgba(29,179,73,.05) 0%, transparent 50%);z-index:0;pointer-events:none;">
             </div>
             <div
                 style="position:absolute;top:0;right:0;width:150px;height:150px;background:var(--grad-end);filter:blur(80px);opacity:.1;z-index:0;">
             </div>
+            @endif
 
             {{-- Header (Logo & Badge) --}}
             <div
@@ -31,7 +45,6 @@
                 <div
                     style="background:#f8fafc;padding:6px 12px;border-radius:100px;display:inline-flex;align-items:center;gap:6px;border:1px solid #e2e8f0;">
                     <img src="{{ asset('images/logo.png') }}" alt="E-TestGo" style="height:20px;">
-                    <span style="font-size:12px;font-weight:800;color:#0f172a;letter-spacing:-.5px;">E-TestGo</span>
                 </div>
 
                 {{-- Badge Juara (Hanya Tampil Jika Juara 1, 2, atau 3) --}}
@@ -187,8 +200,19 @@
             jsPDF: { unit: 'px', format: [element.offsetWidth, element.offsetHeight], orientation: 'portrait' }
         };
 
+        // Add class to remove border-radius for PDF sharpness
+        element.classList.add('pdf-mode');
+
         html2pdf().set(opt).from(element).save().then(() => {
+            element.classList.remove('pdf-mode');
             btn.innerHTML = '<i class="fas fa-check"></i> Berhasil';
+            setTimeout(() => {
+                btn.innerHTML = '<i class="fas fa-download"></i> Unduh PDF';
+                btn.disabled = false;
+            }, 2000);
+        }).catch(() => {
+            element.classList.remove('pdf-mode');
+            btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Gagal';
             setTimeout(() => {
                 btn.innerHTML = '<i class="fas fa-download"></i> Unduh PDF';
                 btn.disabled = false;

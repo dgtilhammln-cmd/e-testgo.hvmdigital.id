@@ -26,6 +26,7 @@ class SettingsController extends Controller
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'institution_name' => 'nullable|string|max:255',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+            'id_card_bg' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
             'password' => 'nullable|string|min:8|confirmed',
             'youtube_tutorial_url' => 'nullable|url',
         ], [
@@ -33,6 +34,8 @@ class SettingsController extends Controller
             'password.min' => 'Password baru minimal 8 karakter.',
             'avatar.max' => 'Ukuran foto maksimal 2MB.',
             'avatar.image' => 'File harus berupa gambar.',
+            'id_card_bg.image' => 'Background ID Card harus berupa gambar.',
+            'id_card_bg.max' => 'Ukuran background ID Card maksimal 3MB.',
             'email.unique' => 'Email sudah digunakan oleh akun lain.',
             'youtube_tutorial_url.url' => 'Format URL YouTube tidak valid.'
         ]);
@@ -62,6 +65,33 @@ class SettingsController extends Controller
             file_put_contents(storage_path('app/public/' . $path), (string) $encoded);
 
             $data['avatar_path'] = $path;
+        }
+
+        if ($request->hasFile('id_card_bg')) {
+            $file = $request->file('id_card_bg');
+            
+            $slug = \Illuminate\Support\Str::slug($user->name, '-');
+            $filename = "idcard-bg-{$slug}-" . time() . ".webp";
+            $path = "events/{$filename}";
+
+            $storagePath = storage_path('app/public/events');
+            if (!is_dir($storagePath)) {
+                mkdir($storagePath, 0755, true);
+            }
+
+            if ($user->id_card_bg_path && file_exists(storage_path('app/public/' . $user->id_card_bg_path))) {
+                unlink(storage_path('app/public/' . $user->id_card_bg_path));
+            }
+
+            $manager = new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
+            $image = $manager->decode($file->getPathname());
+            
+            // Resize to standard ID card dimension (optional, or just save as webp)
+            $image->cover(400, 600); // Standard portrait aspect ratio for ID card background
+            $encoded = $image->encode(new \Intervention\Image\Encoders\WebpEncoder(85));
+            file_put_contents(storage_path('app/public/' . $path), (string) $encoded);
+
+            $data['id_card_bg_path'] = $path;
         }
 
         if ($request->filled('password')) {
