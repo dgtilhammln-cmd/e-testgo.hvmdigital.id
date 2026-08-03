@@ -115,7 +115,11 @@
                 <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 0.5rem;">Unggah gambar (jpg/png) untuk dijadikan background ID Card peserta di halaman leaderboard (Otomatis dikonversi ke WebP).</p>
                 @if($user->id_card_bg_path)
                     <div style="margin-bottom: 0.75rem;">
-                        <img src="{{ asset('storage/' . $user->id_card_bg_path) }}" alt="ID Card Background" style="max-height: 150px; border-radius: 12px; border: 1px solid var(--color-border); object-fit: cover;">
+                        <img src="{{ asset('storage/' . $user->id_card_bg_path) }}" alt="ID Card Background" style="max-height: 150px; border-radius: 12px; border: 1px solid var(--color-border); object-fit: cover; margin-bottom: 8px;">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                            <input type="checkbox" name="remove_id_card_bg" value="1" style="width: 1.25rem; height: 1.25rem; border-radius: 4px; border: 1px solid var(--color-border);">
+                            <span style="font-weight: 600; font-size: 0.875rem; color: #ef4444;"><i class="fas fa-trash" style="margin-right: 4px;"></i> Hapus Background</span>
+                        </label>
                     </div>
                 @endif
                 <input type="file" name="id_card_bg" class="form-input" accept="image/*">

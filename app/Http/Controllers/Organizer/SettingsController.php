@@ -67,6 +67,13 @@ class SettingsController extends Controller
             $data['avatar_path'] = $path;
         }
 
+        if ($request->has('remove_id_card_bg')) {
+            if ($user->id_card_bg_path && file_exists(storage_path('app/public/' . $user->id_card_bg_path))) {
+                unlink(storage_path('app/public/' . $user->id_card_bg_path));
+            }
+            $data['id_card_bg_path'] = null;
+        }
+
         if ($request->hasFile('id_card_bg')) {
             $file = $request->file('id_card_bg');
             

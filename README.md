@@ -28,34 +28,42 @@ E-TestGo adalah platform Computer Based Test (CBT) dan e-learning berbasis web y
 ## ✨ Fitur Unggulan & Kelebihan Utama
 
 Platform ini memiliki berbagai **kelebihan absolut** dibandingkan CBT konvensional:
-- **Performa Ekstra Cepat & Super Ringan:** Berkat arsitektur Vanilla JS dan CSS Native, peserta tidak perlu mendownload puluhan kilobyte file CSS/JS yang tidak perlu. Aplikasi langsung *render* secara instan.
-- **Sistem Multi-Babak (Qualification/Bracket System):** Penyelenggara dapat membuat alur kompetisi dari Penyisihan, Semifinal, hingga Final dengan meloloskan peserta tertentu secara otomatis.
-- **Sistem Poin Akumulatif:** Menjumlahkan seluruh skor peserta dari setiap babak secara otomatis.
-- **Live Leaderboard (Klasemen Real-Time):** Papan peringkat publik yang diperbarui secara otomatis tanpa perlu *refresh* halaman secara manual (menggunakan mekanisme AJAX polling asinkron yang sangat ringan).
-- **Desain UI/UX Tingkat Enterprise:** Tampilan elegan bergaya *glassmorphism*, gradien warna dinamis, animasi halus, dan sepenuhnya responsif (100% Mobile-Friendly). Desainnya tidak membosankan seperti ujian CBT pada umumnya, melainkan terasa seperti e-sport/kompetisi profesional.
-- **ID Card Peserta Custom & Sertifikat:** Modal ID Card eksklusif untuk tiap peserta yang bisa diubah *background*-nya oleh Organizer dan diunduh sebagai PDF tajam tanpa *blur*. E-Sertifikat dikirim massal dalam sekali klik.
-- **Anti-Skip Tutorial & Kepatuhan:** Penyelenggara dapat mewajibkan peserta menonton video instruksi (YouTube) selama durasi tertentu tanpa bisa di-skip sebelum ujian dimulai.
+
+| Keunggulan | Deskripsi Detail |
+|------------|------------------|
+| **Performa Ekstra Cepat & Super Ringan** | Berkat arsitektur Vanilla JS dan CSS Native, peserta tidak perlu mendownload puluhan kilobyte file CSS/JS yang tidak perlu. Aplikasi langsung *render* secara instan. |
+| **Sistem Multi-Babak (Qualification/Bracket)** | Penyelenggara dapat membuat alur kompetisi dari Penyisihan, Semifinal, hingga Final dengan meloloskan peserta tertentu secara otomatis. |
+| **Sistem Poin Akumulatif** | Menjumlahkan seluruh skor peserta dari setiap babak secara otomatis tanpa campur tangan manual. |
+| **Live Leaderboard (Klasemen Real-Time)** | Papan peringkat publik yang diperbarui secara otomatis tanpa perlu *refresh* halaman (menggunakan AJAX polling asinkron ringan). |
+| **Desain UI/UX Tingkat Enterprise** | Tampilan elegan bergaya *glassmorphism*, gradien warna dinamis, animasi halus, dan sepenuhnya responsif (100% Mobile-Friendly). Desain terasa seperti e-sport/kompetisi profesional. |
+| **ID Card Peserta & Sertifikat Massal** | Modal ID Card eksklusif yang bisa diubah *background*-nya dan diunduh sebagai PDF tajam tanpa *blur*. E-Sertifikat dikirim massal dalam sekali klik. |
+| **Anti-Skip Tutorial & Kepatuhan** | Penyelenggara dapat mewajibkan peserta menonton video instruksi (YouTube) selama durasi tertentu tanpa bisa di-skip sebelum ujian dimulai. |
 
 ---
 
 ## 🛡️ Arsitektur "Anti-Down" & Alur Ujian
 
-Salah satu tantangan terbesar platform CBT adalah lonjakan *traffic* secara bersamaan (sering disebut *DDoS mandiri*) saat ribuan peserta menekan tombol login atau mengirim (submit) jawaban pada detik yang sama. E-TestGo telah meminimalisir risiko server down melalui beberapa lapis optimasi berikut:
+Salah satu tantangan terbesar platform CBT adalah lonjakan *traffic* (DDoS mandiri) saat ribuan peserta login atau *submit* bersamaan. E-TestGo telah meminimalisir risiko *server down* melalui lapisan optimasi berikut:
 
-1. **Client-Side Rendering (DOM Caching):** Data soal beserta pilihan ganda tidak dimuat ulang (query) ke database setiap kali peserta berpindah nomor soal. Seluruh paket soal di-*load* ke dalam memori klien (*browser DOM*) hanya satu kali saat ujian pertama kali dimulai. Pemindahan nomor murni mengandalkan manipulasi CSS (hide/show) via JavaScript tanpa *loading request*.
-2. **Auto-Save & Local Storage Sync:** Jawaban peserta yang dipilih otomatis tersimpan di *local storage browser* dan akan dikirim ke server (*sync*) melalui HTTP *background request* (AJAX API) dalam *batch*. Dengan cara ini, tidak ada penumpukan request saat tombol 'Submit' terakhir diklik, karena mayoritas data jawaban sudah dicicil penyimpanannya. 
-3. **Optimasi Anti-Double Submit:** Tombol 'Akhiri Ujian' menggunakan sistem perlindungan klik ganda (Debounce/Disable otomatis) melalui JavaScript untuk mencegah spam *request* berulang yang sering kali mematikan server.
-4. **Mekanisme Polling Real-Time Super Ringan:** Fitur *Live Leaderboard* tidak me-reload seluruh halaman HTML, melainkan melakukan *API Polling* via AJAX untuk mengambil JSON Data skor terbaru setiap 30 detik. Ini menghemat penggunaan *bandwidth* secara masif dibandingkan menggunakan *full page refresh* atau membebani server dengan koneksi konstan seperti WebSockets (kecuali jika di scale-up ke infrastruktur Redis/Pusher).
-5. **Optimasi Load Aset & Gambar (WebP):** Server tidak lagi mengirim beban berat gambar. Semua foto, avatar, atau logo otomatis dikompres menjadi `.webp` yang berukuran sangat ringan, dan *browser cache headers* diterapkan untuk meminimalkan transmisi ulang gambar antar halaman ujian.
+| Lapis Proteksi | Mekanisme & Penjelasan Teknis |
+|----------------|-------------------------------|
+| **Client-Side Rendering (DOM Caching)** | Data soal tidak dimuat ulang (query DB) setiap pindah nomor. Seluruh paket soal di-*load* ke memori klien (*browser*) sekali di awal. Pindah nomor murni manipulasi CSS tanpa HTTP Request baru. |
+| **Auto-Save & Local Storage Sync** | Jawaban disimpan otomatis di *local storage browser* dan dikirim ke server (*sync*) via AJAX API secara asinkron (*batching*). Tidak ada penumpukan request besar saat tombol 'Submit' diklik. |
+| **Optimasi Anti-Double Submit** | Tombol 'Akhiri Ujian' menggunakan sistem perlindungan klik ganda (Debounce/Disable otomatis) via JS untuk mencegah *spam request* berulang. |
+| **Polling Real-Time Super Ringan** | *Live Leaderboard* tidak me-reload HTML utuh, melainkan hanya *API Polling* JSON Data setiap 30 detik. Sangat menghemat *bandwidth* dibanding *full page refresh* atau WebSockets. |
+| **Optimasi Load Aset & Gambar (WebP)** | Server tidak mengirim beban berat gambar. Semua gambar otomatis dikompres ke format `.webp` yang ultra-ringan, dan menggunakan *browser cache headers*. |
 
 ---
 
 ## 🚀 Kapasitas & Performa (Concurrency)
 
 Dengan konfigurasi server **Hostinger Business Web Hosting** (Spesifikasi: 2 Core CPU, 3GB RAM, 60 Entry Processes, Web Server LiteSpeed, dan PHP 8.3):
-- **Kapasitas Ujian Serentak (Concurrent Users):** Mampu menangani **300 hingga 500 peserta aktif** secara bersamaan. (Jika jadwal ujian dibagi menjadi beberapa sesi/gelombang, platform ini sanggup melayani ribuan peserta per harinya).
-- **Limitasi Server Shared:** Perlu diperhatikan bahwa paket hosting *Shared/Business* memiliki batasan `Entry Processes` (maksimal 60 koneksi HTTP yang dieksekusi PHP secara bersamaan per detik). Namun berkat arsitektur *DOM Caching* dan *AJAX Sync* E-TestGo, batas ini sudah dioptimalkan agar koneksi tidak menumpuk.
-- **Kapasitas Database:** Arsitektur tabel (seperti `answers` dan `exam_sessions`) yang dinormalisasi dengan baik memastikan *query* ringan, asalkan kuota limit database (maksimal 300 koneksi bersamaan) dari paket hosting tidak terlampaui.
+
+| Metrik Kapasitas | Estimasi & Penjelasan |
+|------------------|-----------------------|
+| **Kapasitas Ujian Serentak (Concurrent)** | Mampu menangani **300 hingga 500 peserta aktif** secara bersamaan. Jika dibagi beberapa sesi/gelombang, sanggup melayani ribuan peserta per harinya. |
+| **Limitasi Server Shared (Entry Processes)** | Server *Shared* memiliki batas maksimal 60 koneksi HTTP/PHP per detik. Berkat *DOM Caching* dan *AJAX Sync*, koneksi HTTP tidak menumpuk sehingga batas ini lebih sulit tertembus. |
+| **Kapasitas Database** | Arsitektur tabel dinormalisasi agar *query* sangat ringan. Mampu menampung jutaan baris jawaban asalkan limit 300 *Active Database Connections* dari paket hosting tidak dilampaui. |
 
 ---
 

@@ -21,8 +21,13 @@
 
         {{-- Area Kartu Utama (Bisa di-download ke PDF) --}}
         @php
-            $customBg = isset($event) && $event->organizer && $event->organizer->id_card_bg_path 
-                ? asset('storage/' . $event->organizer->id_card_bg_path) 
+            $currentEvent = $event ?? null;
+            if (!$currentEvent && auth()->check() && auth()->user()->isParticipant()) {
+                $firstPart = auth()->user()->participants()->with('event.organizer')->first();
+                $currentEvent = $firstPart ? $firstPart->event : null;
+            }
+            $customBg = $currentEvent && $currentEvent->organizer && $currentEvent->organizer->id_card_bg_path 
+                ? asset('storage/' . $currentEvent->organizer->id_card_bg_path) 
                 : null;
         @endphp
         <div id="idCardDownloadArea"
