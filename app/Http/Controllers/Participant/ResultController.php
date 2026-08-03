@@ -22,7 +22,7 @@ class ResultController extends Controller
         // Idempotent karena dicek jawaban terlebih dulu.
         // ════════════════════════════════════════════════
         $needsRescore = $session->isSubmitted()
-            && in_array($session->result_status, ['pg_scored', 'final'])
+            && in_array($session->result_status, ['pg_scored', 'final', 'essay_pending'])
             && (float) $session->total_score == 0.0;
 
         if ($needsRescore) {
@@ -30,7 +30,7 @@ class ResultController extends Controller
                 $scoreCalculator = new ScoreCalculatorService();
                 $scores = $scoreCalculator->calculatePGScore($session);
 
-                // Hanya update jika ada jawaban benar (bukan memang 0)
+                // Hanya update jika ada jawaban benar/salah (menandakan peserta benar-benar menjawab)
                 if ($scores['correct_count'] > 0 || $scores['wrong_count'] > 0) {
                     $hasEssay = $session->examQuestions()
                         ->whereHas('question', fn($q) => $q->where('type', 'essay'))
@@ -38,7 +38,7 @@ class ResultController extends Controller
 
                     $session->update([
                         'score_pg'            => $scores['score_pg'],
-                        'total_score'         => $scores['score_pg'],
+                        'total_score'         => $scores['score_pg'] + (float) $session->score_essay,
                         'correct_count'       => $scores['correct_count'],
                         'wrong_count'         => $scores['wrong_count'],
                         'unanswered_count'    => $scores['unanswered_count'],
