@@ -502,7 +502,7 @@
             <a href="{{ $twLink }}" target="_blank" rel="noopener" style="width:44px;height:44px;border-radius:12px;background:#000000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;text-decoration:none;box-shadow:0 4px 12px rgba(0,0,0,0.3);transition:0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform=''">
                 <i class="fab fa-x-twitter"></i>
             </a>
-            <button onclick="navigator.clipboard.writeText('{{ $shareUrl }}'); alert('Link berhasil disalin!');" style="width:44px;height:44px;border-radius:12px;background:var(--color-surface);color:var(--color-text-secondary);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.05);transition:0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.color='var(--color-primary)';" onmouseout="this.style.transform=''; this.style.color='var(--color-text-secondary)';">
+            <button onclick="copyShareLink('{{ $shareUrl }}')" style="width:44px;height:44px;border-radius:12px;background:var(--color-surface);color:var(--color-text-secondary);border:1px solid var(--color-border);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.05);transition:0.2s;" onmouseover="this.style.transform='translateY(-2px)'; this.style.color='var(--color-primary)';" onmouseout="this.style.transform=''; this.style.color='var(--color-text-secondary)';">
                 <i class="fas fa-link"></i>
             </button>
         </div>
@@ -805,5 +805,80 @@
 
         </script>
     @endpush
+
+    {{-- ══════════ CUSTOM TOAST NOTIFICATION ══════════ --}}
+    <div id="rhToast" style="display:none;position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:9999;min-width:260px;max-width:90vw;">
+        <div style="background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,0.18),0 4px 16px rgba(21,128,61,0.12);border:1px solid rgba(21,128,61,0.1);padding:16px 20px;display:flex;align-items:center;gap:14px;">
+            {{-- Logo --}}
+            @php $toastLogo = \App\Models\WebSetting::get('site_logo'); @endphp
+            <div style="width:40px;height:40px;flex-shrink:0;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#15803d,#1db349);display:flex;align-items:center;justify-content:center;">
+                @if($toastLogo)
+                    <img src="{{ asset('storage/' . $toastLogo) }}" alt="Logo" style="width:100%;height:100%;object-fit:contain;padding:4px;">
+                @else
+                    <i class="fas fa-check" style="color:#fff;font-size:18px;"></i>
+                @endif
+            </div>
+            {{-- Text --}}
+            <div style="flex:1;min-width:0;">
+                <div style="font-size:13px;font-weight:800;color:#0f172a;margin-bottom:2px;" id="rhToastTitle">Link Disalin!</div>
+                <div style="font-size:12px;color:#64748b;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="rhToastMsg">Link berhasil disalin ke clipboard</div>
+            </div>
+            {{-- Icon check --}}
+            <div style="width:32px;height:32px;flex-shrink:0;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:50%;display:flex;align-items:center;justify-content:center;">
+                <i class="fas fa-check" style="color:#16a34a;font-size:13px;"></i>
+            </div>
+        </div>
+        {{-- Progress bar --}}
+        <div id="rhToastBar" style="height:3px;background:linear-gradient(90deg,#15803d,#84cc16);border-radius:0 0 4px 4px;margin:0 4px;transform-origin:left;animation:none;"></div>
+    </div>
+
+    <style>
+    @keyframes rhToastIn {
+        from { opacity:0; transform:translateX(-50%) translateY(16px); }
+        to   { opacity:1; transform:translateX(-50%) translateY(0); }
+    }
+    @keyframes rhToastOut {
+        from { opacity:1; transform:translateX(-50%) translateY(0); }
+        to   { opacity:0; transform:translateX(-50%) translateY(10px); }
+    }
+    @keyframes rhBarShrink {
+        from { width:100%; }
+        to   { width:0%; }
+    }
+    </style>
+
+    <script>
+    function showToast(title, msg) {
+        var toast = document.getElementById('rhToast');
+        var bar   = document.getElementById('rhToastBar');
+        document.getElementById('rhToastTitle').textContent = title || 'Berhasil!';
+        document.getElementById('rhToastMsg').textContent   = msg   || '';
+        toast.style.display = 'block';
+        toast.style.animation = 'rhToastIn .35s cubic-bezier(.34,1.56,.64,1) forwards';
+        bar.style.animation = 'none';
+        bar.style.width = '100%';
+        // force reflow
+        void bar.offsetWidth;
+        bar.style.animation = 'rhBarShrink 2.8s linear forwards';
+        clearTimeout(window._rhToastTimer);
+        window._rhToastTimer = setTimeout(function() {
+            toast.style.animation = 'rhToastOut .3s ease forwards';
+            setTimeout(function() { toast.style.display='none'; }, 300);
+        }, 2800);
+    }
+    function copyShareLink(url) {
+        navigator.clipboard.writeText(url).then(function() {
+            showToast('Link Disalin!', url.length > 42 ? url.substring(0, 42) + '...' : url);
+        }).catch(function() {
+            // Fallback for older browsers
+            var ta = document.createElement('textarea');
+            ta.value = url; ta.style.position='fixed'; ta.style.opacity='0';
+            document.body.appendChild(ta); ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Link Disalin!', 'Link berhasil disalin ke clipboard');
+        });
+    }
+    </script>
 
 @endsection
