@@ -100,18 +100,12 @@
         </div>
     </div>
 
-    {{-- Search Form --}}
+    {{-- Search Form (Realtime JS) --}}
     <div style="padding:16px 20px;border-bottom:1px solid var(--color-border);background:var(--color-surface-soft);">
-        <form method="GET" action="{{ route('organizer.participants.index', $event) }}" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-            <div style="position:relative;flex:1;min-width:200px;">
-                <i class="fas fa-search" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--color-text-tertiary);"></i>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari ID, nama, atau email..." style="width:100%;padding:10px 14px 10px 40px;border-radius:10px;border:1px solid var(--color-border);font-size:13px;outline:none;">
-            </div>
-            <button type="submit" class="btn btn-primary" style="padding:10px 16px;border-radius:10px;font-weight:700;"><i class="fas fa-search"></i> Cari</button>
-            @if(request()->has('search'))
-                <a href="{{ route('organizer.participants.index', $event) }}" class="btn btn-secondary" style="padding:10px 16px;border-radius:10px;font-weight:700;">Reset</a>
-            @endif
-        </form>
+        <div style="position:relative;width:100%;max-width:400px;">
+            <i class="fas fa-search" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--color-text-tertiary);"></i>
+            <input type="text" id="participantSearchInput" placeholder="Cari ID, nama, institusi, atau WA..." style="width:100%;padding:10px 14px 10px 40px;border-radius:10px;border:1px solid var(--color-border);font-size:13px;outline:none;transition:.2s;">
+        </div>
     </div>
 
     @if($participants->isEmpty())
@@ -133,7 +127,7 @@
                 </tr></thead>
                 <tbody>
                     @foreach($participants as $p)
-                    <tr id="row-{{ $p->id }}">
+                    <tr id="row-{{ $p->id }}" class="participant-row" data-search="{{ strtolower($p->participant_code . ' ' . $p->user->name . ' ' . $p->user->phone . ' ' . $p->institution) }}">
                         <td style="font-family:monospace;color:var(--color-accent);font-weight:700;">{{ $p->participant_code }}</td>
                         <td>
                             <div style="color:var(--color-text-primary);font-weight:700">{{ $p->user->name }}</div>
@@ -175,7 +169,13 @@
                 </tbody>
             </table>
         </div>
-        <div class="mt-4" style="padding:0 20px 16px;">{{ $participants->links() }}</div>
+
+        <div id="emptySearchState" style="display:none;text-align:center;padding:40px 20px;">
+            <i class="fas fa-search" style="font-size:32px;color:var(--color-text-tertiary);margin-bottom:12px;"></i>
+            <h3 style="font-size:16px;font-weight:800;color:var(--color-text-primary);margin-bottom:8px;">Tidak ada peserta yang cocok</h3>
+        </div>
+
+        <div style="margin-top:20px;" id="paginationContainer">{{ $participants->links() }}</div>
     @endif
 </div>
 
@@ -419,4 +419,36 @@ document.getElementById('modal-edit-participant').addEventListener('click', func
     </div>
 </div>
 
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('participantSearchInput');
+    const participantRows = document.querySelectorAll('.participant-row');
+    const emptyState = document.getElementById('emptySearchState');
+    const paginationContainer = document.getElementById('paginationContainer');
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            let visibleCount = 0;
+
+            participantRows.forEach(row => {
+                const searchableText = row.getAttribute('data-search');
+                if (searchableText.includes(searchTerm)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            if (emptyState) {
+                emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+            }
+            if (paginationContainer) {
+                paginationContainer.style.display = searchTerm === '' ? 'block' : 'none';
+            }
+        });
+    }
+});
+</script>
 @endsection

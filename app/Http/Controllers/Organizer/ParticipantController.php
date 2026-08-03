@@ -18,7 +18,7 @@ class ParticipantController extends Controller
 
         if ($search) {
             $query->where(function($q) use ($search) {
-                $q->where('participant_id', 'like', "%{$search}%")
+                $q->where('participant_code', 'like', "%{$search}%")
                   ->orWhereHas('user', function($qUser) use ($search) {
                       $qUser->where('name', 'like', "%{$search}%")
                             ->orWhere('email', 'like', "%{$search}%");
