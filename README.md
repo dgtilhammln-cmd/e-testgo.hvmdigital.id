@@ -52,9 +52,10 @@ Salah satu tantangan terbesar platform CBT adalah lonjakan *traffic* secara bers
 
 ## 🚀 Kapasitas & Performa (Concurrency)
 
-Dengan konfigurasi server Linux (VPS) menengah (contoh: 4 Core CPU, 8GB RAM) yang dioptimasi dengan *OPCache* PHP:
-- **Kapasitas Ujian Serentak (Concurrent Users):** Mampu menangani **5.000 hingga 10.000 peserta aktif** secara bersamaan.
-- **Kapasitas Database:** Arsitektur tabel (seperti `answers` dan `exam_sessions`) yang dinormalisasi dengan baik memastikan *query* ringan, sehingga sanggup menampung jutaan baris data jawaban tanpa hambatan, asalkan konfigurasi indeks database optimal.
+Dengan konfigurasi server **Hostinger Business Web Hosting** (Spesifikasi: 2 Core CPU, 3GB RAM, 60 Entry Processes, Web Server LiteSpeed, dan PHP 8.3):
+- **Kapasitas Ujian Serentak (Concurrent Users):** Mampu menangani **300 hingga 500 peserta aktif** secara bersamaan. (Jika jadwal ujian dibagi menjadi beberapa sesi/gelombang, platform ini sanggup melayani ribuan peserta per harinya).
+- **Limitasi Server Shared:** Perlu diperhatikan bahwa paket hosting *Shared/Business* memiliki batasan `Entry Processes` (maksimal 60 koneksi HTTP yang dieksekusi PHP secara bersamaan per detik). Namun berkat arsitektur *DOM Caching* dan *AJAX Sync* E-TestGo, batas ini sudah dioptimalkan agar koneksi tidak menumpuk.
+- **Kapasitas Database:** Arsitektur tabel (seperti `answers` dan `exam_sessions`) yang dinormalisasi dengan baik memastikan *query* ringan, asalkan kuota limit database (maksimal 300 koneksi bersamaan) dari paket hosting tidak terlampaui.
 
 ---
 
