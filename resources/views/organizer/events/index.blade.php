@@ -15,6 +15,23 @@
     </a>
 </div>
 
+@if(!$events->isEmpty())
+<div style="margin-bottom:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+    <div style="position:relative;flex:1;min-width:240px;">
+        <i class="fas fa-search" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--color-text-tertiary);"></i>
+        <input type="text" id="searchInput" placeholder="Cari event..." style="width:100%;padding:10px 14px 10px 40px;border-radius:12px;border:1px solid var(--color-border);background:var(--color-surface);font-size:13px;outline:none;transition:.2s;">
+    </div>
+    <select id="statusFilter" style="padding:10px 16px;border-radius:12px;border:1px solid var(--color-border);background:var(--color-surface);font-size:13px;outline:none;cursor:pointer;color:var(--color-text-primary);">
+        <option value="all">Semua Status</option>
+        <option value="published">Aktif</option>
+        <option value="ongoing">Berlangsung</option>
+        <option value="completed">Selesai</option>
+        <option value="draft">Draft</option>
+        <option value="cancelled">Dibatalkan</option>
+    </select>
+</div>
+@endif
+
 @if($events->isEmpty())
     <div style="text-align:center;padding:80px 40px;background:var(--color-surface);border-radius:20px;border:2px dashed var(--color-border);">
         <div style="width:72px;height:72px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;">
@@ -36,7 +53,7 @@
             $statusBg    = ['draft'=>'rgba(255,255,255,.92)','published'=>'rgba(219,234,254,.92)','ongoing'=>'rgba(220,252,231,.92)','completed'=>'rgba(209,250,229,.92)','cancelled'=>'rgba(254,226,226,.92)'];
         @endphp
 
-        <div style="border-radius:20px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.1);transition:.25s;cursor:pointer;position:relative;"
+        <div class="event-card" data-name="{{ strtolower($event->name) }}" data-status="{{ $event->status }}" style="border-radius:20px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.1);transition:.25s;cursor:pointer;position:relative;"
              onclick="window.location='{{ route('organizer.events.show', $event) }}'"
              onmouseover="this.style.transform='translateY(-5px)';this.style.boxShadow='0 16px 40px rgba(0,0,0,.18)'"
              onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(0,0,0,.1)'">
@@ -130,7 +147,14 @@
         @endforeach
     </div>
 
-    <div style="margin-top:24px;">{{ $events->links() }}</div>
+    {{-- Empty State for Filter --}}
+    <div id="emptyFilterState" style="display:none;text-align:center;padding:60px 20px;background:var(--color-surface);border-radius:20px;border:2px dashed var(--color-border);margin-top:20px;">
+        <i class="fas fa-search" style="font-size:32px;color:var(--color-text-tertiary);margin-bottom:12px;"></i>
+        <h3 style="font-size:18px;font-weight:800;color:var(--color-text-primary);margin-bottom:8px;">Tidak ada event yang sesuai</h3>
+        <p style="color:var(--color-text-tertiary);font-size:13px;">Coba gunakan kata kunci lain atau ubah filter status.</p>
+    </div>
+
+    <div style="margin-top:24px;" id="paginationContainer">{{ $events->links() }}</div>
 @endif
 
 <script>
@@ -145,6 +169,50 @@ document.addEventListener('click', function(e) {
     if (!e.target.closest('[id^="dd-"]') && !e.target.closest('[id^="menu-"]')) {
         document.querySelectorAll('[id^="menu-"]').forEach(m => m.style.display = 'none');
     }
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const eventCards = document.querySelectorAll('.event-card');
+    const emptyState = document.getElementById('emptyFilterState');
+    const paginationContainer = document.getElementById('paginationContainer');
+
+    function filterEvents() {
+        if (!searchInput || !statusFilter) return;
+        const searchTerm = searchInput.value.toLowerCase();
+        const statusTerm = statusFilter.value;
+        let visibleCount = 0;
+
+        eventCards.forEach(card => {
+            const name = card.getAttribute('data-name');
+            const status = card.getAttribute('data-status');
+            
+            const matchesSearch = name.includes(searchTerm);
+            const matchesStatus = statusTerm === 'all' || status === statusTerm;
+
+            if (matchesSearch && matchesStatus) {
+                card.style.display = 'block';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        if (emptyState) {
+            emptyState.style.display = visibleCount === 0 ? 'block' : 'none';
+        }
+        
+        // Hide pagination when filtering to avoid confusion
+        if (paginationContainer) {
+            paginationContainer.style.display = (searchTerm === '' && statusTerm === 'all') ? 'block' : 'none';
+        }
+    }
+
+    if (searchInput) searchInput.addEventListener('input', filterEvents);
+    if (statusFilter) statusFilter.addEventListener('change', filterEvents);
 });
 </script>
 @endsection
