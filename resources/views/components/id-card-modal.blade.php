@@ -41,6 +41,9 @@
             <div
                 style="position:absolute;top:0;right:0;width:150px;height:150px;background:var(--grad-end);filter:blur(80px);opacity:.1;z-index:0;">
             </div>
+            @else
+            {{-- White Gradient Overlay for Custom Background (Luxury effect) --}}
+            <div style="position:absolute;bottom:0;left:0;right:0;height:65%;background:linear-gradient(to top, rgba(255,255,255,1) 35%, rgba(255,255,255,0.75) 70%, transparent 100%);z-index:1;pointer-events:none;"></div>
             @endif
 
             {{-- Header (Logo & Badge) --}}
