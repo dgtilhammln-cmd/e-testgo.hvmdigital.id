@@ -13,81 +13,51 @@
 <style>
     .lb-hero {
         background: linear-gradient(135deg, var(--grad-start) 0%, var(--grad-end) 100%);
-        border-radius: 28px;
-        padding: 56px 48px;
-        margin-bottom: 40px;
+        border-radius: 20px;
+        padding: 32px 24px;
+        margin-bottom: 32px;
         position: relative;
         overflow: hidden;
         text-align: center;
+        box-shadow: 0 12px 32px rgba(29,179,73,0.2);
+    }
+    @media (min-width: 768px) {
+        .lb-hero { padding: 48px 32px; border-radius: 28px; }
     }
     .lb-hero::before {
-        content: '';
-        position: absolute;
-        top: -50%;
-        left: -50%;
-        width: 200%;
-        height: 200%;
-        background: radial-gradient(circle at 30% 50%, rgba(29,179,73,0.15) 0%, transparent 50%),
-                    radial-gradient(circle at 70% 80%, rgba(165,207,54,0.1) 0%, transparent 40%);
-        animation: heroGlow 8s ease-in-out infinite alternate;
+        content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+        background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.15) 0%, transparent 50%),
+                    radial-gradient(circle at 70% 80%, rgba(255,255,255,0.05) 0%, transparent 40%);
+        animation: heroGlow 8s ease-in-out infinite alternate; pointer-events: none;
     }
     @keyframes heroGlow {
         0% { transform: translate(0, 0); }
-        100% { transform: translate(-5%, 5%); }
+        100% { transform: translate(-3%, 3%); }
     }
     .lb-hero .hero-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: rgba(255,255,255,0.2);
-        border: 1px solid rgba(255,255,255,0.4);
-        color: #fff;
-        padding: 8px 20px;
-        border-radius: 100px;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 1.5px;
-        text-transform: uppercase;
-        margin-bottom: 20px;
-        position: relative;
-        z-index: 2;
+        display: inline-flex; align-items: center; gap: 6px;
+        background: rgba(255,255,255,0.25); border: 1px solid rgba(255,255,255,0.4);
+        color: #fff; padding: 6px 14px; border-radius: 100px;
+        font-size: 11px; font-weight: 800; letter-spacing: 1px;
+        text-transform: uppercase; margin-bottom: 16px; position: relative; z-index: 2;
     }
     .lb-hero h1 {
-        font-size: clamp(28px, 4vw, 42px);
-        font-weight: 800;
-        color: #fff;
-        margin-bottom: 12px;
-        letter-spacing: -0.5px;
-        position: relative;
-        z-index: 2;
+        font-size: clamp(24px, 3.5vw, 36px); font-weight: 800; color: #fff;
+        margin-bottom: 8px; letter-spacing: -0.5px; position: relative; z-index: 2; line-height: 1.2;
     }
     .lb-hero p {
-        font-size: 16px;
-        color: rgba(255,255,255,0.6);
-        max-width: 500px;
-        margin: 0 auto;
-        line-height: 1.6;
-        position: relative;
-        z-index: 2;
+        font-size: clamp(13px, 2vw, 15px); color: rgba(255,255,255,0.85);
+        max-width: 480px; margin: 0 auto; line-height: 1.5; position: relative; z-index: 2;
     }
     .lb-hero .stat-row {
-        display: flex;
-        justify-content: center;
-        gap: 48px;
-        margin-top: 32px;
-        position: relative;
-        z-index: 2;
+        display: flex; justify-content: center; gap: 32px; margin-top: 24px;
+        position: relative; z-index: 2;
+        background: rgba(0,0,0,0.1); padding: 12px 24px; border-radius: 16px;
+        display: inline-flex;
     }
-    .lb-hero .stat-item .stat-val {
-        font-size: 28px;
-        font-weight: 800;
-        color: #fff;
-    }
-    .lb-hero .stat-item .stat-lbl {
-        font-size: 12px;
-        color: rgba(255,255,255,0.8);
-        font-weight: 600;
-    }
+    .lb-hero .stat-item { text-align: center; }
+    .lb-hero .stat-item .stat-val { font-size: 20px; font-weight: 800; color: #fff; line-height: 1.2; }
+    .lb-hero .stat-item .stat-lbl { font-size: 10px; color: rgba(255,255,255,0.8); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
 
     .event-grid {
         display: grid;
