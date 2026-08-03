@@ -10,9 +10,23 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ParticipantController extends Controller
 {
-    public function index(Event $event)
+    public function index(Request $request, Event $event)
     {
-        $participants = $event->participants()->with('user')->latest()->paginate(20);
+        $search = $request->input('search');
+
+        $query = $event->participants()->with('user');
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('participant_id', 'like', "%{$search}%")
+                  ->orWhereHas('user', function($qUser) use ($search) {
+                      $qUser->where('name', 'like', "%{$search}%")
+                            ->orWhere('email', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        $participants = $query->latest()->paginate(20)->withQueryString();
         $importLogs = ImportLog::where('event_id', $event->id)->latest()->take(5)->get();
 
         return view('organizer.participants.index', compact('event', 'participants', 'importLogs'));

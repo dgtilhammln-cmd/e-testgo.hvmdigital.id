@@ -100,6 +100,20 @@
         </div>
     </div>
 
+    {{-- Search Form --}}
+    <div style="padding:16px 20px;border-bottom:1px solid var(--color-border);background:var(--color-surface-soft);">
+        <form method="GET" action="{{ route('organizer.participants.index', $event) }}" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <div style="position:relative;flex:1;min-width:200px;">
+                <i class="fas fa-search" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--color-text-tertiary);"></i>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari ID, nama, atau email..." style="width:100%;padding:10px 14px 10px 40px;border-radius:10px;border:1px solid var(--color-border);font-size:13px;outline:none;">
+            </div>
+            <button type="submit" class="btn btn-primary" style="padding:10px 16px;border-radius:10px;font-weight:700;"><i class="fas fa-search"></i> Cari</button>
+            @if(request()->has('search'))
+                <a href="{{ route('organizer.participants.index', $event) }}" class="btn btn-secondary" style="padding:10px 16px;border-radius:10px;font-weight:700;">Reset</a>
+            @endif
+        </form>
+    </div>
+
     @if($participants->isEmpty())
         <div class="empty-state">
             <i class="fas fa-users"></i>
