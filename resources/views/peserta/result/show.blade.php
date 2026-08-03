@@ -803,48 +803,7 @@
                 }, 350);
             })();
 
-            /* ════ DOWNLOAD CARD as JPG ════ */
-            function downloadCard() {
-                var btn = document.getElementById('rhDlBtn');
-                btn.classList.add('loading');
-                btn.innerHTML = '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Memproses...';
-
-                var card = document.getElementById('rhShareCard');
-                // Temporarily make visible for capture
-                card.style.left = '-9999px';
-                card.style.position = 'fixed';
-                card.style.top = '0';
-                card.style.zIndex = '-1';
-                card.style.display = 'flex';
-
-                html2canvas(card, {
-                    width: 640, height: 360, scale: 2,
-                    useCORS: true, allowTaint: true,
-                    backgroundColor: null,
-                    logging: false,
-                    onclone: function (doc) {
-                        var el = doc.getElementById('rhShareCard');
-                        el.style.left = '0';
-                        el.style.position = 'relative';
-                        el.style.zIndex = 'auto';
-                    }
-                }).then(function (canvas) {
-                    var link = document.createElement('a');
-                    var name = {!! json_encode(($session->participant->user->name ?? 'Peserta')) !!};
-                    link.download = 'Hasil-Ujian-' + name.replace(/\s+/g, '-') + '.jpg';
-                    link.href = canvas.toDataURL('image/jpeg', 0.95);
-                    link.click();
-                }).catch(function (e) {
-                    console.error(e);
-                    alert('Gagal mengunduh. Silakan coba screenshot manual.');
-                }).finally(function () {
-                    btn.classList.remove('loading');
-                    btn.innerHTML = '<svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg> Unduh Kartu Hasil';
-                });
-            }
         </script>
-        <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"
-            crossorigin="anonymous"></script>
     @endpush
 
 @endsection
