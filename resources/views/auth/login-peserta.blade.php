@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
         @php
         $siteLogoPath = \App\Models\WebSetting::get('site_logo');
         $siteFaviconPath = \App\Models\WebSetting::get('site_favicon');
@@ -255,7 +255,7 @@
             </button>
         </form>
 
-        <a href="/" class="back-link">
+        <a href="/apps" class="back-link">
             <i class="fas fa-arrow-left"></i> Kembali ke Beranda
         </a>
 

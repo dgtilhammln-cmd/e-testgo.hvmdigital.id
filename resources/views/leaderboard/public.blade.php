@@ -16,13 +16,14 @@
     .bracket-wrapper {
         background: linear-gradient(135deg, #0a1f10 0%, #0f2d1a 50%, #051a0c 100%);
         border-radius: 28px;
-        padding: 40px;
+        padding: 20px 16px;
         margin-bottom: 32px;
         position: relative;
         overflow: hidden;
         border: 1px solid rgba(29,179,73,0.15);
         box-shadow: 0 32px 80px rgba(0,0,0,0.3);
     }
+    @media (min-width: 769px) { .bracket-wrapper { padding: 40px; } }
     .bracket-wrapper::before {
         content: '';
         position: absolute;

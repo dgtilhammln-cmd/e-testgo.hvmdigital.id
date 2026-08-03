@@ -25,8 +25,16 @@
 <form method="POST" action="{{ route('organizer.rounds.participants.sync', $round) }}">
     @csrf
     <div class="card">
-        <div class="card-header flex justify-between items-center">
+        <div class="card-header flex justify-between items-center flex-wrap gap-4">
             <h3 class="card-title">Daftar Peserta Event</h3>
+            
+            {{-- Realtime Search --}}
+            <div style="position:relative;flex:1;max-width:300px;">
+                <i class="fas fa-search" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--color-text-tertiary);font-size:14px;"></i>
+                <input type="text" id="searchInput" onkeyup="filterParticipants()" placeholder="Cari nama, ID, atau institusi..." 
+                    style="width:100%;padding:10px 14px 10px 40px;border-radius:12px;border:1px solid var(--color-border);font-size:13px;font-weight:600;background:var(--color-surface-soft);">
+            </div>
+
             <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Simpan Akses Peserta</button>
         </div>
         
@@ -45,7 +53,7 @@
                 </thead>
                 <tbody>
                     @foreach($allParticipants as $p)
-                    <tr>
+                    <tr class="participant-row" data-search="{{ strtolower(($p->user->name ?? '') . ' ' . ($p->user->participant_id ?? $p->participant_code ?? '') . ' ' . ($p->institution ?? '')) }}">
                         <td style="text-align:center;">
                             <input type="checkbox" name="participant_ids[]" value="{{ $p->id }}" class="participant-cb" 
                                 {{ in_array($p->id, $assignedParticipantIds) ? 'checked' : '' }}>
@@ -120,6 +128,21 @@ function showAvatarModal(url, name) {
     document.getElementById('avatarModalName').textContent = name;
     const modal = document.getElementById('avatarModal');
     modal.style.display = 'flex';
+}
+
+function filterParticipants() {
+    let input = document.getElementById('searchInput');
+    let filter = input.value.toLowerCase();
+    let rows = document.querySelectorAll('.participant-row');
+    
+    rows.forEach(row => {
+        let text = row.getAttribute('data-search');
+        if (text.includes(filter)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
 }
 </script>
 @endsection
