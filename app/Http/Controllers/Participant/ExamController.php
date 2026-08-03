@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Participant;
 
 use App\Http\Controllers\Controller;
 use App\Models\{Participant, Round, ExamSession};
+use App\Models\LandingImage;
 use App\Models\UserNotification;
 use App\Services\{ExamService, ViolationService};
 use Illuminate\Http\Request;
@@ -54,9 +55,13 @@ class ExamController extends Controller
             return redirect()->route('peserta.result', $session->id);
         }
 
-        $answers = $session->answers->keyBy('question_id');
+        $answers     = $session->answers->keyBy('question_id');
+        $examBanners = LandingImage::where('column_position', 'exam')
+                         ->where('is_active', true)
+                         ->orderBy('order')
+                         ->get();
 
-        return view('peserta.exam.show', compact('session', 'answers'));
+        return view('peserta.exam.show', compact('session', 'answers', 'examBanners'));
     }
 
     public function saveAnswer(Request $request, string $token)

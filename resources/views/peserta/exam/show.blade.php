@@ -23,11 +23,21 @@
 
         /* Sidebar */
         .exam-sidebar{width:300px;background:var(--kinetic-white);border-right:1px solid rgba(0,0,0,0.05);display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow-float);z-index:20;}
-        .sidebar-header{padding:24px;border-bottom:1px solid rgba(0,0,0,0.05);text-align:center;}
-        .sidebar-header h3{font-size:14px;color:var(--kinetic-dark);letter-spacing:-0.5px;font-weight:900;}
-        .sidebar-header p{font-size:12px;color:var(--kinetic-gray);margin-top:4px;font-weight:600;}
+        .sidebar-header{padding:16px 20px;border-bottom:1px solid rgba(0,0,0,0.05);display:flex;align-items:center;gap:10px;}
+        .sidebar-logo-img{height:32px;object-fit:contain;}
+        .sidebar-logo-text{font-size:13px;font-weight:900;color:var(--kinetic-dark);letter-spacing:-.5px;line-height:1.2;}
+        .sidebar-logo-sub{font-size:10px;color:var(--kinetic-gray);font-weight:600;}
+
+        /* Exam Banner Slideshow */
+        .exam-banner-slider{position:relative;overflow:hidden;width:100%;border-bottom:1px solid rgba(0,0,0,0.05);}
+        .exam-banner-track{display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1);will-change:transform;}
+        .exam-banner-slide{min-width:100%;flex-shrink:0;}
+        .exam-banner-slide img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;}
+        .exam-banner-dots{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:5px;}
+        .exam-banner-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.5);transition:.3s;cursor:pointer;}
+        .exam-banner-dot.active{background:#fff;transform:scale(1.4);}
         
-        .timer-box{padding:24px;text-align:center;border-bottom:1px solid rgba(0,0,0,0.05);background:var(--kinetic-light);}
+        .timer-box{padding:20px 24px;text-align:center;border-bottom:1px solid rgba(0,0,0,0.05);background:var(--kinetic-light);}
         .timer{font-size:40px;font-weight:900;color:var(--kinetic-blue);font-family:monospace;letter-spacing:-1px;}
         .timer.danger{color:#dc2626;animation:pulse 1s infinite;}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
@@ -92,10 +102,41 @@
     <div class="exam-layout">
         {{-- Sidebar --}}
         <div class="exam-sidebar">
+            {{-- Logo --}}
             <div class="sidebar-header">
-                <h3>{{ $session->round->name }}</h3>
-                <p>{{ $session->round->event->name ?? '' }}</p>
+                @php $examSiteLogo = \App\Models\WebSetting::get('site_logo'); @endphp
+                @if($examSiteLogo)
+                    <img src="{{ asset('storage/' . $examSiteLogo) }}" alt="Logo" class="sidebar-logo-img">
+                @else
+                    <div style="width:32px;height:32px;background:linear-gradient(135deg,#15803d,#1db349);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                        <i class="fas fa-bolt" style="color:#fff;font-size:14px;"></i>
+                    </div>
+                @endif
+                <div>
+                    <div class="sidebar-logo-text">{{ $session->round->name }}</div>
+                    <div class="sidebar-logo-sub">{{ Str::limit($session->round->event->name ?? '', 28) }}</div>
+                </div>
             </div>
+
+            {{-- Banner Slideshow (desktop only) --}}
+            @if($examBanners->count() > 0)
+            <div class="exam-banner-slider" id="examBannerSlider">
+                <div class="exam-banner-track" id="examBannerTrack">
+                    @foreach($examBanners as $eb)
+                    <div class="exam-banner-slide">
+                        <img src="{{ asset('storage/' . $eb->image_path) }}" alt="Banner {{ $loop->iteration }}" loading="lazy">
+                    </div>
+                    @endforeach
+                </div>
+                @if($examBanners->count() > 1)
+                <div class="exam-banner-dots" id="examBannerDots">
+                    @foreach($examBanners as $i => $eb)
+                    <div class="exam-banner-dot {{ $i == 0 ? 'active' : '' }}" data-idx="{{ $i }}"></div>
+                    @endforeach
+                </div>
+                @endif
+            </div>
+            @endif
             <div class="timer-box">
                 <div class="timer" id="timer">--:--</div>
                 <div class="timer-label">Sisa Waktu</div>
@@ -549,6 +590,22 @@
                 document.documentElement.requestFullscreen().catch(() => {});
             }
             updateNav();
+            
+            // Init Banner Slideshow
+            @if($examBanners->count() > 1)
+            const track = document.getElementById('examBannerTrack');
+            const dots = document.querySelectorAll('.exam-banner-dot');
+            const totalSlides = {{ $examBanners->count() }};
+            let currentSlide = 0;
+
+            setInterval(() => {
+                currentSlide = (currentSlide + 1) % totalSlides;
+                track.style.transform = `translateX(-${currentSlide * 100}%)`;
+                dots.forEach((dot, idx) => {
+                    dot.classList.toggle('active', idx === currentSlide);
+                });
+            }, 3000);
+            @endif
         });
     </script>
     <x-modal-confirm />

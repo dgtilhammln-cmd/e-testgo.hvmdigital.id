@@ -268,6 +268,12 @@ Route::middleware(['auth', 'superadmin'])->prefix('superadmin')->name('superadmi
     // Artikel (Blog)
     Route::resource('artikel', App\Http\Controllers\Superadmin\ArticleController::class);
 
+    // Exam Banners (Banner slide di halaman ujian desktop)
+    Route::get('exam-banners', [App\Http\Controllers\Superadmin\ExamBannerController::class, 'index'])->name('exam-banners.index');
+    Route::post('exam-banners', [App\Http\Controllers\Superadmin\ExamBannerController::class, 'store'])->name('exam-banners.store');
+    Route::patch('exam-banners/{landingImage}/toggle', [App\Http\Controllers\Superadmin\ExamBannerController::class, 'toggleActive'])->name('exam-banners.toggle');
+    Route::delete('exam-banners/{landingImage}', [App\Http\Controllers\Superadmin\ExamBannerController::class, 'destroy'])->name('exam-banners.destroy');
+
     // Organizer Management
     Route::get('organizers', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'index'])->name('organizers.index');
     Route::get('organizers/{organizer}', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'show'])->name('organizers.show');

@@ -385,6 +385,9 @@
                     <a href="{{ route('superadmin.artikel.index') }}" class="nav-item {{ request()->routeIs('superadmin.artikel.*') ? 'active' : '' }}">
                         <i class="fas fa-newspaper"></i> Blog Artikel
                     </a>
+                    <a href="{{ route('superadmin.exam-banners.index') }}" class="nav-item {{ request()->routeIs('superadmin.exam-banners.*') ? 'active' : '' }}">
+                        <i class="fas fa-desktop"></i> Banner Slide Ujian
+                    </a>
                     <div style="margin: 20px 0 8px 16px; font-size: 11px; font-weight: 800; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 1px;">Laporan</div>
                     <a href="{{ route('superadmin.tickets.index') }}" class="nav-item {{ request()->routeIs('superadmin.tickets.*') ? 'active' : '' }}">
                         <i class="fas fa-headset"></i> Kendala Peserta
