@@ -357,6 +357,18 @@
         if(window.location.hash === '#data-instansi') {
             switchTab('instansi');
         }
+
+        // Fix form submit not working due to HTML5 validation in hidden tabs
+        const form = document.querySelector('form');
+        if (form) {
+            form.addEventListener('invalid', function(e) {
+                const tabContent = e.target.closest('.tab-content');
+                if (tabContent) {
+                    const tabId = tabContent.id.replace('tab-', '');
+                    switchTab(tabId);
+                }
+            }, true);
+        }
     });
 </script>
 
