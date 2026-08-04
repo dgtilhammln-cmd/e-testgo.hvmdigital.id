@@ -102,23 +102,7 @@
     <div class="exam-layout">
         {{-- Sidebar --}}
         <div class="exam-sidebar">
-            {{-- Logo --}}
-            <div class="sidebar-header" style="justify-content:center; flex-direction:column; padding: 24px 20px 16px;">
-                @php $examSiteLogo = \App\Models\WebSetting::get('site_logo'); @endphp
-                @if($examSiteLogo)
-                    <img src="{{ asset('storage/' . $examSiteLogo) }}" alt="Logo" style="max-height: 48px; object-fit: contain;">
-                @else
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <div style="width:32px;height:32px;background:linear-gradient(135deg,#15803d,#1db349);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                            <i class="fas fa-bolt" style="color:#fff;font-size:14px;"></i>
-                        </div>
-                        <div style="text-align:left;">
-                            <div class="sidebar-logo-text">{{ $session->round->name }}</div>
-                            <div class="sidebar-logo-sub">{{ Str::limit($session->round->event->name ?? '', 28) }}</div>
-                        </div>
-                    </div>
-                @endif
-            </div>
+
 
             {{-- Banner Slideshow (desktop only) --}}
             @if($examBanners->count() > 0)
@@ -164,9 +148,20 @@
         <div class="exam-main">
             <div class="blob-1"></div>
             <div class="exam-topbar">
-                <span style="font-size:14px;font-weight:800;color:var(--kinetic-dark)">
-                    <i class="fas fa-user-circle" style="color:var(--kinetic-blue);font-size:18px;margin-right:4px;vertical-align:middle;"></i> {{ auth()->user()->name }}
-                </span>
+                {{-- Left: Logo + Username --}}
+                <div style="display:flex;align-items:center;gap:12px;">
+                    @php $examSiteLogo = \App\Models\WebSetting::get('site_logo'); @endphp
+                    @if($examSiteLogo)
+                        <img src="{{ asset('storage/' . $examSiteLogo) }}" alt="Logo" style="height:32px;object-fit:contain;display:block;">
+                    @else
+                        <div style="width:28px;height:28px;background:linear-gradient(135deg,#15803d,#1db349);border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fas fa-bolt" style="color:#fff;font-size:12px;"></i>
+                        </div>
+                    @endif
+                    <span style="font-size:14px;font-weight:800;color:var(--kinetic-dark)">
+                        <i class="fas fa-user-circle" style="color:var(--kinetic-blue);font-size:16px;margin-right:4px;vertical-align:middle;"></i> {{ auth()->user()->name }}
+                    </span>
+                </div>
                 <div style="display:flex;align-items:center;gap:12px;">
                     {{-- Sync Status Badge --}}
                     <span id="syncBadge" style="font-size:11px;font-weight:700;color:#94a3b8;background:#f1f5f9;padding:5px 12px;border-radius:100px;cursor:pointer;" onclick="syncNow(true)" title="Klik untuk sync manual">
