@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "id.hvmdigital.e_testgo.twa",
+        "sha256_cert_fingerprints": ["34:93:F7:69:04:D5:25:50:5D:E3:24:ED:50:8F:B8:86:6D:7C:0F:35:FF:7A:69:A8:97:28:D2:8A:69:58:67:AD"]
+      }
+    }]
