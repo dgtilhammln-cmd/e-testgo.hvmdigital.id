@@ -43,13 +43,13 @@
         </div>
 
         {{-- RIGHT: Changelog --}}
-        <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:16px;padding:14px 16px;box-shadow:0 4px 12px rgba(0,0,0,0.04);overflow:hidden;">
+        <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:16px;padding:14px 16px;box-shadow:0 4px 12px rgba(0,0,0,0.04);overflow:hidden;display:flex;flex-direction:column;">
             <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
                 <i class="fas fa-bullhorn" style="color:var(--color-primary);font-size:12px;flex-shrink:0;"></i>
                 <span style="font-size:10px;font-weight:800;color:var(--color-primary);text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;">Update Terbaru</span>
                 <span style="font-size:10px;font-weight:700;background:linear-gradient(135deg,var(--color-primary),var(--grad-end));color:#fff;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0;">{{ \App\Models\WebSetting::get('app_version', 'v1.0.0') }}</span>
             </div>
-            <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">{{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;white-space:pre-wrap;overflow-y:auto;max-height:48px;padding-right:4px;" class="custom-scroll">{{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
         </div>
     </div>
 
@@ -57,6 +57,9 @@
         @media(max-width: 600px) {
             .dash-top-grid { grid-template-columns: 1fr !important; }
         }
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
     </style>
 
 

@@ -157,7 +157,7 @@
                     <span style="font-size:10px;font-weight:800;color:var(--color-primary);text-transform:uppercase;letter-spacing:0.5px;"><i class="fas fa-bullhorn" style="margin-right:3px;"></i> Update Terbaru</span>
                     <span style="font-size:11px;font-weight:700;background:linear-gradient(135deg,var(--color-primary),var(--grad-end));color:#fff;padding:2px 8px;border-radius:20px;">{{ \App\Models\WebSetting::get('app_version', 'v1.0.0') }}</span>
                 </div>
-                <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.5;white-space:pre-wrap;max-height:44px;overflow:hidden;">{{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
+                <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;white-space:pre-wrap;max-height:48px;overflow-y:auto;padding-right:4px;" class="custom-scroll">{{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
             </div>
 
             {{-- Participant Quick Stats --}}

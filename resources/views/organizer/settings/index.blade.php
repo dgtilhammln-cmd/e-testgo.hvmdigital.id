@@ -135,6 +135,41 @@
         margin-right: 10px;
         font-size: 1.5rem;
     }
+    
+    .settings-info-box {
+        background: #eff6ff; 
+        border: 1px solid #bfdbfe; 
+        color: #1e3a8a; 
+        padding: 12px 16px; 
+        border-radius: 12px; 
+        margin-bottom: 16px; 
+        font-size: 13px; 
+        display: flex; 
+        gap: 12px; 
+        align-items: center;
+    }
+    .settings-info-box i { font-size: 16px; color: #3b82f6; }
+    
+    .btn-submit-settings { 
+        width: 100%; 
+        padding: 1rem; 
+        font-size: 1.1rem; 
+        border-radius: 14px; 
+        box-shadow: 0 8px 24px rgba(29, 179, 73, 0.25); 
+    }
+    
+    @media(max-width: 768px) {
+        .btn-submit-settings { 
+            padding: 12px 16px; 
+            font-size: 14px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 12px rgba(29, 179, 73, 0.2); 
+        }
+        .settings-info-box {
+            font-size: 12px;
+            padding: 10px 14px;
+        }
+    }
 </style>
 
 <div class="settings-container">
@@ -228,14 +263,14 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">Kategori Penyelenggara <span style="color:#ef4444">*</span></label>
-                        <select name="organizer_type" class="form-input" required style="cursor: pointer;">
+                        <select name="organizer_type" class="form-input" required style="cursor: pointer; font-family: 'Manrope', 'Font Awesome 6 Free', 'FontAwesome'; font-weight: 600;">
                             <option value="">-- Pilih Kategori --</option>
-                            <option value="guru" {{ old('organizer_type', $user->organizer_type) == 'guru' ? 'selected' : '' }}>👨‍🏫 Guru / Dosen</option>
-                            <option value="sekolah" {{ old('organizer_type', $user->organizer_type) == 'sekolah' ? 'selected' : '' }}>🏫 Sekolah / Madrasah</option>
-                            <option value="perguruan_tinggi" {{ old('organizer_type', $user->organizer_type) == 'perguruan_tinggi' ? 'selected' : '' }}>🎓 Perguruan Tinggi</option>
-                            <option value="lembaga" {{ old('organizer_type', $user->organizer_type) == 'lembaga' ? 'selected' : '' }}>🏛️ Lembaga Pendidikan</option>
-                            <option value="komunitas" {{ old('organizer_type', $user->organizer_type) == 'komunitas' ? 'selected' : '' }}>👥 Komunitas / Organisasi</option>
-                            <option value="perusahaan" {{ old('organizer_type', $user->organizer_type) == 'perusahaan' ? 'selected' : '' }}>🏢 Perusahaan / Korporat</option>
+                            <option value="guru" {{ old('organizer_type', $user->organizer_type) == 'guru' ? 'selected' : '' }}>&#xf51c; &nbsp;Guru / Dosen</option>
+                            <option value="sekolah" {{ old('organizer_type', $user->organizer_type) == 'sekolah' ? 'selected' : '' }}>&#xf549; &nbsp;Sekolah / Madrasah</option>
+                            <option value="perguruan_tinggi" {{ old('organizer_type', $user->organizer_type) == 'perguruan_tinggi' ? 'selected' : '' }}>&#xf19d; &nbsp;Perguruan Tinggi</option>
+                            <option value="lembaga" {{ old('organizer_type', $user->organizer_type) == 'lembaga' ? 'selected' : '' }}>&#xf19c; &nbsp;Lembaga Pendidikan</option>
+                            <option value="komunitas" {{ old('organizer_type', $user->organizer_type) == 'komunitas' ? 'selected' : '' }}>&#xf0c0; &nbsp;Komunitas / Organisasi</option>
+                            <option value="perusahaan" {{ old('organizer_type', $user->organizer_type) == 'perusahaan' ? 'selected' : '' }}>&#xf1ad; &nbsp;Perusahaan / Korporat</option>
                         </select>
                     </div>
                 </div>
@@ -339,7 +374,13 @@
 
         {{-- GLOBAL SUBMIT BUTTON --}}
         <div style="margin-top: 2rem; width: 100%;">
-            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; border-radius: 14px; box-shadow: 0 8px 24px rgba(29, 179, 73, 0.25);">
+            <div class="settings-info-box">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>Penting:</strong> Pastikan Anda telah mengisi <strong>seluruh form yang wajib</strong> di semua tab (Profil & Data Instansi) sebelum menekan tombol simpan ini. Anda dapat menyimpannya belakangan sekaligus.
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-submit-settings">
                 <i class="fas fa-save" style="margin-right: 0.5rem;"></i> Simpan Semua Pengaturan
             </button>
         </div>

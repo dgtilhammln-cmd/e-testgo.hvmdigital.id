@@ -155,7 +155,7 @@
         .app-container { display: flex; min-height: 100vh; }
 
         .sidebar {
-            width: 260px;
+            width: 230px;
             background: var(--color-surface);
             border-right: 1px solid rgba(0,0,0,0.05);
             display: flex;
@@ -166,29 +166,29 @@
             overflow: hidden;
         }
         .sidebar-brand {
-            padding: 20px 16px;
+            padding: 16px 12px;
             border-bottom: 1px solid rgba(0,0,0,0.05);
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
             text-align: center;
         }
         .sidebar-brand img {
             max-width: 80%;
-            max-height: 56px;
+            max-height: 48px;
             width: auto;
             height: auto;
             object-fit: contain;
         }
-        .sidebar-brand-text h2 { font-size: 12px; font-weight: 700; color: var(--color-text-primary); letter-spacing: -0.3px; }
-        .sidebar-brand-text small { display: block; font-size: 10px; color: var(--color-text-tertiary); font-weight: 500; }
+        .sidebar-brand-text h2 { font-size: 11px; font-weight: 700; color: var(--color-text-primary); letter-spacing: -0.3px; }
+        .sidebar-brand-text small { display: block; font-size: 9px; color: var(--color-text-tertiary); font-weight: 500; }
 
-        .sidebar-nav { flex: 1; padding: 16px 8px 16px 12px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 2px; scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.08) transparent; }
+        .sidebar-nav { flex: 1; padding: 12px 8px 12px 10px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 2px; scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.08) transparent; }
         .nav-item {
-            display: flex; align-items: center; gap: 12px;
-            padding: 10px 10px 10px 14px; color: var(--color-text-secondary);
-            font-size: 13px; font-weight: 500; border-radius: var(--radius-md); transition: var(--transition);
+            display: flex; align-items: center; gap: 10px;
+            padding: 8px 10px 8px 12px; color: var(--color-text-secondary);
+            font-size: 12px; font-weight: 600; border-radius: var(--radius-sm); transition: var(--transition);
             min-width: 0; overflow: hidden;
         }
         .nav-item:hover { background: var(--color-surface-soft); color: var(--color-text-primary); }
@@ -197,18 +197,18 @@
             color: #fff; font-weight: 600;
             box-shadow: 0 2px 8px rgba(29,179,73,0.2);
         }
-        .nav-item i { width: 18px; text-align: center; font-size: 14px; }
+        .nav-item i { width: 16px; text-align: center; font-size: 13px; }
 
-        .sidebar-footer { padding: 16px 12px; border-top: 1px solid rgba(0,0,0,0.05); }
+        .sidebar-footer { padding: 12px 10px; border-top: 1px solid rgba(0,0,0,0.05); }
         .btn-logout {
             width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
-            padding: 10px; background: rgba(239,68,68,0.06); color: var(--color-danger);
-            border: none; border-radius: var(--radius-md); font-family: var(--font-primary);
-            font-weight: 600; font-size: 13px; cursor: pointer; transition: var(--transition);
+            padding: 8px; background: rgba(239,68,68,0.06); color: var(--color-danger);
+            border: none; border-radius: var(--radius-sm); font-family: var(--font-primary);
+            font-weight: 700; font-size: 12px; cursor: pointer; transition: var(--transition);
         }
         .btn-logout:hover { background: var(--color-danger); color: #fff; }
 
-        .main-content { flex: 1; margin-left: 260px; display: flex; flex-direction: column; min-height: 100vh; }
+        .main-content { flex: 1; margin-left: 230px; display: flex; flex-direction: column; min-height: 100vh; }
 
         .topbar {
             height: 56px;

@@ -29,10 +29,10 @@
         .sidebar-logo-sub{font-size:10px;color:var(--kinetic-gray);font-weight:600;}
 
         /* Exam Banner Slideshow */
-        .exam-banner-slider{position:relative;overflow:hidden;width:100%;border-bottom:1px solid rgba(0,0,0,0.05);}
+        .exam-banner-slider{position:relative;overflow:hidden;width:100%;padding:16px 20px 0;}
         .exam-banner-track{display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1);will-change:transform;}
         .exam-banner-slide{min-width:100%;flex-shrink:0;}
-        .exam-banner-slide img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;}
+        .exam-banner-slide img{width:100%;display:block;border-radius:16px;object-fit:contain;box-shadow:var(--shadow-float);}
         .exam-banner-dots{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);display:flex;gap:5px;}
         .exam-banner-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.5);transition:.3s;cursor:pointer;}
         .exam-banner-dot.active{background:#fff;transform:scale(1.4);}
@@ -103,19 +103,21 @@
         {{-- Sidebar --}}
         <div class="exam-sidebar">
             {{-- Logo --}}
-            <div class="sidebar-header">
+            <div class="sidebar-header" style="justify-content:center; flex-direction:column; padding: 24px 20px 16px;">
                 @php $examSiteLogo = \App\Models\WebSetting::get('site_logo'); @endphp
                 @if($examSiteLogo)
-                    <img src="{{ asset('storage/' . $examSiteLogo) }}" alt="Logo" class="sidebar-logo-img">
+                    <img src="{{ asset('storage/' . $examSiteLogo) }}" alt="Logo" style="max-height: 48px; object-fit: contain;">
                 @else
-                    <div style="width:32px;height:32px;background:linear-gradient(135deg,#15803d,#1db349);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                        <i class="fas fa-bolt" style="color:#fff;font-size:14px;"></i>
+                    <div style="display:flex; align-items:center; gap:10px;">
+                        <div style="width:32px;height:32px;background:linear-gradient(135deg,#15803d,#1db349);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                            <i class="fas fa-bolt" style="color:#fff;font-size:14px;"></i>
+                        </div>
+                        <div style="text-align:left;">
+                            <div class="sidebar-logo-text">{{ $session->round->name }}</div>
+                            <div class="sidebar-logo-sub">{{ Str::limit($session->round->event->name ?? '', 28) }}</div>
+                        </div>
                     </div>
                 @endif
-                <div>
-                    <div class="sidebar-logo-text">{{ $session->round->name }}</div>
-                    <div class="sidebar-logo-sub">{{ Str::limit($session->round->event->name ?? '', 28) }}</div>
-                </div>
             </div>
 
             {{-- Banner Slideshow (desktop only) --}}
