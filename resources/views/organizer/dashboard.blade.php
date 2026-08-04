@@ -20,59 +20,43 @@
         $expiresText = $expires ? $expires->format('d M Y') : 'Selamanya';
     @endphp
 
-    {{-- Top Section: Greeting & App Info --}}
-    <div
-        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 24px;">
-        {{-- Greeting Box --}}
-        <div class="mobile-p-3"
-            style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%;">
-            <div style="display: flex; align-items: center; gap: 16px;">
-                @if($user->getAvatarUrl())
-                    <img src="{{ $user->getAvatarUrl() }}" alt="Profile"
-                        style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; box-shadow: 0 4px 10px rgba(29, 179, 73, 0.3); border: 2px solid #fff;">
-                @else
-                    <div
-                        style="width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, var(--grad-start), var(--grad-end)); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 20px; font-weight: bold; box-shadow: 0 4px 10px rgba(29, 179, 73, 0.3);">
-                        {{ strtoupper(substr($user->name, 0, 1)) }}
-                    </div>
-                @endif
-                <div>
-                    <h2
-                        style="font-size: clamp(16px, 4vw, 18px); font-weight: 800; color: var(--color-text-primary); margin: 0 0 4px 0; letter-spacing: -0.3px; line-height: 1.3;">
-                        {{ $greeting }}, {{ explode(' ', $user->name)[0] }}!</h2>
-                    <div
-                        style="font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                        <span style="display:flex;align-items:center;gap:4px;"><i class="fas fa-id-badge"
-                                style="color:var(--color-primary);"></i> Akun {{ ucfirst($user->subscription_plan) }}</span>
-                        <span style="color:var(--color-border);">|</span>
-                        <span style="display:flex;align-items:center;gap:4px;"><i class="fas fa-clock"
-                                style="color:var(--color-primary);"></i> Berlaku s.d:
-                            <strong>{{ $expiresText }}</strong></span>
-                    </div>
+    {{-- Top Section: Greeting & App Info (compact single card) --}}
+    <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 14px 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); margin-bottom: 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        {{-- Avatar + Greeting --}}
+        <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:200px;">
+            @if($user->getAvatarUrl())
+                <img src="{{ $user->getAvatarUrl() }}" alt="Profile"
+                    style="width:44px;height:44px;border-radius:50%;object-fit:cover;box-shadow:0 4px 10px rgba(29,179,73,0.25);border:2px solid #fff;flex-shrink:0;">
+            @else
+                <div style="width:44px;height:44px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:bold;box-shadow:0 4px 10px rgba(29,179,73,0.25);">
+                    {{ strtoupper(substr($user->name, 0, 1)) }}
+                </div>
+            @endif
+            <div>
+                <div style="font-size:15px;font-weight:800;color:var(--color-text-primary);line-height:1.2;">{{ $greeting }}, {{ explode(' ', $user->name)[0] }}!</div>
+                <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:2px;">
+                    <i class="fas fa-id-badge" style="color:var(--color-primary);margin-right:3px;"></i> {{ ucfirst($user->subscription_plan) }}
+                    &nbsp;·&nbsp;
+                    <i class="fas fa-clock" style="color:var(--color-primary);margin-right:3px;"></i> s.d {{ $expiresText }}
                 </div>
             </div>
         </div>
 
-        {{-- App Info Card --}}
-        <div class="mobile-p-3"
-            style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden;">
-            <div
-                style="position: absolute; top: 0; right: 0; width: 60px; height: 60px; background: linear-gradient(135deg, var(--color-primary), var(--grad-end)); opacity: 0.05; border-radius: 0 0 0 100%;">
+        {{-- Divider --}}
+        <div style="width:1px;height:40px;background:var(--color-border);flex-shrink:0;display:none;" class="info-divider"></div>
+
+        {{-- Changelog --}}
+        <div style="flex:2;min-width:200px;position:relative;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+                <span style="font-size:10px;font-weight:800;color:var(--color-primary);text-transform:uppercase;letter-spacing:0.5px;"><i class="fas fa-bullhorn" style="margin-right:3px;"></i> Update Terbaru</span>
+                <span style="font-size:11px;font-weight:700;background:linear-gradient(135deg,var(--color-primary),var(--grad-end));color:#fff;padding:2px 8px;border-radius:20px;">{{ \App\Models\WebSetting::get('app_version', 'v1.0.0') }}</span>
             </div>
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
-                <div
-                    style="font-size: 11px; font-weight: 800; color: var(--color-primary); text-transform: uppercase; letter-spacing: 0.5px;">
-                    <i class="fas fa-bullhorn" style="margin-right:4px;"></i> Riwayat Update & Versi
-                </div>
-                <div
-                    style="font-size: 12px; font-weight: 800; background: var(--color-surface-soft); padding: 4px 10px; border-radius: 12px; color: var(--color-text-primary); border: 1px solid var(--color-border);">
-                    {{ \App\Models\WebSetting::get('app_version', 'v1.0.0-Beta') }}
-                </div>
-            </div>
-            <div
-                style="font-size: 12px; color: var(--color-text-secondary); line-height: 1.6; flex: 1; overflow-y: auto; max-height: 80px; white-space: pre-wrap; margin-top: 4px;">
-                {{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.5;white-space:pre-wrap;max-height:44px;overflow:hidden;text-overflow:ellipsis;">{{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
         </div>
+
+        <style>
+            @media(min-width: 640px) { .info-divider { display:block !important; } }
+        </style>
     </div>
 
     <style>
@@ -327,7 +311,7 @@
                         allowClose: true,
                         overlayColor: 'rgba(0, 0, 0, 0.7)',
                         onDestroyStarted: () => {
-                            if (!tour.hasNextStep() || confirm('Yakin ingin menghentikan Tour ini?')) {
+                            if (!tour.hasNextStep()) {
                                 tour.destroy();
                                 // Mark as completed in backend
                                 fetch('{{ route("organizer.tour.complete") }}', {
@@ -337,19 +321,57 @@
                                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
                                     }
                                 });
+                            } else {
+                                Swal.fire({
+                                    title: 'Berhenti dari Tour?',
+                                    text: 'Anda yakin ingin menghentikan panduan interaktif ini?',
+                                    icon: 'question',
+                                    showCancelButton: true,
+                                    confirmButtonColor: '#1db349',
+                                    cancelButtonColor: '#d33',
+                                    confirmButtonText: 'Ya, Hentikan',
+                                    cancelButtonText: 'Batal'
+                                }).then((result) => {
+                                    if (result.isConfirmed) {
+                                        tour.destroy();
+                                        fetch('{{ route("organizer.tour.complete") }}', {
+                                            method: 'POST',
+                                            headers: {
+                                                'Content-Type': 'application/json',
+                                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                            }
+                                        });
+                                    }
+                                });
                             }
                         },
-                        steps: [
-                            { element: '#tour-dashboard', popover: { title: 'Dashboard', description: 'Selamat Datang! Ini adalah pusat komando Anda. Di sini Anda bisa melihat ringkasan statistik dan jumlah event yang sedang aktif.', side: "right", align: 'start' } },
-                            { element: '#tour-events', popover: { title: 'Event & Babak', description: 'Menu paling penting! Di sinilah Anda membuat event/kompetisi, mengatur sistem Babak (Penyisihan, Final), dan jadwal pendaftaran.', side: "right", align: 'start' } },
-                            { element: '#tour-create-event', popover: { title: 'Buat Event Baru', description: 'Klik tombol ini untuk mulai membuat event pertama Anda. Setelah membuat event, Anda akan bisa mengatur Soal dan Pesertanya secara detail di dalam menu event.', side: "bottom", align: 'start' } },
-                            { element: '#tour-statistics', popover: { title: 'Statistik', description: 'Lacak skor, persebaran nilai, dan performa setiap peserta menggunakan grafik interaktif yang mudah dibaca.', side: "right", align: 'start' } },
-                            { element: '#tour-certificates', popover: { title: 'E-Sertifikat', description: 'Import desain E-Sertifikat Anda, tentukan posisi nama otomatis, dan bagikan e-sertifikat kepada ribuan peserta hanya dalam 1 klik!', side: "right", align: 'start' } },
-                            { element: '#tour-leaderboard', popover: { title: 'Leaderboard', description: 'Pantau klasemen sementara dari seluruh peserta secara real-time saat ujian sedang berlangsung.', side: "right", align: 'start' } },
-                            { element: '#tour-settings', popover: { title: 'Pengaturan Akun', description: 'Ubah Logo, Nama Lembaga, dan informasi profil agar halaman event Anda terlihat profesional di mata peserta.', side: "right", align: 'start' } },
-                            { element: '#tour-tutorial', popover: { title: 'Panduan Penggunaan', description: 'Jika Anda butuh bantuan, menu ini berisi video dan teks panduan lengkap cara penggunaan sistem.', side: "right", align: 'start' } },
-                            { element: '#tour-billing', popover: { title: 'Langganan & Tagihan', description: 'Cek sisa kuota peserta Anda di sini. Upgrade paket (PRO/VIP) kapan saja untuk membuka kuota tak terbatas dan fitur premium lainnya!', side: "right", align: 'start' } }
-                        ]
+                        steps: (() => {
+                            const isMobile = window.innerWidth < 992;
+                            if (isMobile) {
+                                // Mobile: target bottom nav bar items
+                                return [
+                                    { element: '#mobile-tour-dashboard', popover: { title: 'Dashboard', description: 'Halaman utama Anda. Lihat ringkasan statistik, event aktif, dan info terkini di sini.', side: "top", align: 'center' } },
+                                    { element: '#mobile-tour-events', popover: { title: 'Event & Babak', description: 'Menu paling penting! Buat event, atur Babak (Penyisihan, Final), dan kelola jadwal pendaftaran.', side: "top", align: 'center' } },
+                                    { element: '#tour-create-event', popover: { title: 'Buat Event Baru', description: 'Tombol ini untuk mulai membuat event. Setelah dibuat, Anda dapat mengatur Soal dan Peserta di dalamnya.', side: "bottom", align: 'start' } },
+                                    { element: '#mobile-tour-statistics', popover: { title: 'Statistik', description: 'Lihat grafik skor dan performa peserta secara detail di sini.', side: "top", align: 'center' } },
+                                    { element: '#mobile-tour-leaderboard', popover: { title: 'Klasemen / Leaderboard', description: 'Pantau peringkat peserta secara real-time saat ujian berlangsung.', side: "top", align: 'center' } },
+                                    { element: '#mobile-tour-settings', popover: { title: 'Pengaturan', description: 'Ubah logo, nama lembaga, dan profil akun Anda agar tampil profesional.', side: "top", align: 'center' } }
+                                ];
+                            } else {
+                                // Desktop: target sidebar items
+                                return [
+                                    { element: '#tour-dashboard', popover: { title: 'Dashboard', description: 'Selamat Datang! Ini adalah pusat komando Anda. Di sini Anda bisa melihat ringkasan statistik dan jumlah event yang sedang aktif.', side: "right", align: 'start' } },
+                                    { element: '#tour-events', popover: { title: 'Event & Babak', description: 'Menu paling penting! Di sinilah Anda membuat event/kompetisi, mengatur sistem Babak (Penyisihan, Final), dan jadwal pendaftaran.', side: "right", align: 'start' } },
+                                    { element: '#tour-create-event', popover: { title: 'Buat Event Baru', description: 'Klik tombol ini untuk mulai membuat event pertama Anda. Setelah membuat event, Anda akan bisa mengatur Soal dan Pesertanya secara detail di dalam menu event.', side: "bottom", align: 'start' } },
+                                    { element: '#tour-statistics', popover: { title: 'Statistik', description: 'Lacak skor, persebaran nilai, dan performa setiap peserta menggunakan grafik interaktif yang mudah dibaca.', side: "right", align: 'start' } },
+                                    { element: '#tour-certificates', popover: { title: 'E-Sertifikat', description: 'Import desain E-Sertifikat Anda, tentukan posisi nama otomatis, dan bagikan e-sertifikat kepada ribuan peserta hanya dalam 1 klik!', side: "right", align: 'start' } },
+                                    { element: '#tour-leaderboard', popover: { title: 'Leaderboard', description: 'Pantau klasemen sementara dari seluruh peserta secara real-time saat ujian sedang berlangsung.', side: "right", align: 'start' } },
+                                    { element: '#tour-settings', popover: { title: 'Pengaturan Akun', description: 'Ubah Logo, Nama Lembaga, dan informasi profil agar halaman event Anda terlihat profesional di mata peserta.', side: "right", align: 'start' } },
+                                    { element: '#tour-tutorial', popover: { title: 'Panduan Penggunaan', description: 'Jika Anda butuh bantuan, menu ini berisi video dan teks panduan lengkap cara penggunaan sistem.', side: "right", align: 'start' } },
+                                    { element: '#tour-billing', popover: { title: 'Langganan & Tagihan', description: 'Cek sisa kuota peserta Anda di sini. Upgrade paket (PRO/VIP) kapan saja untuk membuka kuota tak terbatas dan fitur premium lainnya!', side: "right", align: 'start' } }
+                                ];
+                            }
+                        })()
                     });
 
                     // Start tour logic

@@ -240,8 +240,26 @@ document.addEventListener('DOMContentLoaded', function() {
                 allowClose: true,
                 overlayColor: 'rgba(0, 0, 0, 0.7)',
                 onDestroyStarted: () => {
-                    tour.destroy();
-                    localStorage.setItem('event_index_tour_completed', 'true');
+                    if (!tour.hasNextStep()) {
+                        tour.destroy();
+                        localStorage.setItem('event_index_tour_completed', 'true');
+                    } else {
+                        Swal.fire({
+                            title: 'Berhenti dari Tour?',
+                            text: 'Anda yakin ingin menghentikan panduan interaktif ini?',
+                            icon: 'question',
+                            showCancelButton: true,
+                            confirmButtonColor: '#1db349',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Ya, Hentikan',
+                            cancelButtonText: 'Batal'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                tour.destroy();
+                                localStorage.setItem('event_index_tour_completed', 'true');
+                            }
+                        });
+                    }
                 },
                 steps: tourSteps
             });

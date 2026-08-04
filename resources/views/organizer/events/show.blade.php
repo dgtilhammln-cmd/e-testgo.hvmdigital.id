@@ -460,8 +460,26 @@ document.addEventListener('DOMContentLoaded', function() {
                 allowClose: true,
                 overlayColor: 'rgba(0, 0, 0, 0.7)',
                 onDestroyStarted: () => {
-                    tour.destroy();
-                    localStorage.setItem('event_detail_tour_completed', 'true');
+                    if (!tour.hasNextStep()) {
+                        tour.destroy();
+                        localStorage.setItem('event_detail_tour_completed', 'true');
+                    } else {
+                        Swal.fire({
+                            title: 'Berhenti dari Tour?',
+                            text: 'Anda yakin ingin menghentikan panduan interaktif ini?',
+                            icon: 'question',
+                            showCancelButton: true,
+                            confirmButtonColor: '#1db349',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Ya, Hentikan',
+                            cancelButtonText: 'Batal'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                tour.destroy();
+                                localStorage.setItem('event_detail_tour_completed', 'true');
+                            }
+                        });
+                    }
                 },
                 steps: [
                     { element: '#tour-event-peserta', popover: { title: 'Daftar Peserta', description: 'Tambahkan atau import data peserta yang berhak mengikuti event ini melalui menu ini.', side: "bottom", align: 'start' } },

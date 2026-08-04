@@ -1042,19 +1042,19 @@ setInterval(fetchNotifications, 60000);
                 <i class="fas fa-headset"></i><span>Kendala</span>
             </a>
         @elseif(auth()->check() && auth()->user()->isOrganizer())
-            <a href="{{ route('organizer.dashboard') }}" class="bnav-item {{ request()->routeIs('organizer.dashboard') ? 'active' : '' }}">
+            <a href="{{ route('organizer.dashboard') }}" id="mobile-tour-dashboard" class="bnav-item {{ request()->routeIs('organizer.dashboard') ? 'active' : '' }}">
                 <i class="fas fa-home"></i><span>Dashboard</span>
             </a>
-            <a href="{{ route('organizer.events.index') }}" class="bnav-item {{ request()->routeIs('organizer.events.*') ? 'active' : '' }}">
+            <a href="{{ route('organizer.events.index') }}" id="mobile-tour-events" class="bnav-item {{ request()->routeIs('organizer.events.*') ? 'active' : '' }}">
                 <i class="fas fa-calendar-alt"></i><span>Event</span>
             </a>
-            <a href="{{ route('organizer.statistik.index') }}" class="bnav-item {{ request()->routeIs('organizer.statistik.*') ? 'active' : '' }}">
+            <a href="{{ route('organizer.statistik.index') }}" id="mobile-tour-statistics" class="bnav-item {{ request()->routeIs('organizer.statistik.*') ? 'active' : '' }}">
                 <i class="fas fa-chart-line"></i><span>Statistik</span>
             </a>
-            <a href="{{ route('organizer.leaderboard') }}" class="bnav-item {{ request()->routeIs('organizer.leaderboard') ? 'active' : '' }}">
+            <a href="{{ route('organizer.leaderboard') }}" id="mobile-tour-leaderboard" class="bnav-item {{ request()->routeIs('organizer.leaderboard') ? 'active' : '' }}">
                 <i class="fas fa-trophy"></i><span>Klasemen</span>
             </a>
-            <a href="{{ route('organizer.settings.index') }}" class="bnav-item {{ request()->routeIs('organizer.settings.*') ? 'active' : '' }}">
+            <a href="{{ route('organizer.settings.index') }}" id="mobile-tour-settings" class="bnav-item {{ request()->routeIs('organizer.settings.*') ? 'active' : '' }}">
                 <i class="fas fa-cog"></i><span>Settings</span>
             </a>
         @elseif(auth()->check() && auth()->user()->isParticipant())
@@ -1329,6 +1329,6 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) {
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </body>
 </html>
