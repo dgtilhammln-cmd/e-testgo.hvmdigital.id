@@ -2,22 +2,67 @@
 @section('title', 'Pengaturan Akun & Web')
 @section('content')
 
-<div class="header-container" style="margin-bottom: 2rem;">
+@php
+    $user = auth()->user();
+    $profileComplete = $user->isProfileComplete();
+    $completionFields = [
+        'Kategori Penyelenggara' => !empty($user->organizer_type),
+        'Nama Penanggung Jawab' => !empty($user->pic_name),
+        'Jabatan PIC' => !empty($user->pic_position),
+        'Alamat Instansi' => !empty($user->institution_address),
+        'Kota / Kabupaten' => !empty($user->institution_city),
+        'Provinsi' => !empty($user->institution_province),
+    ];
+    $completedCount = count(array_filter($completionFields));
+    $totalCount = count($completionFields);
+    $progressPct = round(($completedCount / $totalCount) * 100);
+@endphp
+
+<div class="header-container" style="margin-bottom: 1.5rem;">
     <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--color-text); margin: 0 0 0.5rem;">Pengaturan</h1>
-    <p style="color: var(--color-text-tertiary); font-size: 0.875rem; margin: 0;">Kelola profil akun dan preferensi peserta event Anda.</p>
+    <p style="color: var(--color-text-tertiary); font-size: 0.875rem; margin: 0;">Kelola profil akun, data instansi, dan preferensi ujian Anda.</p>
 </div>
 
-
+{{-- Progress Bar Kelengkapan Profil --}}
+@if(!$profileComplete)
+<div style="background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1px solid #fde68a; border-radius: 16px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 220px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span style="font-size: 0.875rem; font-weight: 700; color: #92400e;"><i class="fas fa-exclamation-triangle" style="margin-right: 6px;"></i>Profil Belum Lengkap</span>
+            <span style="font-size: 0.875rem; font-weight: 800; color: #92400e;">{{ $completedCount }}/{{ $totalCount }}</span>
+        </div>
+        <div style="background: #fde68a; border-radius: 100px; height: 8px; overflow: hidden;">
+            <div style="background: linear-gradient(90deg, #f59e0b, #d97706); height: 100%; width: {{ $progressPct }}%; border-radius: 100px; transition: width .5s;"></div>
+        </div>
+        <p style="font-size: 0.75rem; color: #b45309; margin: 6px 0 0;">Lengkapi data instansi Anda agar bisa menggunakan semua fitur platform.</p>
+    </div>
+    <div style="flex-shrink: 0;">
+        <a href="#data-instansi" style="background: #d97706; color: #fff; padding: 8px 18px; border-radius: 10px; font-weight: 700; font-size: 0.875rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fas fa-arrow-down"></i> Isi Sekarang
+        </a>
+    </div>
+</div>
+@else
+<div style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 1px solid #bbf7d0; border-radius: 16px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 12px;">
+    <i class="fas fa-check-circle" style="color: #16a34a; font-size: 1.5rem;"></i>
+    <div>
+        <span style="font-size: 0.875rem; font-weight: 700; color: #166534;">Profil Lengkap!</span>
+        <p style="font-size: 0.75rem; color: #15803d; margin: 2px 0 0;">Semua data instansi sudah terisi. Platform siap digunakan sepenuhnya.</p>
+    </div>
+</div>
+@endif
 
 <form action="{{ route('organizer.settings.update') }}" method="POST" enctype="multipart/form-data">
     @csrf
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
-        
-        {{-- PROFIL --}}
+
+        {{-- PROFIL AKUN --}}
         <div class="card">
-            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem;">Profil Organizer</h3>
-            
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem;">
+                <i class="fas fa-user-circle" style="color: var(--color-primary); margin-right: 8px;"></i>Profil Akun
+            </h3>
+
             <div class="form-group">
                 <label class="form-label">Foto Profil</label>
                 <div style="display: flex; align-items: center; gap: 1rem;">
@@ -51,23 +96,78 @@
                 <label class="form-label">Ubah Password (Opsional)</label>
                 <input type="password" name="password" class="form-input" placeholder="Kosongkan jika tidak ingin diubah" autocomplete="new-password">
             </div>
-            
+
             <div class="form-group">
                 <label class="form-label">Konfirmasi Password Baru</label>
                 <input type="password" name="password_confirmation" class="form-input" placeholder="Konfirmasi password baru" autocomplete="new-password">
             </div>
         </div>
 
-        {{-- SETTING PESERTA --}}
+        {{-- DATA INSTANSI & PIC --}}
+        <div class="card" id="data-instansi">
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem;">
+                <i class="fas fa-building" style="color: var(--color-primary); margin-right: 8px;"></i>Data Instansi & Penanggung Jawab
+            </h3>
+            <p style="font-size: 0.75rem; color: #64748b; margin-bottom: 1.25rem;">Data ini wajib diisi dan digunakan sebagai identitas resmi penyelenggara di platform.</p>
+
+            <div class="form-group">
+                <label class="form-label">Nama Instansi / Lembaga <span style="color:#ef4444">*</span></label>
+                <input type="text" name="institution_name" class="form-input" placeholder="Contoh: SMA Negeri 1 Surabaya" value="{{ old('institution_name', $user->institution_name) }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Kategori Penyelenggara <span style="color:#ef4444">*</span></label>
+                <select name="organizer_type" class="form-input" required style="cursor: pointer;">
+                    <option value="">-- Pilih Kategori --</option>
+                    <option value="guru" {{ old('organizer_type', $user->organizer_type) == 'guru' ? 'selected' : '' }}>👨‍🏫 Guru / Dosen</option>
+                    <option value="sekolah" {{ old('organizer_type', $user->organizer_type) == 'sekolah' ? 'selected' : '' }}>🏫 Sekolah / Madrasah</option>
+                    <option value="perguruan_tinggi" {{ old('organizer_type', $user->organizer_type) == 'perguruan_tinggi' ? 'selected' : '' }}>🎓 Perguruan Tinggi</option>
+                    <option value="lembaga" {{ old('organizer_type', $user->organizer_type) == 'lembaga' ? 'selected' : '' }}>🏛️ Lembaga Pendidikan</option>
+                    <option value="komunitas" {{ old('organizer_type', $user->organizer_type) == 'komunitas' ? 'selected' : '' }}>👥 Komunitas / Organisasi</option>
+                    <option value="perusahaan" {{ old('organizer_type', $user->organizer_type) == 'perusahaan' ? 'selected' : '' }}>🏢 Perusahaan / Korporat</option>
+                </select>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">Nama Penanggung Jawab <span style="color:#ef4444">*</span></label>
+                    <input type="text" name="pic_name" class="form-input" placeholder="Nama lengkap PIC" value="{{ old('pic_name', $user->pic_name) }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Jabatan PIC <span style="color:#ef4444">*</span></label>
+                    <input type="text" name="pic_position" class="form-input" placeholder="Contoh: Kepala Sekolah" value="{{ old('pic_position', $user->pic_position) }}" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Alamat Lengkap Instansi <span style="color:#ef4444">*</span></label>
+                <textarea name="institution_address" class="form-input" rows="3" placeholder="Jl. Contoh No. 1, Kelurahan, Kecamatan" required style="resize: vertical; min-height: 80px;">{{ old('institution_address', $user->institution_address) }}</textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">Kota / Kabupaten <span style="color:#ef4444">*</span></label>
+                    <input type="text" name="institution_city" class="form-input" placeholder="Contoh: Surabaya" value="{{ old('institution_city', $user->institution_city) }}" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Provinsi <span style="color:#ef4444">*</span></label>
+                    <input type="text" name="institution_province" class="form-input" placeholder="Contoh: Jawa Timur" value="{{ old('institution_province', $user->institution_province) }}" required>
+                </div>
+            </div>
+        </div>
+
+        {{-- SETTING PESERTA & UJIAN --}}
         <div class="card">
-            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem;">Pengaturan Peserta & Ujian</h3>
-            
+            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem;">
+                <i class="fas fa-cog" style="color: var(--color-primary); margin-right: 8px;"></i>Pengaturan Peserta & Ujian
+            </h3>
+
             <div class="form-group">
                 <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem;">
                     <i class="fab fa-youtube" style="color: #ef4444; font-size: 1.25rem;"></i>
                     Video Panduan Ujian (YouTube)
                 </label>
-                <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 0.5rem;">Peserta akan dapat melihat video ini di dashboard mereka sebagai panduan.</p>
+                <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 0.5rem;">Peserta akan melihat video ini di dashboard sebagai panduan sebelum ujian.</p>
                 <input type="url" name="youtube_tutorial_url" class="form-input" placeholder="https://www.youtube.com/watch?v=..." value="{{ old('youtube_tutorial_url', $user->youtube_tutorial_url) }}">
             </div>
 
@@ -80,25 +180,22 @@
 
             <div class="form-group" style="margin-top: 0.75rem; background:#fffbeb; border: 1px solid #fde68a; border-radius:10px; padding:12px 14px;">
                 <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
-                    {{-- Note: In database it's "youtube_tutorial_skippable", so we inverse it here. 
-                         If the user checks "must watch", it means skippable = 0. --}}
                     <input type="checkbox" name="youtube_tutorial_must_watch" value="1" {{ old('youtube_tutorial_must_watch', !($user->youtube_tutorial_skippable ?? true)) ? 'checked' : '' }} style="width: 1.25rem; height: 1.25rem; border-radius: 4px; border: 1px solid var(--color-border); flex-shrink:0; margin-top:2px;">
                     <div>
                         <span style="font-weight: 700; font-size: 0.875rem; color:#92400e;">Wajib Tonton Panduan (Tidak Bisa Di-Skip)</span>
-                        <p style="font-size:0.75rem; color:#b45309; margin:4px 0 0;">Jika <b>dicentang</b>, peserta <b>diwajibkan</b> menonton video selama 60 detik sebelum dapat menutup pop-up. (Fitur Anti-Skip)</p>
+                        <p style="font-size:0.75rem; color:#b45309; margin:4px 0 0;">Jika <b>dicentang</b>, peserta <b>diwajibkan</b> menonton video selama 60 detik sebelum dapat menutup pop-up.</p>
                     </div>
                 </label>
             </div>
-            
+
             <hr style="border: none; border-top: 1px solid var(--color-border); margin: 2rem 0;">
 
             <div class="form-group">
                 <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem;">
-                    <i class="fas fa-id-badge" style="color: var(--color-primary); font-size: 1.25rem;"></i>
+                    <i class="fas fa-camera" style="color: var(--color-primary); font-size: 1.25rem;"></i>
                     Wajib Foto Profil Peserta
                 </label>
-                <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 0.5rem;">Jika diaktifkan, peserta diwajibkan untuk mengunggah foto profil sebelum mereka dapat menekan tombol mulai ujian.</p>
-                
+                <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 0.5rem;">Jika diaktifkan, peserta harus unggah foto sebelum bisa memulai ujian.</p>
                 <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin-top: 1rem;">
                     <input type="checkbox" name="require_participant_avatar" value="1" {{ old('require_participant_avatar', $user->require_participant_avatar) ? 'checked' : '' }} style="width: 1.25rem; height: 1.25rem; border-radius: 4px; border: 1px solid var(--color-border);">
                     <span style="font-weight: 600; font-size: 0.875rem;">Wajibkan Foto Profil Peserta</span>
@@ -112,7 +209,7 @@
                     <i class="fas fa-image" style="color: var(--color-primary); font-size: 1.25rem;"></i>
                     Background ID Card Peserta (Opsional)
                 </label>
-                <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 0.5rem;">Unggah gambar (jpg/png) untuk dijadikan background ID Card peserta di halaman leaderboard (Otomatis dikonversi ke WebP).</p>
+                <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 0.5rem;">Gambar untuk background ID Card peserta (otomatis dikonversi ke WebP).</p>
                 @if($user->id_card_bg_path)
                     <div style="margin-bottom: 0.75rem;">
                         <img src="{{ asset('storage/' . $user->id_card_bg_path) }}" alt="ID Card Background" style="max-height: 150px; border-radius: 12px; border: 1px solid var(--color-border); object-fit: cover; margin-bottom: 8px;">
@@ -126,7 +223,9 @@
             </div>
 
             <div style="margin-top: 2.5rem;">
-                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; font-size: 1rem;"><i class="fas fa-save" style="margin-right: 0.5rem;"></i> Simpan Pengaturan</button>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.875rem; font-size: 1rem;">
+                    <i class="fas fa-save" style="margin-right: 0.5rem;"></i> Simpan Semua Pengaturan
+                </button>
             </div>
         </div>
 

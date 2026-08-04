@@ -416,6 +416,9 @@
                     <a href="{{ route('organizer.settings.index') }}" class="nav-item {{ request()->routeIs('organizer.settings.index') ? 'active' : '' }}">
                         <i class="fas fa-cog"></i> Pengaturan Akun
                     </a>
+                    <a href="{{ route('organizer.tutorial') }}" class="nav-item {{ request()->routeIs('organizer.tutorial') ? 'active' : '' }}">
+                        <i class="fas fa-book-reader"></i> Panduan Penggunaan
+                    </a>
                     
                     <a href="{{ route('organizer.upgrade') }}" class="nav-item {{ request()->routeIs('organizer.upgrade') ? 'active' : '' }}" style="margin-top:20px;background:linear-gradient(135deg,var(--color-primary),#15803d);color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;gap:8px;box-shadow:0 4px 12px rgba(22,163,74,.2);">
                         <i class="fas fa-crown" style="color:#fef08a;"></i> Langganan & Tagihan
@@ -570,6 +573,8 @@
                     <div class="alert alert-danger"><i class="fas fa-exclamation-triangle"></i> {{ $errors->first() }}</div>
                 @endif
                 @yield('content')
+                
+                @include('components.incomplete-profile-popup')
             </div>
             <div class="watermark">Developed by <a href="https://hvmdigital.id/jasa-pembuatan-website-surabaya-murah" target="_blank" rel="noopener">hvmdigital.id</a></div>
         </main>

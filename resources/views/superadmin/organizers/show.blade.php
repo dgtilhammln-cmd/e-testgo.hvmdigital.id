@@ -125,6 +125,45 @@
                     <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->last_seen_at ? $organizer->last_seen_at->format('d M Y, H:i') : '-' }}</span>
                 </div>
             </div>
+
+            <div style="text-align: left; border-top: 1px solid #F1F5F9; padding-top: 1.5rem; margin-top: 1.5rem;">
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--color-text); margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-building" style="color: var(--color-primary);"></i> Data Instansi
+                </h4>
+                
+                <div style="margin-bottom: 0.75rem;">
+                    <span style="font-size: 0.75rem; color: #64748B; font-weight: 600; display: block;">Kategori / Tipe</span>
+                    <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text); text-transform: capitalize;">{{ $organizer->organizer_type ? str_replace('_', ' ', $organizer->organizer_type) : '-' }}</span>
+                </div>
+                
+                <div style="margin-bottom: 0.75rem;">
+                    <span style="font-size: 0.75rem; color: #64748B; font-weight: 600; display: block;">Nama Instansi</span>
+                    <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->institution_name ?: '-' }}</span>
+                </div>
+                
+                <div style="margin-bottom: 0.75rem;">
+                    <span style="font-size: 0.75rem; color: #64748B; font-weight: 600; display: block;">Nama & Jabatan PIC</span>
+                    <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->pic_name ?: '-' }}</span>
+                    @if($organizer->pic_position)
+                    <div style="font-size: 0.75rem; color: #94A3B8; margin-top: 2px;">{{ $organizer->pic_position }}</div>
+                    @endif
+                </div>
+
+                <div style="margin-bottom: 0.75rem;">
+                    <span style="font-size: 0.75rem; color: #64748B; font-weight: 600; display: block;">Alamat Instansi</span>
+                    <span style="font-size: 0.85rem; color: var(--color-text); line-height: 1.4;">{{ $organizer->institution_address ?: '-' }}</span>
+                </div>
+
+                <div style="margin-bottom: 0.75rem;">
+                    <span style="font-size: 0.75rem; color: #64748B; font-weight: 600; display: block;">Kota / Kabupaten</span>
+                    <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->institution_city ?: '-' }}</span>
+                </div>
+
+                <div>
+                    <span style="font-size: 0.75rem; color: #64748B; font-weight: 600; display: block;">Provinsi</span>
+                    <span style="font-size: 0.85rem; font-weight: 600; color: var(--color-text);">{{ $organizer->institution_province ?: '-' }}</span>
+                </div>
+            </div>
         </div>
     </div>
 

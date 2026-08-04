@@ -162,6 +162,11 @@ Route::middleware(['auth', 'organizer'])->prefix('organizer')->name('organizer.'
     Route::get('/settings', [App\Http\Controllers\Organizer\SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings', [App\Http\Controllers\Organizer\SettingsController::class, 'update'])->name('settings.update');
 
+    // Tutorial
+    Route::get('/tutorial', function () {
+        return view('organizer.tutorial');
+    })->name('tutorial');
+
     Route::resource('landing-images', Organizer\LandingImageController::class)->only(['index', 'store', 'destroy']);
 
     // Events

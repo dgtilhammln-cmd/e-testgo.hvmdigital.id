@@ -14,7 +14,8 @@ class User extends Authenticatable
     protected $fillable = [
         'name', 'institution_name', 'phone', 'email', 'participant_id', 'password', 'role', 'is_active', 'last_login_at',
         'last_seen_at', 'avatar_path', 'id_card_bg_path', 'subscription_plan', 'subscription_expires_at', 'register_ip', 'last_login_ip',
-        'youtube_tutorial_url', 'is_youtube_tutorial_active', 'require_participant_avatar', 'youtube_tutorial_skippable'
+        'youtube_tutorial_url', 'is_youtube_tutorial_active', 'require_participant_avatar', 'youtube_tutorial_skippable',
+        'organizer_type', 'pic_name', 'pic_position', 'institution_address', 'institution_city', 'institution_province',
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -32,6 +33,21 @@ class User extends Authenticatable
             'require_participant_avatar' => 'boolean',
             'youtube_tutorial_skippable' => 'boolean',
         ];
+    }
+
+    /**
+     * Check if organizer profile is complete (all required institution data filled).
+     * Returns true if profile is complete or user is not an organizer.
+     */
+    public function isProfileComplete(): bool
+    {
+        if ($this->role !== 'organizer') return true;
+        return !empty($this->organizer_type)
+            && !empty($this->pic_name)
+            && !empty($this->pic_position)
+            && !empty($this->institution_address)
+            && !empty($this->institution_city)
+            && !empty($this->institution_province);
     }
 
     // ── Scopes ──

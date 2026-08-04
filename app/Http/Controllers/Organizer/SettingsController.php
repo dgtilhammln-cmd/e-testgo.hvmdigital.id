@@ -24,12 +24,25 @@ class SettingsController extends Controller
             'name' => 'required|string|max:255',
             'phone' => 'required|string|max:20',
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
-            'institution_name' => 'nullable|string|max:255',
+            'institution_name' => 'required|string|max:255',
+            'organizer_type' => 'required|string|in:guru,sekolah,perguruan_tinggi,lembaga,komunitas,perusahaan',
+            'pic_name' => 'required|string|max:255',
+            'pic_position' => 'required|string|max:255',
+            'institution_address' => 'required|string|max:1000',
+            'institution_city' => 'required|string|max:255',
+            'institution_province' => 'required|string|max:255',
             'avatar' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
             'id_card_bg' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:3072',
             'password' => 'nullable|string|min:8|confirmed',
             'youtube_tutorial_url' => 'nullable|url',
         ], [
+            'institution_name.required' => 'Nama instansi wajib diisi.',
+            'organizer_type.required' => 'Kategori penyelenggara wajib dipilih.',
+            'pic_name.required' => 'Nama penanggung jawab wajib diisi.',
+            'pic_position.required' => 'Jabatan penanggung jawab wajib diisi.',
+            'institution_address.required' => 'Alamat instansi wajib diisi.',
+            'institution_city.required' => 'Kota/Kabupaten wajib diisi.',
+            'institution_province.required' => 'Provinsi wajib diisi.',
             'password.confirmed' => 'Konfirmasi password baru tidak cocok.',
             'password.min' => 'Password baru minimal 8 karakter.',
             'avatar.max' => 'Ukuran foto maksimal 2MB.',
@@ -40,7 +53,9 @@ class SettingsController extends Controller
             'youtube_tutorial_url.url' => 'Format URL YouTube tidak valid.'
         ]);
 
-        $data = $request->only(['name', 'phone', 'email', 'institution_name', 'youtube_tutorial_url']);
+        $data = $request->only(['name', 'phone', 'email', 'institution_name', 'youtube_tutorial_url',
+            'organizer_type', 'pic_name', 'pic_position', 'institution_address', 'institution_city', 'institution_province',
+        ]);
 
         if ($request->hasFile('avatar')) {
             $file = $request->file('avatar');
