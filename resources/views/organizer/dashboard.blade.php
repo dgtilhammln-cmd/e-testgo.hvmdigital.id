@@ -305,10 +305,29 @@
                     ]
                 });
                 
-                // Mulai tour otomatis dengan sedikit jeda agar DOM sidebar siap
-                setTimeout(() => {
-                    tour.drive();
-                }, 500);
+                // Start tour logic
+                const startTour = () => {
+                    setTimeout(() => { tour.drive(); }, 500);
+                };
+
+                const popup = document.getElementById('incompleteProfilePopup');
+                if (popup) {
+                    // If popup exists, wait for it to be hidden
+                    const observer = new MutationObserver((mutations) => {
+                        mutations.forEach((mutation) => {
+                            if (mutation.attributeName === 'style') {
+                                if (popup.style.display === 'none') {
+                                    startTour();
+                                    observer.disconnect();
+                                }
+                            }
+                        });
+                    });
+                    observer.observe(popup, { attributes: true });
+                } else {
+                    // No popup, start immediately
+                    startTour();
+                }
             }
         });
     </script>
