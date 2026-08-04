@@ -20,187 +20,118 @@
         $expiresText = $expires ? $expires->format('d M Y') : 'Selamanya';
     @endphp
 
-    {{-- Top Section: Greeting & App Info --}}
-    <div class="dash-top-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
-
-        {{-- LEFT: Greeting --}}
-        <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:16px;padding:14px 16px;box-shadow:0 4px 12px rgba(0,0,0,0.04);display:flex;align-items:center;gap:12px;">
-            @if($user->getAvatarUrl())
-                <img src="{{ $user->getAvatarUrl() }}" alt="Profile" style="width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 4px 10px rgba(29,179,73,0.25);border:2px solid #fff;flex-shrink:0;">
-            @else
-                <div style="width:42px;height:42px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:bold;">
-                    {{ strtoupper(substr($user->name, 0, 1)) }}
-                </div>
-            @endif
-            <div style="min-width:0;">
-                <div style="font-size:14px;font-weight:800;color:var(--color-text-primary);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $greeting }}, {{ explode(' ', $user->name)[0] }}!</div>
-                <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                    <i class="fas fa-id-badge" style="color:var(--color-primary);"></i> {{ ucfirst($user->subscription_plan) }}
-                    &nbsp;·&nbsp;
-                    <i class="fas fa-clock" style="color:var(--color-primary);"></i> s.d {{ $expiresText }}
-                </div>
-            </div>
-        </div>
-
-        {{-- RIGHT: Changelog --}}
-        <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:16px;padding:14px 16px;box-shadow:0 4px 12px rgba(0,0,0,0.04);overflow:hidden;display:flex;flex-direction:column;">
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
-                <i class="fas fa-bullhorn" style="color:var(--color-primary);font-size:12px;flex-shrink:0;"></i>
-                <span style="font-size:10px;font-weight:800;color:var(--color-primary);text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;">Update Terbaru</span>
-                <span style="font-size:10px;font-weight:700;background:linear-gradient(135deg,var(--color-primary),var(--grad-end));color:#fff;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0;">{{ \App\Models\WebSetting::get('app_version', 'v1.0.0') }}</span>
-            </div>
-            <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;white-space:pre-wrap;overflow-y:auto;max-height:48px;padding-right:4px;" class="custom-scroll">{{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
-        </div>
-    </div>
-
+    {{-- CSS --}}
     <style>
-        @media(max-width: 600px) {
-            .dash-top-grid { grid-template-columns: 1fr !important; }
-        }
-        .custom-scroll::-webkit-scrollbar { width: 4px; }
-        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
-        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+        .dash-layout { display:grid; grid-template-columns: 1fr; gap:16px; margin-bottom:20px; }
+        @media(min-width:992px) { .dash-layout { grid-template-columns: 1.4fr 1fr; } }
+        .dash-right { display:flex; flex-direction:column; gap:12px; }
+        .dash-stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; flex:1; }
+        .dash-stat-card { background:var(--color-surface); border:1px solid var(--color-border); border-radius:14px; padding:14px 16px; display:flex; flex-direction:column; justify-content:center; box-shadow:0 2px 8px rgba(0,0,0,0.03); min-height:72px; }
+        .dash-stat-val { font-size:28px; font-weight:900; line-height:1.1; }
+        .dash-stat-lbl { font-size:10px; font-weight:700; color:var(--color-text-tertiary); text-transform:uppercase; letter-spacing:.5px; margin-top:3px; }
+        .custom-scroll::-webkit-scrollbar { width:4px; }
+        .custom-scroll::-webkit-scrollbar-track { background:transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.1); border-radius:10px; }
+        @media(max-width:600px) { .dash-stats-grid { grid-template-columns:1fr 1fr; } }
     </style>
 
 
-    <style>
-        .dashboard-top-layout {
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-            margin-bottom: 24px;
-        }
 
-        .dashboard-banner-col {
-            flex: 1;
-            min-width: 0;
-        }
 
-        .dashboard-stats-col {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-            align-content: start;
-        }
-
-        .dashboard-stats-col .stat-card {
-            margin-bottom: 0;
-            height: 100%;
-        }
-
-        @media(min-width: 992px) {
-            .dashboard-top-layout {
-                flex-direction: row;
-            }
-
-            .dashboard-banner-col {
-                flex: 7;
-                /* ~60% width */
-            }
-
-            .dashboard-stats-col {
-                flex: 5;
-                /* ~40% width */
-            }
-        }
-    </style>
 
     @if(auth()->user()->subscription_plan === 'free' || auth()->user()->subscription_plan === 'starter')
-        <div
-            style="background: linear-gradient(135deg, var(--color-primary), var(--grad-end)); border-radius: 16px; padding: 24px; color: #fff; margin-bottom: 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 10px 25px -5px rgba(29, 179, 73, 0.4); flex-wrap: wrap; gap: 16px;">
+        <div style="background: linear-gradient(135deg, var(--color-primary), var(--grad-end)); border-radius: 16px; padding: 16px 20px; color: #fff; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 8px 20px -5px rgba(29, 179, 73, 0.35); flex-wrap: wrap; gap: 12px;">
             <div>
-                <h3 style="margin: 0 0 8px 0; font-size: 18px; color: #fff;"><i class="fas fa-crown"
-                        style="color: #fef08a; margin-right: 8px;"></i> Tingkatkan Kapasitas Event Anda</h3>
-                <p style="margin: 0; font-size: 14px; color: #dcfce7; max-width: 600px;">Anda saat ini menggunakan paket
-                    <strong>{{ strtoupper(auth()->user()->subscription_plan) }}</strong>. Dapatkan fitur <span
-                        style="color:#fef08a; font-weight:700;">Anti-Kecurangan</span> dan <span
-                        style="color:#fef08a; font-weight:700;">Unlimited Peserta</span> dengan upgrade paket.</p>
+                <h3 style="margin: 0 0 4px 0; font-size: 15px; color: #fff;"><i class="fas fa-crown" style="color: #fef08a; margin-right: 8px;"></i> Tingkatkan Kapasitas Event Anda</h3>
+                <p style="margin: 0; font-size: 12px; color: #dcfce7;">Paket <strong>{{ strtoupper(auth()->user()->subscription_plan) }}</strong> — dapatkan <span style="color:#fef08a; font-weight:700;">Anti-Kecurangan</span> & <span style="color:#fef08a; font-weight:700;">Unlimited Peserta</span>.</p>
             </div>
-            <a href="{{ route('organizer.upgrade') }}" class="btn"
-                style="background: #fff; color: var(--color-primary); border: none; font-weight: 800; padding: 10px 20px; box-shadow: 0 4px 12px rgba(255, 255, 255, 0.3);">
-                Upgrade Sekarang
-            </a>
+            <a href="{{ route('organizer.upgrade') }}" class="btn" style="background: #fff; color: var(--color-primary); border: none; font-weight: 800; padding: 8px 18px; font-size:13px; box-shadow: 0 4px 12px rgba(255, 255, 255, 0.3);">Upgrade Sekarang</a>
         </div>
     @endif
 
-    <div class="dashboard-top-layout">
-        {{-- Banner Slider --}}
-        @php
-            $banners = \App\Models\PartnerLogo::where('is_active', true)->where('type', 'banner')->orderBy('order', 'asc')->limit(5)->get();
-        @endphp
+    {{-- Main 2-column layout --}}
+    @php
+        $banners = \App\Models\PartnerLogo::where('is_active', true)->where('type', 'banner')->orderBy('order', 'asc')->limit(5)->get();
+    @endphp
+    <div class="dash-layout">
+        {{-- LEFT: Banner Slider --}}
         @if($banners->count() > 0)
-            <div class="dashboard-banner-col">
-                <div style="position:relative; width:100%; border-radius:16px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.05); background:#f1f5f9;"
-                    id="banner-container">
-                    <div id="banner-slider" style="display:flex;width:100%;transition:transform 0.5s ease-in-out;">
-                        @foreach($banners as $banner)
-                            <div style="min-width:100%;">
-                                @if($banner->url)
-                                    <a href="{{ $banner->url }}" target="_blank" style="display:block;width:100%;">
-                                        <img src="{{ asset('storage/' . $banner->image_path) }}"
-                                            style="display:block;width:100%;max-height:350px;object-fit:contain;object-position:center;border-radius:16px;" />
-                                    </a>
-                                @else
-                                    <img src="{{ asset('storage/' . $banner->image_path) }}"
-                                        style="display:block;width:100%;max-height:350px;object-fit:contain;object-position:center;border-radius:16px;" />
-                                @endif
-                            </div>
-                        @endforeach
+        <div style="border-radius:16px; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,0.06); background:#f1f5f9; position:relative; min-height:260px;" id="banner-container">
+            <div id="banner-slider" style="display:flex;width:100%;height:100%;transition:transform 0.5s ease-in-out;">
+                @foreach($banners as $banner)
+                    <div style="min-width:100%;height:100%;">
+                        @if($banner->url)
+                            <a href="{{ $banner->url }}" target="_blank" style="display:block;width:100%;height:100%;">
+                                <img src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:100%;min-height:260px;object-fit:cover;object-position:center;" />
+                            </a>
+                        @else
+                            <img src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:100%;min-height:260px;object-fit:cover;object-position:center;" />
+                        @endif
                     </div>
-
-                    {{-- Dots Indicator --}}
-                    @if($banners->count() > 1)
-                        <div
-                            style="position:absolute;bottom:10px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:2;">
-                            @foreach($banners as $i => $banner)
-                                <div class="banner-dot {{ $i == 0 ? 'active' : '' }}"
-                                    style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.5);transition:.3s;"
-                                    data-idx="{{ $i }}"></div>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-
-                <style>
-                    .banner-dot.active {
-                        background: #fff !important;
-                        transform: scale(1.3);
-                    }
-                </style>
-                <script>
-                    const totalBanners = {{ $banners->count() }};
-                    let currentSlide = 0;
-                    if (totalBanners > 1) {
-                        setInterval(() => {
-                            currentSlide = (currentSlide + 1) % totalBanners;
-                            document.getElementById('banner-slider').style.transform = `translateX(-${currentSlide * 100}%)`;
-                            document.querySelectorAll('.banner-dot').forEach((dot, idx) => {
-                                dot.classList.toggle('active', idx === currentSlide);
-                            });
-                        }, 5000);
-                    }
-                </script>
+                @endforeach
             </div>
+            @if($banners->count() > 1)
+            <div style="position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;z-index:2;">
+                @foreach($banners as $i => $banner)
+                    <div class="banner-dot {{ $i == 0 ? 'active' : '' }}" style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.4);transition:.3s;cursor:pointer;" data-idx="{{ $i }}"></div>
+                @endforeach
+            </div>
+            @endif
+        </div>
+        @else
+        {{-- No banner: show welcome card full width --}}
+        <div style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));border-radius:16px;padding:32px;display:flex;align-items:center;gap:16px;color:#fff;">
+            <i class="fas fa-layer-group" style="font-size:40px;opacity:.7;"></i>
+            <div>
+                <div style="font-size:20px;font-weight:900;">Selamat datang, {{ explode(' ', $user->name)[0] }}!</div>
+                <div style="font-size:13px;opacity:.8;margin-top:4px;">Mulai buat event ujian pertama Anda sekarang.</div>
+            </div>
+        </div>
         @endif
 
-        {{-- Stat Cards --}}
-        <div class="dashboard-stats-col"
-            style="{{ $banners->count() == 0 ? 'flex:1; grid-template-columns: repeat(4, 1fr);' : '' }}">
-            <div class="stat-card">
-                <span class="stat-value">{{ $totalEvents }}</span>
-                <span class="stat-label">Total Event</span>
+        {{-- RIGHT: Greeting + Changelog + Stats --}}
+        <div class="dash-right">
+            {{-- Greeting card --}}
+            <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;padding:12px 16px;box-shadow:0 2px 8px rgba(0,0,0,0.03);display:flex;align-items:center;gap:12px;">
+                @if($user->getAvatarUrl())
+                    <img src="{{ $user->getAvatarUrl() }}" alt="Profile" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 10px rgba(29,179,73,0.2);flex-shrink:0;">
+                @else
+                    <div style="width:40px;height:40px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:bold;">{{ strtoupper(substr($user->name, 0, 1)) }}</div>
+                @endif
+                <div style="min-width:0;">
+                    <div style="font-size:14px;font-weight:800;color:var(--color-text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $greeting }}, {{ explode(' ', $user->name)[0] }}!</div>
+                    <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:2px;"><i class="fas fa-id-badge" style="color:var(--color-primary);"></i> {{ ucfirst($user->subscription_plan) }} &nbsp;·&nbsp; <i class="fas fa-clock" style="color:var(--color-primary);"></i> s.d {{ $expiresText }}</div>
+                </div>
             </div>
-            <div class="stat-card">
-                <span class="stat-value">{{ $totalParticipants }}</span>
-                <span class="stat-label">Total Peserta</span>
+
+            {{-- Changelog card --}}
+            <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;padding:12px 16px;box-shadow:0 2px 8px rgba(0,0,0,0.03);">
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                    <i class="fas fa-bullhorn" style="color:var(--color-primary);font-size:11px;"></i>
+                    <span style="font-size:10px;font-weight:800;color:var(--color-primary);text-transform:uppercase;letter-spacing:.5px;">Update Terbaru</span>
+                    <span style="font-size:10px;font-weight:700;background:linear-gradient(135deg,var(--color-primary),var(--grad-end));color:#fff;padding:1px 8px;border-radius:20px;">{{ \App\Models\WebSetting::get('app_version', 'v1.0.0') }}</span>
+                </div>
+                <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;white-space:pre-wrap;overflow-y:auto;max-height:64px;" class="custom-scroll">{{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
             </div>
-            <div class="stat-card">
-                <span class="stat-value" style="color:var(--color-success)">{{ $activeSessions }}</span>
-                <span class="stat-label">Sesi Aktif</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-value" style="color:var(--color-warning)">{{ $pendingEssays }}</span>
-                <span class="stat-label">Esai Belum Dinilai</span>
+
+            {{-- Stat cards 2x2 --}}
+            <div class="dash-stats-grid">
+                <div class="dash-stat-card" id="tour-stats">
+                    <span class="dash-stat-val" style="color:var(--color-primary);">{{ $totalEvents }}</span>
+                    <span class="dash-stat-lbl">Total Event</span>
+                </div>
+                <div class="dash-stat-card">
+                    <span class="dash-stat-val" style="color:var(--color-primary);">{{ $totalParticipants }}</span>
+                    <span class="dash-stat-lbl">Total Peserta</span>
+                </div>
+                <div class="dash-stat-card">
+                    <span class="dash-stat-val" style="color:var(--color-success);">{{ $activeSessions }}</span>
+                    <span class="dash-stat-lbl">Sesi Aktif</span>
+                </div>
+                <div class="dash-stat-card">
+                    <span class="dash-stat-val" style="color:var(--color-warning);">{{ $pendingEssays }}</span>
+                    <span class="dash-stat-lbl">Esai Belum Dinilai</span>
+                </div>
             </div>
         </div>
     </div>
