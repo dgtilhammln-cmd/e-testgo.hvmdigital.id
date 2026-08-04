@@ -37,9 +37,9 @@
         <p style="font-size: 0.75rem; color: #b45309; margin: 6px 0 0;">Lengkapi data instansi Anda agar bisa menggunakan semua fitur platform.</p>
     </div>
     <div style="flex-shrink: 0;">
-        <a href="#data-instansi" style="background: #d97706; color: #fff; padding: 8px 18px; border-radius: 10px; font-weight: 700; font-size: 0.875rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+        <button type="button" onclick="switchTab('instansi')" style="background: #d97706; color: #fff; padding: 8px 18px; border-radius: 10px; font-weight: 700; font-size: 0.875rem; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
             <i class="fas fa-arrow-down"></i> Isi Sekarang
-        </a>
+        </button>
     </div>
 </div>
 @else
@@ -52,184 +52,310 @@
 </div>
 @endif
 
-<form action="{{ route('organizer.settings.update') }}" method="POST" enctype="multipart/form-data">
-    @csrf
+<style>
+    .settings-tabs {
+        background: #1e1e20;
+        border-radius: 14px;
+        padding: 6px;
+        display: flex;
+        gap: 4px;
+        overflow-x: auto;
+        margin-bottom: 1.5rem;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none; /* Firefox */
+    }
+    .settings-tabs::-webkit-scrollbar {
+        display: none; /* Chrome, Safari */
+    }
+    .tab-btn {
+        background: transparent;
+        border: none;
+        color: #9ca3af;
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 0.875rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+    }
+    .tab-btn:hover {
+        color: #e5e7eb;
+        background: rgba(255,255,255,0.05);
+    }
+    .tab-btn.active {
+        background: #2a2b2f;
+        color: #a3e635; /* Neon green/yellow accent */
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .tab-btn i {
+        font-size: 1.1rem;
+    }
+    
+    .tab-content {
+        display: none;
+        animation: fadeIn 0.3s ease;
+    }
+    .tab-content.active {
+        display: block;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    /* Enhance card inside tab for better proportionality */
+    .tab-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 4px 24px rgba(0,0,0,0.04);
+        border: 1px solid var(--color-border);
+        max-width: 800px;
+        margin: 0 auto;
+    }
+    .tab-card h3 {
+        font-size: 1.25rem;
+        font-weight: 800;
+        margin-bottom: 1.5rem;
+        border-bottom: 1px solid var(--color-border);
+        padding-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        color: var(--color-text);
+    }
+    .tab-card h3 i {
+        color: var(--color-primary);
+        margin-right: 10px;
+        font-size: 1.5rem;
+    }
+</style>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+<div class="settings-container">
+    {{-- TABS NAVIGATION --}}
+    <div class="settings-tabs">
+        <button type="button" class="tab-btn active" onclick="switchTab('profil')" id="btn-tab-profil">
+            <i class="fas fa-user-circle"></i> Profil Akun
+        </button>
+        <button type="button" class="tab-btn" onclick="switchTab('instansi')" id="btn-tab-instansi">
+            <i class="fas fa-building"></i> Data Instansi
+        </button>
+        <button type="button" class="tab-btn" onclick="switchTab('pengaturan')" id="btn-tab-pengaturan">
+            <i class="fas fa-cog"></i> Pengaturan Ujian
+        </button>
+    </div>
 
-        {{-- PROFIL AKUN --}}
-        <div class="card">
-            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem;">
-                <i class="fas fa-user-circle" style="color: var(--color-primary); margin-right: 8px;"></i>Profil Akun
-            </h3>
+    <form action="{{ route('organizer.settings.update') }}" method="POST" enctype="multipart/form-data">
+        @csrf
 
-            <div class="form-group">
-                <label class="form-label">Foto Profil</label>
-                <div style="display: flex; align-items: center; gap: 1rem;">
-                    @if($user->avatar_path)
-                        <img src="{{ $user->getAvatarUrl() }}" alt="Avatar" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid var(--color-border);">
-                    @else
-                        <div style="width: 60px; height: 60px; border-radius: 50%; background: #F1F5F9; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 700; color: #94A3B8;">
-                            {{ substr($user->name, 0, 1) }}
+        {{-- TAB CONTENT: PROFIL AKUN --}}
+        <div id="tab-profil" class="tab-content active">
+            <div class="tab-card">
+                <h3><i class="fas fa-user-circle"></i> Profil Akun</h3>
+
+                <div class="form-group">
+                    <label class="form-label">Foto Profil</label>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        @if($user->avatar_path)
+                            <img src="{{ $user->getAvatarUrl() }}" alt="Avatar" style="width: 70px; height: 70px; border-radius: 50%; object-fit: cover; border: 2px solid var(--color-border);">
+                        @else
+                            <div style="width: 70px; height: 70px; border-radius: 50%; background: #F1F5F9; display: flex; align-items: center; justify-content: center; font-size: 1.75rem; font-weight: 700; color: #94A3B8;">
+                                {{ substr($user->name, 0, 1) }}
+                            </div>
+                        @endif
+                        <input type="file" name="avatar" class="form-input" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nama Organizer / Lembaga <span style="color:#ef4444">*</span></label>
+                    <input type="text" name="name" class="form-input" value="{{ old('name', $user->name) }}" required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Email <span style="color:#ef4444">*</span></label>
+                        <input type="email" name="email" class="form-input" value="{{ old('email', $user->email) }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">No. WhatsApp <span style="color:#ef4444">*</span></label>
+                        <input type="text" name="phone" class="form-input" value="{{ old('phone', $user->phone) }}" required>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Ubah Password (Opsional)</label>
+                        <input type="password" name="password" class="form-input" placeholder="Kosongkan jika tidak diubah" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Konfirmasi Password Baru</label>
+                        <input type="password" name="password_confirmation" class="form-input" placeholder="Konfirmasi password baru" autocomplete="new-password">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- TAB CONTENT: DATA INSTANSI --}}
+        <div id="tab-instansi" class="tab-content">
+            <div class="tab-card">
+                <h3><i class="fas fa-building"></i> Data Instansi & Penanggung Jawab</h3>
+                <p style="font-size: 0.85rem; color: #64748b; margin-top: -0.75rem; margin-bottom: 1.5rem;">Data ini wajib diisi dan digunakan sebagai identitas resmi penyelenggara di platform.</p>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Nama Instansi / Lembaga <span style="color:#ef4444">*</span></label>
+                        <input type="text" name="institution_name" class="form-input" placeholder="Contoh: SMA Negeri 1 Surabaya" value="{{ old('institution_name', $user->institution_name) }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Kategori Penyelenggara <span style="color:#ef4444">*</span></label>
+                        <select name="organizer_type" class="form-input" required style="cursor: pointer;">
+                            <option value="">-- Pilih Kategori --</option>
+                            <option value="guru" {{ old('organizer_type', $user->organizer_type) == 'guru' ? 'selected' : '' }}>👨‍🏫 Guru / Dosen</option>
+                            <option value="sekolah" {{ old('organizer_type', $user->organizer_type) == 'sekolah' ? 'selected' : '' }}>🏫 Sekolah / Madrasah</option>
+                            <option value="perguruan_tinggi" {{ old('organizer_type', $user->organizer_type) == 'perguruan_tinggi' ? 'selected' : '' }}>🎓 Perguruan Tinggi</option>
+                            <option value="lembaga" {{ old('organizer_type', $user->organizer_type) == 'lembaga' ? 'selected' : '' }}>🏛️ Lembaga Pendidikan</option>
+                            <option value="komunitas" {{ old('organizer_type', $user->organizer_type) == 'komunitas' ? 'selected' : '' }}>👥 Komunitas / Organisasi</option>
+                            <option value="perusahaan" {{ old('organizer_type', $user->organizer_type) == 'perusahaan' ? 'selected' : '' }}>🏢 Perusahaan / Korporat</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Nama Penanggung Jawab <span style="color:#ef4444">*</span></label>
+                        <input type="text" name="pic_name" class="form-input" placeholder="Nama lengkap PIC" value="{{ old('pic_name', $user->pic_name) }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Jabatan PIC <span style="color:#ef4444">*</span></label>
+                        <input type="text" name="pic_position" class="form-input" placeholder="Contoh: Kepala Sekolah" value="{{ old('pic_position', $user->pic_position) }}" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Alamat Lengkap Instansi <span style="color:#ef4444">*</span></label>
+                    <textarea name="institution_address" class="form-input" rows="3" placeholder="Jl. Contoh No. 1, Kelurahan, Kecamatan" required style="resize: vertical; min-height: 80px;">{{ old('institution_address', $user->institution_address) }}</textarea>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        <label class="form-label">Kota / Kabupaten <span style="color:#ef4444">*</span></label>
+                        <input type="text" name="institution_city" class="form-input" placeholder="Contoh: Surabaya" value="{{ old('institution_city', $user->institution_city) }}" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Provinsi <span style="color:#ef4444">*</span></label>
+                        <input type="text" name="institution_province" class="form-input" placeholder="Contoh: Jawa Timur" value="{{ old('institution_province', $user->institution_province) }}" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- TAB CONTENT: PENGATURAN UJIAN --}}
+        <div id="tab-pengaturan" class="tab-content">
+            <div class="tab-card">
+                <h3><i class="fas fa-cog"></i> Pengaturan Peserta & Ujian</h3>
+                
+                <div class="form-group">
+                    <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fab fa-youtube" style="color: #ef4444; font-size: 1.25rem;"></i>
+                        Video Panduan Ujian (YouTube)
+                    </label>
+                    <p style="font-size: 0.85rem; color: #64748B; margin-bottom: 0.5rem;">Peserta akan melihat video ini di dashboard sebagai panduan sebelum ujian.</p>
+                    <input type="url" name="youtube_tutorial_url" class="form-input" placeholder="https://www.youtube.com/watch?v=..." value="{{ old('youtube_tutorial_url', $user->youtube_tutorial_url) }}">
+                </div>
+
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer;">
+                        <input type="checkbox" name="is_youtube_tutorial_active" value="1" {{ old('is_youtube_tutorial_active', $user->is_youtube_tutorial_active) ? 'checked' : '' }} style="width: 1.5rem; height: 1.5rem; border-radius: 6px; border: 1px solid var(--color-border); accent-color: var(--color-primary);">
+                        <span style="font-weight: 700; font-size: 1rem;">Aktifkan Video Panduan</span>
+                    </label>
+                </div>
+
+                <div class="form-group" style="margin-top: 1rem; background:#fffbeb; border: 1px solid #fde68a; border-radius:12px; padding:16px;">
+                    <label style="display: flex; align-items: flex-start; gap: 0.75rem; cursor: pointer;">
+                        <input type="checkbox" name="youtube_tutorial_must_watch" value="1" {{ old('youtube_tutorial_must_watch', !($user->youtube_tutorial_skippable ?? true)) ? 'checked' : '' }} style="width: 1.5rem; height: 1.5rem; border-radius: 6px; border: 1px solid var(--color-border); flex-shrink:0; margin-top:2px; accent-color: #d97706;">
+                        <div>
+                            <span style="font-weight: 800; font-size: 1rem; color:#92400e;">Wajib Tonton Panduan (Tidak Bisa Di-Skip)</span>
+                            <p style="font-size:0.85rem; color:#b45309; margin:4px 0 0;">Jika <b>dicentang</b>, peserta <b>diwajibkan</b> menonton video selama 60 detik sebelum dapat menutup pop-up.</p>
+                        </div>
+                    </label>
+                </div>
+
+                <hr style="border: none; border-top: 1px solid var(--color-border); margin: 2rem 0;">
+
+                <div class="form-group">
+                    <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-camera" style="color: var(--color-primary); font-size: 1.25rem;"></i>
+                        Wajib Foto Profil Peserta
+                    </label>
+                    <p style="font-size: 0.85rem; color: #64748B; margin-bottom: 0.5rem;">Jika diaktifkan, peserta harus unggah foto sebelum bisa memulai ujian.</p>
+                    <label style="display: flex; align-items: center; gap: 0.75rem; cursor: pointer; margin-top: 1rem;">
+                        <input type="checkbox" name="require_participant_avatar" value="1" {{ old('require_participant_avatar', $user->require_participant_avatar) ? 'checked' : '' }} style="width: 1.5rem; height: 1.5rem; border-radius: 6px; border: 1px solid var(--color-border); accent-color: var(--color-primary);">
+                        <span style="font-weight: 700; font-size: 1rem;">Wajibkan Foto Profil Peserta</span>
+                    </label>
+                </div>
+
+                <hr style="border: none; border-top: 1px solid var(--color-border); margin: 2rem 0;">
+
+                <div class="form-group">
+                    <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <i class="fas fa-image" style="color: var(--color-primary); font-size: 1.25rem;"></i>
+                        Background ID Card Peserta (Opsional)
+                    </label>
+                    <p style="font-size: 0.85rem; color: #64748B; margin-bottom: 1rem;">Gambar untuk background ID Card peserta (otomatis dikonversi ke WebP).</p>
+                    
+                    @if($user->id_card_bg_path)
+                        <div style="margin-bottom: 1rem; background: #f8fafc; padding: 1rem; border-radius: 12px; border: 1px solid #e2e8f0; display: inline-block;">
+                            <img src="{{ asset('storage/' . $user->id_card_bg_path) }}" alt="ID Card Background" style="max-height: 180px; border-radius: 8px; border: 1px solid var(--color-border); object-fit: cover; margin-bottom: 12px; display: block;">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; background: #fee2e2; padding: 8px 12px; border-radius: 8px; color: #ef4444; font-weight: 700; font-size: 0.85rem; width: fit-content; transition: 0.2s;" onmouseover="this.style.background='#fecaca'" onmouseout="this.style.background='#fee2e2'">
+                                <input type="checkbox" name="remove_id_card_bg" value="1" style="width: 1.2rem; height: 1.2rem; accent-color: #ef4444;">
+                                <i class="fas fa-trash"></i> Hapus Background Ini
+                            </label>
                         </div>
                     @endif
-                    <input type="file" name="avatar" class="form-input" accept="image/*">
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Nama Organizer / Lembaga <span style="color:#ef4444">*</span></label>
-                <input type="text" name="name" class="form-input" value="{{ old('name', $user->name) }}" required>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Email <span style="color:#ef4444">*</span></label>
-                <input type="email" name="email" class="form-input" value="{{ old('email', $user->email) }}" required>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">No. WhatsApp <span style="color:#ef4444">*</span></label>
-                <input type="text" name="phone" class="form-input" value="{{ old('phone', $user->phone) }}" required>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Ubah Password (Opsional)</label>
-                <input type="password" name="password" class="form-input" placeholder="Kosongkan jika tidak ingin diubah" autocomplete="new-password">
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Konfirmasi Password Baru</label>
-                <input type="password" name="password_confirmation" class="form-input" placeholder="Konfirmasi password baru" autocomplete="new-password">
-            </div>
-        </div>
-
-        {{-- DATA INSTANSI & PIC --}}
-        <div class="card" id="data-instansi">
-            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem;">
-                <i class="fas fa-building" style="color: var(--color-primary); margin-right: 8px;"></i>Data Instansi & Penanggung Jawab
-            </h3>
-            <p style="font-size: 0.75rem; color: #64748b; margin-bottom: 1.25rem;">Data ini wajib diisi dan digunakan sebagai identitas resmi penyelenggara di platform.</p>
-
-            <div class="form-group">
-                <label class="form-label">Nama Instansi / Lembaga <span style="color:#ef4444">*</span></label>
-                <input type="text" name="institution_name" class="form-input" placeholder="Contoh: SMA Negeri 1 Surabaya" value="{{ old('institution_name', $user->institution_name) }}" required>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Kategori Penyelenggara <span style="color:#ef4444">*</span></label>
-                <select name="organizer_type" class="form-input" required style="cursor: pointer;">
-                    <option value="">-- Pilih Kategori --</option>
-                    <option value="guru" {{ old('organizer_type', $user->organizer_type) == 'guru' ? 'selected' : '' }}>👨‍🏫 Guru / Dosen</option>
-                    <option value="sekolah" {{ old('organizer_type', $user->organizer_type) == 'sekolah' ? 'selected' : '' }}>🏫 Sekolah / Madrasah</option>
-                    <option value="perguruan_tinggi" {{ old('organizer_type', $user->organizer_type) == 'perguruan_tinggi' ? 'selected' : '' }}>🎓 Perguruan Tinggi</option>
-                    <option value="lembaga" {{ old('organizer_type', $user->organizer_type) == 'lembaga' ? 'selected' : '' }}>🏛️ Lembaga Pendidikan</option>
-                    <option value="komunitas" {{ old('organizer_type', $user->organizer_type) == 'komunitas' ? 'selected' : '' }}>👥 Komunitas / Organisasi</option>
-                    <option value="perusahaan" {{ old('organizer_type', $user->organizer_type) == 'perusahaan' ? 'selected' : '' }}>🏢 Perusahaan / Korporat</option>
-                </select>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                <div class="form-group">
-                    <label class="form-label">Nama Penanggung Jawab <span style="color:#ef4444">*</span></label>
-                    <input type="text" name="pic_name" class="form-input" placeholder="Nama lengkap PIC" value="{{ old('pic_name', $user->pic_name) }}" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Jabatan PIC <span style="color:#ef4444">*</span></label>
-                    <input type="text" name="pic_position" class="form-input" placeholder="Contoh: Kepala Sekolah" value="{{ old('pic_position', $user->pic_position) }}" required>
-                </div>
-            </div>
-
-            <div class="form-group">
-                <label class="form-label">Alamat Lengkap Instansi <span style="color:#ef4444">*</span></label>
-                <textarea name="institution_address" class="form-input" rows="3" placeholder="Jl. Contoh No. 1, Kelurahan, Kecamatan" required style="resize: vertical; min-height: 80px;">{{ old('institution_address', $user->institution_address) }}</textarea>
-            </div>
-
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                <div class="form-group">
-                    <label class="form-label">Kota / Kabupaten <span style="color:#ef4444">*</span></label>
-                    <input type="text" name="institution_city" class="form-input" placeholder="Contoh: Surabaya" value="{{ old('institution_city', $user->institution_city) }}" required>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Provinsi <span style="color:#ef4444">*</span></label>
-                    <input type="text" name="institution_province" class="form-input" placeholder="Contoh: Jawa Timur" value="{{ old('institution_province', $user->institution_province) }}" required>
+                    <input type="file" name="id_card_bg" class="form-input" accept="image/*">
                 </div>
             </div>
         </div>
 
-        {{-- SETTING PESERTA & UJIAN --}}
-        <div class="card">
-            <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; border-bottom: 1px solid var(--color-border); padding-bottom: 0.75rem;">
-                <i class="fas fa-cog" style="color: var(--color-primary); margin-right: 8px;"></i>Pengaturan Peserta & Ujian
-            </h3>
-
-            <div class="form-group">
-                <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem;">
-                    <i class="fab fa-youtube" style="color: #ef4444; font-size: 1.25rem;"></i>
-                    Video Panduan Ujian (YouTube)
-                </label>
-                <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 0.5rem;">Peserta akan melihat video ini di dashboard sebagai panduan sebelum ujian.</p>
-                <input type="url" name="youtube_tutorial_url" class="form-input" placeholder="https://www.youtube.com/watch?v=..." value="{{ old('youtube_tutorial_url', $user->youtube_tutorial_url) }}">
-            </div>
-
-            <div class="form-group" style="margin-top: 1rem;">
-                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                    <input type="checkbox" name="is_youtube_tutorial_active" value="1" {{ old('is_youtube_tutorial_active', $user->is_youtube_tutorial_active) ? 'checked' : '' }} style="width: 1.25rem; height: 1.25rem; border-radius: 4px; border: 1px solid var(--color-border);">
-                    <span style="font-weight: 600; font-size: 0.875rem;">Aktifkan Video Panduan</span>
-                </label>
-            </div>
-
-            <div class="form-group" style="margin-top: 0.75rem; background:#fffbeb; border: 1px solid #fde68a; border-radius:10px; padding:12px 14px;">
-                <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer;">
-                    <input type="checkbox" name="youtube_tutorial_must_watch" value="1" {{ old('youtube_tutorial_must_watch', !($user->youtube_tutorial_skippable ?? true)) ? 'checked' : '' }} style="width: 1.25rem; height: 1.25rem; border-radius: 4px; border: 1px solid var(--color-border); flex-shrink:0; margin-top:2px;">
-                    <div>
-                        <span style="font-weight: 700; font-size: 0.875rem; color:#92400e;">Wajib Tonton Panduan (Tidak Bisa Di-Skip)</span>
-                        <p style="font-size:0.75rem; color:#b45309; margin:4px 0 0;">Jika <b>dicentang</b>, peserta <b>diwajibkan</b> menonton video selama 60 detik sebelum dapat menutup pop-up.</p>
-                    </div>
-                </label>
-            </div>
-
-            <hr style="border: none; border-top: 1px solid var(--color-border); margin: 2rem 0;">
-
-            <div class="form-group">
-                <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem;">
-                    <i class="fas fa-camera" style="color: var(--color-primary); font-size: 1.25rem;"></i>
-                    Wajib Foto Profil Peserta
-                </label>
-                <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 0.5rem;">Jika diaktifkan, peserta harus unggah foto sebelum bisa memulai ujian.</p>
-                <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin-top: 1rem;">
-                    <input type="checkbox" name="require_participant_avatar" value="1" {{ old('require_participant_avatar', $user->require_participant_avatar) ? 'checked' : '' }} style="width: 1.25rem; height: 1.25rem; border-radius: 4px; border: 1px solid var(--color-border);">
-                    <span style="font-weight: 600; font-size: 0.875rem;">Wajibkan Foto Profil Peserta</span>
-                </label>
-            </div>
-
-            <hr style="border: none; border-top: 1px solid var(--color-border); margin: 2rem 0;">
-
-            <div class="form-group">
-                <label class="form-label" style="display: flex; align-items: center; gap: 0.5rem;">
-                    <i class="fas fa-image" style="color: var(--color-primary); font-size: 1.25rem;"></i>
-                    Background ID Card Peserta (Opsional)
-                </label>
-                <p style="font-size: 0.75rem; color: #64748B; margin-bottom: 0.5rem;">Gambar untuk background ID Card peserta (otomatis dikonversi ke WebP).</p>
-                @if($user->id_card_bg_path)
-                    <div style="margin-bottom: 0.75rem;">
-                        <img src="{{ asset('storage/' . $user->id_card_bg_path) }}" alt="ID Card Background" style="max-height: 150px; border-radius: 12px; border: 1px solid var(--color-border); object-fit: cover; margin-bottom: 8px;">
-                        <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                            <input type="checkbox" name="remove_id_card_bg" value="1" style="width: 1.25rem; height: 1.25rem; border-radius: 4px; border: 1px solid var(--color-border);">
-                            <span style="font-weight: 600; font-size: 0.875rem; color: #ef4444;"><i class="fas fa-trash" style="margin-right: 4px;"></i> Hapus Background</span>
-                        </label>
-                    </div>
-                @endif
-                <input type="file" name="id_card_bg" class="form-input" accept="image/*">
-            </div>
-
-            <div style="margin-top: 2.5rem;">
-                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.875rem; font-size: 1rem;">
-                    <i class="fas fa-save" style="margin-right: 0.5rem;"></i> Simpan Semua Pengaturan
-                </button>
-            </div>
+        {{-- GLOBAL SUBMIT BUTTON --}}
+        <div style="margin-top: 2rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; border-radius: 14px; box-shadow: 0 8px 24px rgba(29, 179, 73, 0.25);">
+                <i class="fas fa-save" style="margin-right: 0.5rem;"></i> Simpan Semua Pengaturan
+            </button>
         </div>
+    </form>
+</div>
 
-    </div>
-</form>
+<script>
+    function switchTab(tabId) {
+        // Hide all contents
+        document.querySelectorAll('.tab-content').forEach(el => {
+            el.classList.remove('active');
+        });
+        
+        // Deactivate all buttons
+        document.querySelectorAll('.tab-btn').forEach(el => {
+            el.classList.remove('active');
+        });
+        
+        // Activate selected tab content
+        document.getElementById('tab-' + tabId).classList.add('active');
+        
+        // Activate selected tab button
+        document.getElementById('btn-tab-' + tabId).classList.add('active');
+    }
+
+    // Read URL hash on load to open specific tab (e.g. #data-instansi -> switchTab('instansi'))
+    window.addEventListener('DOMContentLoaded', () => {
+        if(window.location.hash === '#data-instansi') {
+            switchTab('instansi');
+        }
+    });
+</script>
 
 @endsection
