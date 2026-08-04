@@ -20,6 +20,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/nprogress/0.2.0/nprogress.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css"/>
     <style>
         /* NProgress Customization */
         #nprogress .bar {
@@ -33,9 +34,6 @@
             border-top-color: #1db349 !important;
             border-left-color: #1db349 !important;
         }
-
-        /* Driver.js for Guided Tour */
-        @import url('https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css');
 
         :root {
             --font-primary: 'Montserrat', sans-serif;
