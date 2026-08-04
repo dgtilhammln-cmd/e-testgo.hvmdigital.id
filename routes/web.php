@@ -162,10 +162,11 @@ Route::middleware(['auth', 'organizer'])->prefix('organizer')->name('organizer.'
     Route::get('/settings', [App\Http\Controllers\Organizer\SettingsController::class, 'index'])->name('settings.index');
     Route::post('/settings', [App\Http\Controllers\Organizer\SettingsController::class, 'update'])->name('settings.update');
 
-    // Tutorial
+    // Tutorial & Tour
     Route::get('/tutorial', function () {
         return view('organizer.tutorial');
     })->name('tutorial');
+    Route::post('/tour/complete', [App\Http\Controllers\Organizer\SettingsController::class, 'completeTour'])->name('tour.complete');
 
     Route::resource('landing-images', Organizer\LandingImageController::class)->only(['index', 'store', 'destroy']);
 
@@ -281,6 +282,7 @@ Route::middleware(['auth', 'superadmin'])->prefix('superadmin')->name('superadmi
 
     // Organizer Management
     Route::get('organizers', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'index'])->name('organizers.index');
+    Route::post('organizers/{organizer}/reset-tour', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'resetTour'])->name('organizers.reset-tour');
     Route::get('organizers/{organizer}', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'show'])->name('organizers.show');
     Route::put('organizers/{organizer}', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'update'])->name('organizers.update');
     Route::get('events', [App\Http\Controllers\Superadmin\OrganizerManagementController::class, 'allEvents'])->name('events.all');

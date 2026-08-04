@@ -12,6 +12,15 @@
         </h1>
         <p style="color: var(--color-text-tertiary); font-size: 0.875rem; margin: 0;">Melihat statistik dan event milik penyelenggara spesifik.</p>
     </div>
+    
+    <div>
+        <form action="{{ route('superadmin.organizers.reset-tour', $organizer) }}" method="POST">
+            @csrf
+            <button type="submit" onclick="return confirm('Aktifkan ulang Guided Tour (Walkthrough) untuk organizer ini?')" style="background: #FFF; border: 1px solid var(--color-primary); border-radius: 10px; padding: 10px 16px; font-weight: 700; font-size: 13px; color: var(--color-primary); display: flex; align-items: center; gap: 8px; box-shadow: 0 2px 4px rgba(29, 179, 73, 0.1); cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='var(--color-primary)'; this.style.color='#fff';" onmouseout="this.style.background='#FFF'; this.style.color='var(--color-primary)';">
+                <i class="fas fa-play-circle"></i> Aktifkan Ulang Tour
+            </button>
+        </form>
+    </div>
 </div>
 
 {{-- MANAJEMEN AKUN — compact bar at the top --}}

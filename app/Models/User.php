@@ -16,6 +16,7 @@ class User extends Authenticatable
         'last_seen_at', 'avatar_path', 'id_card_bg_path', 'subscription_plan', 'subscription_expires_at', 'register_ip', 'last_login_ip',
         'youtube_tutorial_url', 'is_youtube_tutorial_active', 'require_participant_avatar', 'youtube_tutorial_skippable',
         'organizer_type', 'pic_name', 'pic_position', 'institution_address', 'institution_city', 'institution_province',
+        'has_completed_tour'
     ];
 
     protected $hidden = ['password', 'remember_token'];
@@ -32,6 +33,7 @@ class User extends Authenticatable
             'is_youtube_tutorial_active' => 'boolean',
             'require_participant_avatar' => 'boolean',
             'youtube_tutorial_skippable' => 'boolean',
+            'has_completed_tour' => 'boolean',
         ];
     }
 

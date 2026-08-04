@@ -33,6 +33,10 @@
             border-top-color: #1db349 !important;
             border-left-color: #1db349 !important;
         }
+
+        /* Driver.js for Guided Tour */
+        @import url('https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css');
+
         :root {
             --font-primary: 'Montserrat', sans-serif;
             --grad-start: #1db349;
@@ -397,30 +401,30 @@
                         @endif
                     </a>
                 @elseif(auth()->check() && auth()->user()->isOrganizer())
-                    <a href="{{ route('organizer.dashboard') }}" class="nav-item {{ request()->routeIs('organizer.dashboard') ? 'active' : '' }}">
+                    <a href="{{ route('organizer.dashboard') }}" id="tour-dashboard" class="nav-item {{ request()->routeIs('organizer.dashboard') ? 'active' : '' }}">
                         <i class="fas fa-home"></i> Dashboard
                     </a>
-                    <a href="{{ route('organizer.events.index') }}" class="nav-item {{ request()->routeIs('organizer.events.*') ? 'active' : '' }}">
+                    <a href="{{ route('organizer.events.index') }}" id="tour-events" class="nav-item {{ request()->routeIs('organizer.events.*') ? 'active' : '' }}">
                         <i class="fas fa-calendar-alt"></i> Event & Babak
                     </a>
-                    <a href="{{ route('organizer.statistik.index') }}" class="nav-item {{ request()->routeIs('organizer.statistik.*') ? 'active' : '' }}">
+                    <a href="{{ route('organizer.statistik.index') }}" id="tour-statistics" class="nav-item {{ request()->routeIs('organizer.statistik.*') ? 'active' : '' }}">
                         <i class="fas fa-chart-line"></i> Statistik
                     </a>
-                    <a href="{{ route('organizer.certificates.index') }}" class="nav-item {{ request()->routeIs('organizer.certificates.*') ? 'active' : '' }}">
+                    <a href="{{ route('organizer.certificates.index') }}" id="tour-certificates" class="nav-item {{ request()->routeIs('organizer.certificates.*') ? 'active' : '' }}">
                         <i class="fas fa-award"></i> E-Sertifikat / E-Raport
                     </a>
-                    <a href="{{ route('organizer.leaderboard') }}" class="nav-item {{ request()->routeIs('organizer.leaderboard') ? 'active' : '' }}">
+                    <a href="{{ route('organizer.leaderboard') }}" id="tour-leaderboard" class="nav-item {{ request()->routeIs('organizer.leaderboard') ? 'active' : '' }}">
                         <i class="fas fa-trophy"></i> Leaderboard
                     </a>
                     <div class="nav-group-title" style="font-size:11px;font-weight:800;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:1px;margin:16px 20px 8px;">Pengaturan</div>
-                    <a href="{{ route('organizer.settings.index') }}" class="nav-item {{ request()->routeIs('organizer.settings.index') ? 'active' : '' }}">
+                    <a href="{{ route('organizer.settings.index') }}" id="tour-settings" class="nav-item {{ request()->routeIs('organizer.settings.index') ? 'active' : '' }}">
                         <i class="fas fa-cog"></i> Pengaturan Akun
                     </a>
-                    <a href="{{ route('organizer.tutorial') }}" class="nav-item {{ request()->routeIs('organizer.tutorial') ? 'active' : '' }}">
+                    <a href="{{ route('organizer.tutorial') }}" id="tour-tutorial" class="nav-item {{ request()->routeIs('organizer.tutorial') ? 'active' : '' }}">
                         <i class="fas fa-book-reader"></i> Panduan Penggunaan
                     </a>
                     
-                    <a href="{{ route('organizer.upgrade') }}" class="nav-item {{ request()->routeIs('organizer.upgrade') ? 'active' : '' }}" style="margin-top:20px;background:linear-gradient(135deg,var(--color-primary),#15803d);color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;gap:8px;box-shadow:0 4px 12px rgba(22,163,74,.2);">
+                    <a href="{{ route('organizer.upgrade') }}" id="tour-billing" class="nav-item {{ request()->routeIs('organizer.upgrade') ? 'active' : '' }}" style="margin-top:20px;background:linear-gradient(135deg,var(--color-primary),#15803d);color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;gap:8px;box-shadow:0 4px 12px rgba(22,163,74,.2);">
                         <i class="fas fa-crown" style="color:#fef08a;"></i> Langganan & Tagihan
                     </a>
                     <style>
@@ -1249,6 +1253,8 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) {
     }
 }
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
 
 </body>
 </html>

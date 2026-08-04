@@ -16,6 +16,13 @@ class SettingsController extends Controller
         return view('organizer.settings.index', compact('user'));
     }
 
+    public function completeTour(Request $request)
+    {
+        $user = Auth::user();
+        $user->update(['has_completed_tour' => true]);
+        return response()->json(['success' => true]);
+    }
+
     public function update(Request $request)
     {
         $user = Auth::user();

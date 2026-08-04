@@ -87,4 +87,15 @@ class OrganizerManagementController extends Controller
 
         return redirect()->back()->with('success', 'Data Organizer dan Langganan berhasil diperbarui.');
     }
+
+    public function resetTour(User $organizer)
+    {
+        if (!$organizer->isOrganizer()) {
+            abort(404);
+        }
+
+        $organizer->update(['has_completed_tour' => false]);
+
+        return redirect()->back()->with('success', 'Guided Tour (Walkthrough) berhasil diaktifkan ulang untuk organizer ini.');
+    }
 }

@@ -253,4 +253,64 @@
             </div>
         @endif
     </div>
+
+    @if(!auth()->user()->has_completed_tour)
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (typeof window.driver !== 'undefined') {
+                const driver = window.driver.js.driver;
+                
+                const tour = driver({
+                    showProgress: true,
+                    doneBtnText: 'Selesai',
+                    nextBtnText: 'Lanjut &rarr;',
+                    prevBtnText: '&larr; Kembali',
+                    progressText: 'Langkah {{current}} dari {{total}}',
+                    allowClose: true,
+                    overlayColor: 'rgba(0, 0, 0, 0.7)',
+                    onPopoverRender: (popover, { config, state }) => {
+                        const btnGroup = popover.wrapper.querySelector('.driver-popover-navigation-btns');
+                        if (btnGroup) {
+                            const btns = btnGroup.querySelectorAll('button');
+                            btns.forEach(btn => {
+                                btn.style.backgroundColor = 'var(--color-primary)';
+                                btn.style.color = '#fff';
+                                btn.style.textShadow = 'none';
+                                btn.style.border = 'none';
+                            });
+                        }
+                    },
+                    onDestroyStarted: () => {
+                        if (!tour.hasNextStep() || confirm('Yakin ingin menghentikan Tour ini?')) {
+                            tour.destroy();
+                            // Mark as completed in backend
+                            fetch('{{ route("organizer.tour.complete") }}', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                }
+                            });
+                        }
+                    },
+                    steps: [
+                        { element: '#tour-dashboard', popover: { title: 'Dashboard', description: 'Ini adalah halaman utama Anda. Di sini Anda bisa melihat ringkasan statistik dan aktivitas ujian Anda.', side: "right", align: 'start' } },
+                        { element: '#tour-events', popover: { title: 'Event & Babak', description: 'Buat kompetisi, ujian, atau event Anda di sini. Anda juga bisa mengatur jumlah babak dan jumlah pesertanya.', side: "right", align: 'start' } },
+                        { element: '#tour-statistics', popover: { title: 'Statistik', description: 'Lihat perkembangan nilai dan performa peserta secara keseluruhan melalui grafik yang interaktif.', side: "right", align: 'start' } },
+                        { element: '#tour-certificates', popover: { title: 'E-Sertifikat', description: 'Generate sertifikat atau raport elektronik untuk para peserta kompetisi secara otomatis (sekali klik).', side: "right", align: 'start' } },
+                        { element: '#tour-leaderboard', popover: { title: 'Leaderboard', description: 'Pantau klasemen sementara dari para peserta ujian Anda.', side: "right", align: 'start' } },
+                        { element: '#tour-settings', popover: { title: 'Pengaturan Akun', description: 'Ubah profil, logo instansi, dan penyesuaian akun lainnya agar tampil lebih profesional di mata peserta.', side: "right", align: 'start' } },
+                        { element: '#tour-tutorial', popover: { title: 'Panduan Penggunaan', description: 'Jika Anda bingung, silakan buka menu ini untuk melihat video panduan lengkap langkah demi langkah.', side: "right", align: 'start' } },
+                        { element: '#tour-billing', popover: { title: 'Langganan & Tagihan', description: 'Tingkatkan paket Anda untuk mendapatkan kuota peserta yang lebih besar dan fitur pro eksklusif lainnya!', side: "right", align: 'start' } }
+                    ]
+                });
+                
+                // Mulai tour otomatis dengan sedikit jeda agar DOM sidebar siap
+                setTimeout(() => {
+                    tour.drive();
+                }, 500);
+            }
+        });
+    </script>
+    @endif
 @endsection
