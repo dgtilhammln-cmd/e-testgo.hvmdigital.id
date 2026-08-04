@@ -187,6 +187,8 @@ class ParticipantController extends Controller
         // Gunakan forceDelete agar data benar-benar terhapus (hard delete) 
         // sehingga jika di-import ulang tidak akan bentrok unique constraint.
         if ($participant->user) {
+            if ($participant->user->avatar_path) Storage::disk('public')->delete($participant->user->avatar_path);
+            if ($participant->user->id_card_bg_path) Storage::disk('public')->delete($participant->user->id_card_bg_path);
             $participant->user->forceDelete();
         }
         $participant->forceDelete();
@@ -209,7 +211,11 @@ class ParticipantController extends Controller
         // Temukan semua participant milik event ini
         $participants = Participant::where('event_id', $event->id)->get();
         foreach ($participants as $p) {
-            if ($p->user) $p->user->forceDelete();
+            if ($p->user) {
+                if ($p->user->avatar_path) Storage::disk('public')->delete($p->user->avatar_path);
+                if ($p->user->id_card_bg_path) Storage::disk('public')->delete($p->user->id_card_bg_path);
+                $p->user->forceDelete();
+            }
             $p->forceDelete();
         }
 

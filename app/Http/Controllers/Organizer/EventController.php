@@ -145,6 +145,18 @@ class EventController extends Controller
             $participants = Participant::where('event_id', $event->id)->get();
             $userIds = $participants->pluck('user_id')->filter()->unique()->toArray();
 
+            // Delete avatars and ID cards for these users
+            if (!empty($userIds)) {
+                $userFiles = User::whereIn('id', $userIds)->where('role', 'participant')
+                    ->get(['avatar_path', 'id_card_bg_path']);
+                $filesToDelete = [];
+                foreach ($userFiles as $uf) {
+                    if ($uf->avatar_path) $filesToDelete[] = $uf->avatar_path;
+                    if ($uf->id_card_bg_path) $filesToDelete[] = $uf->id_card_bg_path;
+                }
+                if (!empty($filesToDelete)) Storage::disk('public')->delete($filesToDelete);
+            }
+
             // Delete exam sessions for these participants
             $participantIds = $participants->pluck('id')->toArray();
             if (!empty($participantIds)) {
@@ -154,24 +166,33 @@ class EventController extends Controller
             // Delete rounds + questions associated with this event
             $roundIds = $event->rounds()->pluck('id')->toArray();
             if (!empty($roundIds)) {
-                // Questions inside rounds
+                // Delete question images
+                $qImages = DB::table('questions')->whereIn('round_id', $roundIds)->whereNotNull('content_image_url')->pluck('content_image_url')->toArray();
+                if (!empty($qImages)) Storage::disk('public')->delete($qImages);
+
                 DB::table('questions')->whereIn('round_id', $roundIds)->delete();
                 DB::table('participant_round')->whereIn('round_id', $roundIds)->delete();
-                // Sesi ujian dari round dihapus
                 \App\Models\ExamSession::whereIn('round_id', $roundIds)->forceDelete();
-                
-                // Gunakan query builder untuk force delete round
                 \App\Models\Round::whereIn('id', $roundIds)->forceDelete();
             }
 
             // Delete question banks and their questions
             $bankIds = $event->questionBanks()->pluck('id')->toArray();
             if (!empty($bankIds)) {
+                $qImagesBank = DB::table('questions')->whereIn('question_bank_id', $bankIds)->whereNotNull('content_image_url')->pluck('content_image_url')->toArray();
+                if (!empty($qImagesBank)) Storage::disk('public')->delete($qImagesBank);
+
                 DB::table('questions')->whereIn('question_bank_id', $bankIds)->delete();
                 \App\Models\QuestionBank::whereIn('id', $bankIds)->forceDelete();
             }
 
-            // Delete certificates
+            // Delete certificates and their files
+            $certs = \App\Models\Certificate::where('event_id', $event->id)->get();
+            $certFiles = [];
+            foreach($certs as $c) {
+                if ($c->background_image) $certFiles[] = $c->background_image;
+            }
+            if (!empty($certFiles)) Storage::disk('public')->delete($certFiles);
             \App\Models\Certificate::where('event_id', $event->id)->delete();
 
             // Delete participants (hard delete)
@@ -184,6 +205,9 @@ class EventController extends Controller
 
             // Delete Import Logs
             \App\Models\ImportLog::where('event_id', $event->id)->delete();
+
+            // Delete Event Poster
+            if ($event->poster_image) Storage::disk('public')->delete($event->poster_image);
 
             // Delete the event completely
             $event->forceDelete();

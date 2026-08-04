@@ -95,6 +95,9 @@ class QuestionBankController extends Controller
     public function destroyQuestion(Question $question)
     {
         $bank = $question->bank;
+        if ($question->content_image_url) {
+            Storage::disk('public')->delete($question->content_image_url);
+        }
         $question->forceDelete();
 
         return redirect()->route('organizer.questions.bank.show', $bank)
@@ -104,6 +107,11 @@ class QuestionBankController extends Controller
     public function destroyBank(QuestionBank $bank)
     {
         $event = $bank->event;
+        // Delete related questions images first
+        $qImages = $bank->questions()->whereNotNull('content_image_url')->pluck('content_image_url')->toArray();
+        if (!empty($qImages)) {
+            Storage::disk('public')->delete($qImages);
+        }
         // Delete related questions first
         $bank->questions()->forceDelete();
         $bank->forceDelete();
