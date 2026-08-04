@@ -29,10 +29,10 @@
         .sidebar-logo-sub{font-size:10px;color:var(--kinetic-gray);font-weight:600;}
 
         /* Exam Banner Slideshow */
-        .exam-banner-slider{position:relative;overflow:hidden;width:100%;padding:16px 20px 0;}
+        .exam-banner-slider{position:relative;overflow:hidden;width:100%;padding:20px 20px 0;}
         .exam-banner-track{display:flex;transition:transform .5s cubic-bezier(.4,0,.2,1);will-change:transform;}
-        .exam-banner-slide{min-width:100%;flex-shrink:0;padding-bottom:12px;}
-        .exam-banner-slide img{width:100% !important;display:block !important;border-radius:16px !important;aspect-ratio:16/9 !important;object-fit:cover !important;max-height:none !important;box-shadow:var(--shadow-float);}
+        .exam-banner-slide{width:100%;min-width:100%;max-width:100%;flex-shrink:0;padding-bottom:16px;}
+        .exam-banner-slide img{width:100% !important;display:block !important;border-radius:12px !important;aspect-ratio:16/9 !important;object-fit:cover !important;box-shadow:var(--shadow-float);}
         .exam-banner-dots{position:absolute;bottom:0px;left:50%;transform:translateX(-50%);display:flex;gap:5px;}
         .exam-banner-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.5);transition:.3s;cursor:pointer;}
         .exam-banner-dot.active{background:#fff;transform:scale(1.4);}
