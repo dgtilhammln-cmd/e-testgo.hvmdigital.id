@@ -61,6 +61,10 @@ class ParticipantController extends Controller
         $file = $request->file('file');
         $filename = $file->getClientOriginalName();
 
+        // Set Value Binder to String so Excel dates (like 13/10/2006) are read exactly as string 
+        // instead of converting to serial numbers like 39003.
+        \PhpOffice\PhpSpreadsheet\Cell\Cell::setValueBinder(new \PhpOffice\PhpSpreadsheet\Cell\StringValueBinder());
+
         // Parse Excel file
         $rows = [];
         try {
