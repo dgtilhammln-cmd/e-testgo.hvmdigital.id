@@ -1,19 +1,30 @@
 {
+    "id": "id.hvmdigital.etestgo",
     "name": "e-testgo CBT Platform",
     "short_name": "e-testgo",
-    "description": "Platform Computer Based Test Modern by HVM Digital",
+    "description": "Platform Computer Based Test (CBT) modern untuk sekolah dan lembaga pendidikan. Kelola ujian, peserta, dan hasil secara digital.",
     "start_url": "/app",
     "scope": "/",
     "display": "standalone",
+    "display_override": ["window-controls-overlay", "standalone", "browser"],
     "background_color": "#ffffff",
     "theme_color": "#1db349",
     "orientation": "portrait",
+    "lang": "id",
+    "dir": "ltr",
+    "categories": ["education", "productivity"],
     "icons": [
         {
             "src": "/images/512x512.png",
             "sizes": "512x512",
             "type": "image/png",
-            "purpose": "any maskable"
+            "purpose": "any"
+        },
+        {
+            "src": "/images/512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
         },
         {
             "src": "/images/512x512.png",
@@ -21,5 +32,26 @@
             "type": "image/png",
             "purpose": "any"
         }
-    ]
+    ],
+    "screenshots": [
+        {
+            "src": "/images/512x512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "form_factor": "narrow",
+            "label": "e-testgo Home"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Login Peserta",
+            "short_name": "Login",
+            "description": "Masuk ke akun peserta ujian",
+            "url": "/login",
+            "icons": [{ "src": "/images/512x512.png", "sizes": "192x192" }]
+        }
+    ],
+    "prefer_related_applications": false,
+    "related_applications": [],
+    "protocol_handlers": []
 }
