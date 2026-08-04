@@ -265,7 +265,7 @@
                     doneBtnText: 'Selesai',
                     nextBtnText: 'Lanjut &rarr;',
                     prevBtnText: '&larr; Kembali',
-                    progressText: 'Langkah {{current}} dari {{total}}',
+                    progressText: 'Langkah @{{current}} dari @{{total}}',
                     allowClose: true,
                     overlayColor: 'rgba(0, 0, 0, 0.7)',
                     onPopoverRender: (popover, { config, state }) => {

@@ -138,6 +138,19 @@
 </style>
 
 <div class="settings-container">
+    @if($errors->any())
+        <div style="background: #FEF2F2; border: 1px solid #F87171; color: #B91C1C; padding: 1rem; border-radius: 12px; margin-bottom: 1.5rem;">
+            <div style="font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <i class="fas fa-exclamation-circle"></i> Mohon periksa kembali form Anda:
+            </div>
+            <ul style="margin: 0; padding-left: 20px; font-size: 0.9rem;">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
     {{-- TABS NAVIGATION --}}
     <div class="settings-tabs">
         <button type="button" class="tab-btn active" onclick="switchTab('profil')" id="btn-tab-profil">
@@ -151,7 +164,7 @@
         </button>
     </div>
 
-    <form action="{{ route('organizer.settings.update') }}" method="POST" enctype="multipart/form-data">
+    <form action="{{ route('organizer.settings.update') }}" method="POST" enctype="multipart/form-data" novalidate>
         @csrf
 
         {{-- TAB CONTENT: PROFIL AKUN --}}
