@@ -35,6 +35,35 @@
             border-left-color: #1db349 !important;
         }
 
+        /* Driver.js for Guided Tour */
+        .driver-popover {
+            border-radius: 16px !important;
+            padding: 20px !important;
+            font-family: 'Montserrat', sans-serif !important;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+            border: none !important;
+        }
+        .driver-popover-title {
+            font-size: 1.1rem !important;
+            font-weight: 800 !important;
+            color: #1db349 !important;
+            margin-bottom: 12px !important;
+        }
+        .driver-popover-description {
+            font-size: 0.9rem !important;
+            color: #475569 !important;
+            line-height: 1.6 !important;
+        }
+        .driver-popover-footer {
+            margin-top: 16px !important;
+        }
+        .driver-popover-navigation-btns button {
+            border-radius: 8px !important;
+            padding: 6px 12px !important;
+            font-weight: 600 !important;
+            transition: 0.2s !important;
+        }
+
         :root {
             --font-primary: 'Montserrat', sans-serif;
             --grad-start: #1db349;
