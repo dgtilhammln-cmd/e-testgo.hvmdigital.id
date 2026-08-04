@@ -1,5 +1,5 @@
 {{-- Komponen Popup: Profil Organizer Belum Lengkap --}}
-@if(auth()->check() && auth()->user()->isOrganizer() && !auth()->user()->isProfileComplete())
+@if(auth()->check() && auth()->user()->isOrganizer() && !auth()->user()->isProfileComplete() && !request()->routeIs('organizer.settings.index'))
 <div id="incompleteProfilePopup" style="
     display: flex;
     position: fixed;
