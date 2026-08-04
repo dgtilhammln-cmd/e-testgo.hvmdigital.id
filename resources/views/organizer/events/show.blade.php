@@ -4,6 +4,12 @@
 @section('page-title', $event->name)
 
 @section('content')
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css"/>
+@endpush
+
 {{-- Breadcrumb --}}
 <nav style="font-size:13px;color:var(--color-text-tertiary);margin-bottom:20px;display:flex;align-items:center;gap:8px;">
     <a href="{{ route('organizer.events.index') }}" style="color:var(--color-primary);text-decoration:none;font-weight:600;">Events</a>
@@ -48,22 +54,22 @@
             @endif
         </p>
         <div class="show-actions">
-            <a href="{{ route('organizer.events.edit', $event) }}" class="btn btn-sm" style="background:#fff;color:var(--grad-start);font-weight:700;">
+            <a href="{{ route('organizer.events.edit', $event) }}" id="tour-event-edit" class="btn btn-sm" style="background:#fff;color:var(--grad-start);font-weight:700;">
                 <i class="fas fa-pencil"></i> Edit
             </a>
-            <a href="{{ route('organizer.participants.index', $event) }}" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);">
+            <a href="{{ route('organizer.participants.index', $event) }}" id="tour-event-peserta" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);">
                 <i class="fas fa-users"></i> Peserta
             </a>
             @if($event->isPointSystem())
-            <a href="{{ route('organizer.events.leaderboard', $event) }}" class="btn btn-sm" style="background:var(--color-warning);color:#fff;font-weight:700;">
+            <a href="{{ route('organizer.events.leaderboard', $event) }}" id="tour-event-leaderboard" class="btn btn-sm" style="background:var(--color-warning);color:#fff;font-weight:700;">
                 <i class="fas fa-trophy"></i> Leaderboard
             </a>
             @endif
-            <a href="{{ route('organizer.questions.index', $event) }}" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);">
+            <a href="{{ route('organizer.questions.index', $event) }}" id="tour-event-soal" class="btn btn-sm" style="background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);backdrop-filter:blur(8px);">
                 <i class="fas fa-list-ul"></i> Soal
             </a>
             @if($event->isQualificationSystem())
-            <a href="{{ route('organizer.events.bracket', $event) }}" class="btn btn-sm" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;font-weight:700;">
+            <a href="{{ route('organizer.events.bracket', $event) }}" id="tour-event-bagan" class="btn btn-sm" style="background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;font-weight:700;">
                 <i class="fas fa-sitemap"></i> Bagan
             </a>
             @endif
@@ -139,7 +145,7 @@
             </div>
             <h3 class="card-title" style="font-size:15px;">Babak Ujian</h3>
         </div>
-        <button class="btn btn-primary btn-sm" onclick="document.getElementById('modal-round').style.display='flex'" style="font-size:12px;padding:7px 14px;">
+        <button id="tour-event-tambah-babak" class="btn btn-primary btn-sm" onclick="document.getElementById('modal-round').style.display='flex'" style="font-size:12px;padding:7px 14px;">
             <i class="fas fa-plus"></i> Tambah
         </button>
     </div>
@@ -436,6 +442,38 @@
 <script>
 document.getElementById('modal-round').addEventListener('click', function(e) {
     if (e.target === this) this.style.display = 'none';
+});
+
+// Event Detail Guided Tour
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof window.driver !== 'undefined') {
+        const hasCompletedEventTour = localStorage.getItem('event_detail_tour_completed');
+        
+        if (!hasCompletedEventTour) {
+            const driver = window.driver.js.driver;
+            const tour = driver({
+                showProgress: true,
+                doneBtnText: 'Selesai',
+                nextBtnText: 'Lanjut &rarr;',
+                prevBtnText: '&larr; Kembali',
+                progressText: 'Langkah @{{current}} dari @{{total}}',
+                allowClose: true,
+                overlayColor: 'rgba(0, 0, 0, 0.7)',
+                onDestroyStarted: () => {
+                    tour.destroy();
+                    localStorage.setItem('event_detail_tour_completed', 'true');
+                },
+                steps: [
+                    { element: '#tour-event-peserta', popover: { title: 'Daftar Peserta', description: 'Tambahkan atau import data peserta yang berhak mengikuti event ini melalui menu ini.', side: "bottom", align: 'start' } },
+                    { element: '#tour-event-soal', popover: { title: 'Kelola Soal Ujian', description: 'Buat paket soal baru atau import bank soal yang sudah ada untuk digunakan pada ujian.', side: "bottom", align: 'start' } },
+                    { element: '#tour-event-tambah-babak', popover: { title: 'Tambah Babak Ujian', description: 'Event ini butuh babak penyisihan atau final? Tambahkan babaknya di sini beserta jadwal dan durasinya.', side: "left", align: 'start' } }
+                ]
+            });
+
+            // Start Tour
+            setTimeout(() => { tour.drive(); }, 800);
+        }
+    }
 });
 </script>
 @endsection

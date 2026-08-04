@@ -67,15 +67,20 @@
             display: flex !important;
             align-items: center !important;
             justify-content: space-between !important;
+            flex-wrap: nowrap !important;
+            gap: 12px !important;
         }
         div.driver-popover-progress-text {
             font-size: 0.8rem !important;
             color: #94a3b8 !important;
             font-weight: 600 !important;
+            white-space: nowrap !important;
         }
         .driver-popover-navigation-btns {
             display: flex !important;
-            gap: 10px !important;
+            gap: 8px !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
         }
         .driver-popover-prev-btn {
             background: #f1f5f9 !important;
@@ -83,9 +88,10 @@
             border: none !important;
             text-shadow: none !important;
             border-radius: 8px !important;
-            padding: 8px 16px !important;
+            padding: 6px 12px !important;
             font-weight: 700 !important;
             font-size: 0.85rem !important;
+            white-space: nowrap !important;
         }
         .driver-popover-next-btn,
         .driver-popover-done-btn {
@@ -94,9 +100,10 @@
             border: none !important;
             text-shadow: none !important;
             border-radius: 8px !important;
-            padding: 8px 16px !important;
+            padding: 6px 12px !important;
             font-weight: 700 !important;
             font-size: 0.85rem !important;
+            white-space: nowrap !important;
         }
         button.driver-popover-close-btn {
             top: 15px !important;
