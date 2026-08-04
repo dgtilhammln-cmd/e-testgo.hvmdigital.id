@@ -37,11 +37,11 @@
         .exam-banner-dot{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.5);transition:.3s;cursor:pointer;}
         .exam-banner-dot.active{background:#fff;transform:scale(1.4);}
         
-        .timer-box{padding:12px 20px;text-align:center;border-bottom:1px solid rgba(0,0,0,0.05);background:var(--kinetic-light);}
-        .timer{font-size:32px;font-weight:900;color:var(--kinetic-blue);font-family:monospace;letter-spacing:-1px;line-height:1.2;}
+        .timer-box{padding:16px 20px;display:flex;flex-direction:column;align-items:center;border-bottom:1px solid rgba(0,0,0,0.05);background:transparent;}
+        .timer-label{font-size:10px;color:var(--kinetic-gray);font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;background:#f1f5f9;padding:4px 10px;border-radius:100px;}
+        .timer{font-size:28px;font-weight:800;color:var(--kinetic-dark);font-family:'Manrope',sans-serif;letter-spacing:-1px;line-height:1;}
         .timer.danger{color:#dc2626;animation:pulse 1s infinite;}
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
-        .timer-label{font-size:10px;color:var(--kinetic-gray);font-weight:800;text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
         
         .question-nav{flex:1;overflow-y:auto;padding:16px;}
         .question-nav-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
@@ -137,8 +137,8 @@
             </div>
             @endif
             <div class="timer-box">
-                <div class="timer" id="timer">--:--</div>
                 <div class="timer-label">Sisa Waktu</div>
+                <div class="timer" id="timer">--:--</div>
             </div>
             <div class="question-nav">
                 <div class="question-nav-grid">
