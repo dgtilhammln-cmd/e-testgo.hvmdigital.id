@@ -105,6 +105,10 @@ Route::get('/app', function() {
     return view('auth.pwa-launcher');
 })->name('pwa.launcher');
 
+Route::get('/app/download', function() {
+    return view('app-download');
+})->name('app.download');
+
 Route::get('/sitemap.xml', function() {
     return response()->view('sitemap')->header('Content-Type', 'text/xml');
 });
