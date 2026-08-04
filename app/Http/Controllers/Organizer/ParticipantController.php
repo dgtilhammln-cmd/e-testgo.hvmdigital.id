@@ -61,14 +61,30 @@ class ParticipantController extends Controller
         $file = $request->file('file');
         $filename = $file->getClientOriginalName();
 
-        // Set Value Binder to String so Excel dates (like 13/10/2006) are read exactly as string 
-        // instead of converting to serial numbers like 39003.
-        \PhpOffice\PhpSpreadsheet\Cell\Cell::setValueBinder(new \PhpOffice\PhpSpreadsheet\Cell\StringValueBinder());
+        // Gunakan Custom Value Binder untuk secara spesifik mendeteksi sel berformat Tanggal (Date) di Excel.
+        // Jika sel tersebut formatnya Tanggal, kita convert ke d/m/Y, tapi jika formatnya Angka biasa (seperti password numerik murni), kita biarkan.
+        $importConfig = new class implements \Maatwebsite\Excel\Concerns\ToArray, \Maatwebsite\Excel\Concerns\WithCustomValueBinder {
+            public function array(array $array) {}
+            public function bindValue(\PhpOffice\PhpSpreadsheet\Cell\Cell $cell, $value) {
+                if (is_numeric($value)) {
+                    if (\PhpOffice\PhpSpreadsheet\Shared\Date::isDateTime($cell)) {
+                        try {
+                            $cell->setValueExplicit(
+                                \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value)->format('d/m/Y'),
+                                \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING
+                            );
+                            return true;
+                        } catch (\Exception $e) {}
+                    }
+                }
+                return (new \PhpOffice\PhpSpreadsheet\Cell\DefaultValueBinder)->bindValue($cell, $value);
+            }
+        };
 
         // Parse Excel file
         $rows = [];
         try {
-            $data = Excel::toArray(null, $file);
+            $data = Excel::toArray($importConfig, $file);
             $sheet = $data[0] ?? [];
 
             if (count($sheet) < 2) {
