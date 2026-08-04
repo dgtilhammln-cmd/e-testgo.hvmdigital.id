@@ -62,21 +62,14 @@ class ImportService
                         $existingUser->restore();
                     }
 
-                    $existingParticipant = Participant::withTrashed()
-                        ->where('event_id', $event->id)
+                    $existingParticipant = Participant::where('event_id', $event->id)
                         ->where('user_id', $existingUser->id)
                         ->first();
 
                     if ($existingParticipant) {
-                        if ($existingParticipant->trashed()) {
-                            // Jika pesertanya adalah data ghost (sudah terhapus), bersihkan secara paksa
-                            // sehingga kita bisa membuatnya kembali dari awal dengan bersih
-                            $existingParticipant->forceDelete();
-                        } else {
-                            $errors[] = ['row' => $rowNum, 'message' => "ID Peserta '{$participantId}' sudah terdaftar di event ini"];
-                            $failedCount++;
-                            continue;
-                        }
+                        $errors[] = ['row' => $rowNum, 'message' => "ID Peserta '{$participantId}' sudah terdaftar di event ini"];
+                        $failedCount++;
+                        continue;
                     }
                 }
 
