@@ -44,8 +44,8 @@
         @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
         
         .question-nav{flex:1;overflow-y:auto;padding:16px;}
-        .question-nav-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;}
-        .q-btn{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--kinetic-light);border:2px solid transparent;border-radius:10px;color:var(--kinetic-gray);font-size:13px;font-weight:800;cursor:pointer;transition:.3s;}
+        .question-nav-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;}
+        .q-btn{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--kinetic-light);border:2px solid transparent;border-radius:6px;color:var(--kinetic-gray);font-size:11px;font-weight:800;cursor:pointer;transition:.3s;}
         .q-btn:hover{background:var(--kinetic-white);border-color:#1db349;color:#1db349;transform:scale(1.05);}
         .q-btn.active{background:#fff;color:var(--kinetic-dark);border-color:var(--kinetic-dark);transform:scale(1.05);}
         .q-btn.answered{background:linear-gradient(135deg, #1db349, #a5cf36);color:var(--kinetic-white);border:none;}
