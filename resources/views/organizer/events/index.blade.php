@@ -10,7 +10,7 @@
         <h1 style="font-size:26px;font-weight:900;color:var(--color-text-primary);letter-spacing:-.5px;margin-bottom:4px;">Semua Event</h1>
         <p style="font-size:13px;color:var(--color-text-tertiary);">Kelola seluruh kompetisi dan olimpiade Anda</p>
     </div>
-    <a href="{{ route('organizer.events.create') }}" class="btn btn-primary" style="padding:10px 16px;font-size:13px;font-weight:700;border-radius:12px;white-space:nowrap;">
+    <a href="{{ route('organizer.events.create') }}" id="tour-index-create-event" class="btn btn-primary" style="padding:10px 16px;font-size:13px;font-weight:700;border-radius:12px;white-space:nowrap;">
         <i class="fas fa-plus"></i> Buat Event Baru
     </a>
 </div>
@@ -53,7 +53,7 @@
             $statusBg    = ['draft'=>'rgba(255,255,255,.92)','published'=>'rgba(219,234,254,.92)','ongoing'=>'rgba(220,252,231,.92)','completed'=>'rgba(209,250,229,.92)','cancelled'=>'rgba(254,226,226,.92)'];
         @endphp
 
-        <div class="event-card" data-name="{{ strtolower($event->name) }}" data-status="{{ $event->status }}" style="border-radius:20px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.1);transition:.25s;cursor:pointer;position:relative;"
+        <div id="{{ $loop->first ? 'tour-index-event-card' : 'event-card-'.$event->id }}" class="event-card" data-name="{{ strtolower($event->name) }}" data-status="{{ $event->status }}" style="border-radius:20px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.1);transition:.25s;cursor:pointer;position:relative;"
              onclick="window.location='{{ route('organizer.events.show', $event) }}'"
              onmouseover="this.style.transform='translateY(-5px)';this.style.boxShadow='0 16px 40px rgba(0,0,0,.18)'"
              onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(0,0,0,.1)'">
@@ -214,6 +214,48 @@ document.addEventListener('DOMContentLoaded', function() {
     if (searchInput) searchInput.addEventListener('input', filterEvents);
     if (statusFilter) statusFilter.addEventListener('change', filterEvents);
 });
+
+// Event Index Guided Tour
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof window.driver !== 'undefined') {
+        const hasCompletedIndexTour = localStorage.getItem('event_index_tour_completed');
+        
+        if (!hasCompletedIndexTour) {
+            const driver = window.driver.js.driver;
+            
+            let tourSteps = [
+                { element: '#tour-index-create-event', popover: { title: 'Buat Event Baru', description: 'Klik tombol ini untuk mulai membuat event pertama Anda. Semua pengaturan bisa diubah nanti.', side: "bottom", align: 'start' } }
+            ];
+            
+            if (document.getElementById('tour-index-event-card')) {
+                tourSteps.push({ element: '#tour-index-event-card', popover: { title: 'Detail Event', description: 'Klik pada kartu event ini untuk masuk ke dalam Halaman Detail Event. Di sana Anda bisa menambahkan soal dan peserta.', side: "top", align: 'start' } });
+            }
+
+            const tour = driver({
+                showProgress: true,
+                doneBtnText: 'Selesai',
+                nextBtnText: 'Lanjut &rarr;',
+                prevBtnText: '&larr; Kembali',
+                progressText: 'Langkah @{{current}} dari @{{total}}',
+                allowClose: true,
+                overlayColor: 'rgba(0, 0, 0, 0.7)',
+                onDestroyStarted: () => {
+                    tour.destroy();
+                    localStorage.setItem('event_index_tour_completed', 'true');
+                },
+                steps: tourSteps
+            });
+
+            // Start Tour
+            setTimeout(() => { tour.drive(); }, 600);
+        }
+    }
+});
 </script>
+
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.css"/>
+@endpush
 @endsection
 
