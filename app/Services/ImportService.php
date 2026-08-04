@@ -53,18 +53,30 @@ class ImportService
                     continue;
                 }
 
-                // Cek duplikat participant_id di event ini
-                $existingUser = User::where('participant_id', $participantId)->first();
+                // Cek duplikat participant_id di event ini, sertakan juga data yang ter-soft delete (ghost data)
+                $existingUser = User::withTrashed()->where('participant_id', $participantId)->first();
 
                 if ($existingUser) {
-                    $existingParticipant = Participant::where('event_id', $event->id)
+                    // Jika user pernah ada tapi terhapus, kita restore agar tidak bentrok constraint unik
+                    if ($existingUser->trashed()) {
+                        $existingUser->restore();
+                    }
+
+                    $existingParticipant = Participant::withTrashed()
+                        ->where('event_id', $event->id)
                         ->where('user_id', $existingUser->id)
                         ->first();
 
                     if ($existingParticipant) {
-                        $errors[] = ['row' => $rowNum, 'message' => "ID Peserta '{$participantId}' sudah terdaftar di event ini"];
-                        $failedCount++;
-                        continue;
+                        if ($existingParticipant->trashed()) {
+                            // Jika pesertanya adalah data ghost (sudah terhapus), bersihkan secara paksa
+                            // sehingga kita bisa membuatnya kembali dari awal dengan bersih
+                            $existingParticipant->forceDelete();
+                        } else {
+                            $errors[] = ['row' => $rowNum, 'message' => "ID Peserta '{$participantId}' sudah terdaftar di event ini"];
+                            $failedCount++;
+                            continue;
+                        }
                     }
                 }
 
