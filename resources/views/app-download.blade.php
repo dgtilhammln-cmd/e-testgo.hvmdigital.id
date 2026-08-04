@@ -269,19 +269,56 @@
             </div>
         </div>
 
-        <a href="/downloads/e-testgo.apk" class="btn-download" id="downloadBtn" onclick="onDownloadClick()">
-            <div class="icon-wrap">
-                <i class="fas fa-download"></i>
+        <!-- ANDROID: Download APK -->
+        <div id="android-section">
+            <a href="/downloads/e-testgo.apk" class="btn-download" id="downloadBtn" onclick="onDownloadClick()">
+                <div class="icon-wrap">
+                    <i class="fab fa-android"></i>
+                </div>
+                <div class="btn-text">
+                    <small>Unduh Sekarang • GRATIS</small>
+                    <span>Download APK Android</span>
+                </div>
+            </a>
+            <div class="download-progress" id="downloadProgress">
+                <i class="fas fa-circle-notch fa-spin"></i>
+                Memulai unduhan...
             </div>
-            <div class="btn-text">
-                <small>Unduh Sekarang • GRATIS</small>
-                <span>Download APK</span>
-            </div>
-        </a>
+        </div>
 
-        <div class="download-progress" id="downloadProgress">
-            <i class="fas fa-circle-notch fa-spin"></i>
-            Memulai unduhan...
+        <!-- iOS: PWA Guide -->
+        <div id="ios-section" style="display:none;">
+            <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:2px solid #86efac;border-radius:20px;padding:24px;text-align:left;margin-bottom:12px;">
+                <div style="font-size:13px;font-weight:800;color:#166534;margin-bottom:16px;text-align:center;">
+                    <i class="fab fa-apple" style="margin-right:6px;font-size:16px;"></i>
+                    Install di iPhone / iPad (Gratis, Tanpa App Store)
+                </div>
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="width:32px;height:32px;background:linear-gradient(135deg,#1db349,#a5cf36);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:14px;flex-shrink:0;">1</div>
+                        <div style="font-size:13px;color:#374151;font-weight:600;">Buka <strong>https://e-testgo.hvmdigital.id/app</strong> di Safari</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="width:32px;height:32px;background:linear-gradient(135deg,#1db349,#a5cf36);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:14px;flex-shrink:0;">2</div>
+                        <div style="font-size:13px;color:#374151;font-weight:600;">Ketuk ikon <i class="fas fa-share-alt" style="color:#1d74f5;"></i> <strong>Share</strong> (bawah layar)</div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="width:32px;height:32px;background:linear-gradient(135deg,#1db349,#a5cf36);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:14px;flex-shrink:0;">3</div>
+                        <div style="font-size:13px;color:#374151;font-weight:600;">Pilih <strong>"Add to Home Screen"</strong> → Ketuk <strong>Add</strong></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:12px;">
+                        <div style="width:32px;height:32px;background:linear-gradient(135deg,#1db349,#a5cf36);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:14px;flex-shrink:0;">4</div>
+                        <div style="font-size:13px;color:#374151;font-weight:600;">Ikon <strong>e-testgo</strong> muncul di layar utama HP Anda! ✅</div>
+                    </div>
+                </div>
+            </div>
+            <a href="/app" class="btn-download" style="background:linear-gradient(135deg,#1d74f5,#6366f1);">
+                <div class="icon-wrap"><i class="fas fa-external-link-alt"></i></div>
+                <div class="btn-text">
+                    <small>Buka di Safari untuk install</small>
+                    <span>Buka e-testgo</span>
+                </div>
+            </a>
         </div>
 
         <div class="features">
@@ -316,6 +353,17 @@
     </div>
 
     <script>
+        // OS Detection
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        const isMac = /Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 0; // iPad in desktop mode
+        if (isIOS || isMac) {
+            document.getElementById('android-section').style.display = 'none';
+            document.getElementById('ios-section').style.display = 'block';
+            // Update stats
+            document.querySelector('.stat-item:first-child .stat-value').textContent = 'PWA';
+            document.querySelector('.stat-item:first-child .stat-label').textContent = 'Format iOS';
+        }
+
         function onDownloadClick() {
             const progress = document.getElementById('downloadProgress');
             progress.classList.add('show');
