@@ -151,13 +151,13 @@
         {{-- App Info & Stats Column --}}
         <div class="dashboard-stats-col">
             {{-- App Info Card (compact) --}}
-            <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 14px 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); position: relative; overflow: hidden;">
+            <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 14px 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.02); position: relative; overflow: hidden; display: flex; flex-direction: column; flex: 1;">
                 <div style="position: absolute; top: 0; right: 0; width: 50px; height: 50px; background: linear-gradient(135deg, var(--color-primary), var(--grad-end)); opacity: 0.05; border-radius: 0 0 0 100%;"></div>
                 <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
                     <span style="font-size:10px;font-weight:800;color:var(--color-primary);text-transform:uppercase;letter-spacing:0.5px;"><i class="fas fa-bullhorn" style="margin-right:3px;"></i> Update Terbaru</span>
                     <span style="font-size:11px;font-weight:700;background:linear-gradient(135deg,var(--color-primary),var(--grad-end));color:#fff;padding:2px 8px;border-radius:20px;">{{ \App\Models\WebSetting::get('app_version', 'v1.0.0') }}</span>
                 </div>
-                <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;white-space:pre-wrap;max-height:48px;overflow-y:auto;padding-right:4px;" class="custom-scroll">{{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
+                <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;white-space:pre-wrap;overflow-y:auto;padding-right:4px;flex:1;" class="custom-scroll">{{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
             </div>
 
             {{-- Participant Quick Stats --}}
