@@ -20,44 +20,45 @@
         $expiresText = $expires ? $expires->format('d M Y') : 'Selamanya';
     @endphp
 
-    {{-- Top Section: Greeting & App Info (compact single card) --}}
-    <div style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 14px 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); margin-bottom: 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
-        {{-- Avatar + Greeting --}}
-        <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:200px;">
+    {{-- Top Section: Greeting & App Info --}}
+    <div class="dash-top-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
+
+        {{-- LEFT: Greeting --}}
+        <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:16px;padding:14px 16px;box-shadow:0 4px 12px rgba(0,0,0,0.04);display:flex;align-items:center;gap:12px;">
             @if($user->getAvatarUrl())
-                <img src="{{ $user->getAvatarUrl() }}" alt="Profile"
-                    style="width:44px;height:44px;border-radius:50%;object-fit:cover;box-shadow:0 4px 10px rgba(29,179,73,0.25);border:2px solid #fff;flex-shrink:0;">
+                <img src="{{ $user->getAvatarUrl() }}" alt="Profile" style="width:42px;height:42px;border-radius:50%;object-fit:cover;box-shadow:0 4px 10px rgba(29,179,73,0.25);border:2px solid #fff;flex-shrink:0;">
             @else
-                <div style="width:44px;height:44px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:bold;box-shadow:0 4px 10px rgba(29,179,73,0.25);">
+                <div style="width:42px;height:42px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:bold;">
                     {{ strtoupper(substr($user->name, 0, 1)) }}
                 </div>
             @endif
-            <div>
-                <div style="font-size:15px;font-weight:800;color:var(--color-text-primary);line-height:1.2;">{{ $greeting }}, {{ explode(' ', $user->name)[0] }}!</div>
-                <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:2px;">
-                    <i class="fas fa-id-badge" style="color:var(--color-primary);margin-right:3px;"></i> {{ ucfirst($user->subscription_plan) }}
+            <div style="min-width:0;">
+                <div style="font-size:14px;font-weight:800;color:var(--color-text-primary);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ $greeting }}, {{ explode(' ', $user->name)[0] }}!</div>
+                <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    <i class="fas fa-id-badge" style="color:var(--color-primary);"></i> {{ ucfirst($user->subscription_plan) }}
                     &nbsp;·&nbsp;
-                    <i class="fas fa-clock" style="color:var(--color-primary);margin-right:3px;"></i> s.d {{ $expiresText }}
+                    <i class="fas fa-clock" style="color:var(--color-primary);"></i> s.d {{ $expiresText }}
                 </div>
             </div>
         </div>
 
-        {{-- Divider --}}
-        <div style="width:1px;height:40px;background:var(--color-border);flex-shrink:0;display:none;" class="info-divider"></div>
-
-        {{-- Changelog --}}
-        <div style="flex:2;min-width:200px;position:relative;">
-            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
-                <span style="font-size:10px;font-weight:800;color:var(--color-primary);text-transform:uppercase;letter-spacing:0.5px;"><i class="fas fa-bullhorn" style="margin-right:3px;"></i> Update Terbaru</span>
-                <span style="font-size:11px;font-weight:700;background:linear-gradient(135deg,var(--color-primary),var(--grad-end));color:#fff;padding:2px 8px;border-radius:20px;">{{ \App\Models\WebSetting::get('app_version', 'v1.0.0') }}</span>
+        {{-- RIGHT: Changelog --}}
+        <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:16px;padding:14px 16px;box-shadow:0 4px 12px rgba(0,0,0,0.04);overflow:hidden;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+                <i class="fas fa-bullhorn" style="color:var(--color-primary);font-size:12px;flex-shrink:0;"></i>
+                <span style="font-size:10px;font-weight:800;color:var(--color-primary);text-transform:uppercase;letter-spacing:0.5px;white-space:nowrap;">Update Terbaru</span>
+                <span style="font-size:10px;font-weight:700;background:linear-gradient(135deg,var(--color-primary),var(--grad-end));color:#fff;padding:2px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0;">{{ \App\Models\WebSetting::get('app_version', 'v1.0.0') }}</span>
             </div>
-            <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.5;white-space:pre-wrap;max-height:44px;overflow:hidden;text-overflow:ellipsis;">{{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">{{ \App\Models\WebSetting::get('app_changelog', 'Belum ada info update terbaru.') }}</div>
         </div>
-
-        <style>
-            @media(min-width: 640px) { .info-divider { display:block !important; } }
-        </style>
     </div>
+
+    <style>
+        @media(max-width: 600px) {
+            .dash-top-grid { grid-template-columns: 1fr !important; }
+        }
+    </style>
+
 
     <style>
         .dashboard-top-layout {
