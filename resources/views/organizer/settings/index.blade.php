@@ -54,25 +54,26 @@
 
 <style>
     .settings-tabs {
-        background: #1e1e20;
-        border-radius: 14px;
+        background: #f1f5f9; /* Light gray background */
+        border-radius: 12px;
         padding: 6px;
         display: flex;
-        gap: 4px;
+        gap: 6px;
         overflow-x: auto;
         margin-bottom: 1.5rem;
         -webkit-overflow-scrolling: touch;
-        scrollbar-width: none; /* Firefox */
+        scrollbar-width: none;
+        border: 1px solid #e2e8f0;
     }
     .settings-tabs::-webkit-scrollbar {
-        display: none; /* Chrome, Safari */
+        display: none;
     }
     .tab-btn {
         background: transparent;
         border: none;
-        color: #9ca3af;
+        color: #64748b;
         padding: 10px 20px;
-        border-radius: 10px;
+        border-radius: 8px;
         font-weight: 700;
         font-size: 0.875rem;
         cursor: pointer;
@@ -81,15 +82,16 @@
         gap: 8px;
         transition: all 0.2s ease;
         white-space: nowrap;
+        font-family: inherit;
     }
     .tab-btn:hover {
-        color: #e5e7eb;
-        background: rgba(255,255,255,0.05);
+        color: #0f172a;
+        background: rgba(0,0,0,0.03);
     }
     .tab-btn.active {
-        background: #2a2b2f;
-        color: #a3e635; /* Neon green/yellow accent */
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        background: #ffffff;
+        color: var(--color-primary); /* Green accent */
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     }
     .tab-btn i {
         font-size: 1.1rem;
@@ -108,15 +110,14 @@
         to { opacity: 1; transform: translateY(0); }
     }
     
-    /* Enhance card inside tab for better proportionality */
+    /* Full width card */
     .tab-card {
         background: #fff;
         border-radius: 16px;
         padding: 2rem;
         box-shadow: 0 4px 24px rgba(0,0,0,0.04);
         border: 1px solid var(--color-border);
-        max-width: 800px;
-        margin: 0 auto;
+        width: 100%; /* Full width */
     }
     .tab-card h3 {
         font-size: 1.25rem;
@@ -127,6 +128,7 @@
         display: flex;
         align-items: center;
         color: var(--color-text);
+        font-family: inherit;
     }
     .tab-card h3 i {
         color: var(--color-primary);
@@ -323,7 +325,7 @@
         </div>
 
         {{-- GLOBAL SUBMIT BUTTON --}}
-        <div style="margin-top: 2rem; max-width: 800px; margin-left: auto; margin-right: auto;">
+        <div style="margin-top: 2rem; width: 100%;">
             <button type="submit" class="btn btn-primary" style="width: 100%; padding: 1rem; font-size: 1.1rem; border-radius: 14px; box-shadow: 0 8px 24px rgba(29, 179, 73, 0.25);">
                 <i class="fas fa-save" style="margin-right: 0.5rem;"></i> Simpan Semua Pengaturan
             </button>
