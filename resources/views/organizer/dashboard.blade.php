@@ -326,18 +326,6 @@
                         progressText: 'Langkah @{{current}} dari @{{total}}',
                         allowClose: true,
                         overlayColor: 'rgba(0, 0, 0, 0.7)',
-                        onPopoverRender: (popover, { config, state }) => {
-                            const btnGroup = popover.wrapper.querySelector('.driver-popover-navigation-btns');
-                            if (btnGroup) {
-                                const btns = btnGroup.querySelectorAll('button');
-                                btns.forEach(btn => {
-                                    btn.style.backgroundColor = 'var(--color-primary)';
-                                    btn.style.color = '#fff';
-                                    btn.style.textShadow = 'none';
-                                    btn.style.border = 'none';
-                                });
-                            }
-                        },
                         onDestroyStarted: () => {
                             if (!tour.hasNextStep() || confirm('Yakin ingin menghentikan Tour ini?')) {
                                 tour.destroy();
@@ -352,15 +340,15 @@
                             }
                         },
                         steps: [
-                            { element: '#tour-dashboard', popover: { title: '<i class="fas fa-home"></i> Dashboard', description: 'Selamat Datang! Ini adalah pusat komando Anda. Di sini Anda bisa melihat ringkasan statistik dan jumlah event yang sedang aktif.', side: "right", align: 'start' } },
-                            { element: '#tour-events', popover: { title: '<i class="fas fa-calendar-alt"></i> Event & Babak', description: 'Menu paling penting! Di sinilah Anda membuat event/kompetisi, mengatur sistem Babak (Penyisihan, Final), dan jadwal pendaftaran.', side: "right", align: 'start' } },
-                            { element: '#tour-create-event', popover: { title: '<i class="fas fa-plus"></i> Tombol Buat Event', description: 'Klik tombol ini untuk mulai membuat event pertama Anda. Setelah membuat event, Anda akan bisa mengatur Soal dan Pesertanya secara detail di dalam menu event.', side: "bottom", align: 'start' } },
-                            { element: '#tour-statistics', popover: { title: '<i class="fas fa-chart-line"></i> Statistik', description: 'Lacak skor, persebaran nilai, dan performa setiap peserta menggunakan grafik interaktif yang mudah dibaca.', side: "right", align: 'start' } },
-                            { element: '#tour-certificates', popover: { title: '<i class="fas fa-award"></i> E-Sertifikat', description: 'Import desain E-Sertifikat Anda, tentukan posisi nama otomatis, dan bagikan e-sertifikat kepada ribuan peserta hanya dalam 1 klik!', side: "right", align: 'start' } },
-                            { element: '#tour-leaderboard', popover: { title: '<i class="fas fa-trophy"></i> Leaderboard', description: 'Pantau klasemen sementara dari seluruh peserta secara real-time saat ujian sedang berlangsung.', side: "right", align: 'start' } },
-                            { element: '#tour-settings', popover: { title: '<i class="fas fa-cog"></i> Pengaturan Akun', description: 'Ubah Logo, Nama Lembaga, dan informasi profil agar halaman event Anda terlihat profesional di mata peserta.', side: "right", align: 'start' } },
-                            { element: '#tour-tutorial', popover: { title: '<i class="fas fa-book-reader"></i> Panduan Penggunaan', description: 'Jika Anda butuh bantuan, menu ini berisi video dan teks panduan lengkap cara penggunaan sistem.', side: "right", align: 'start' } },
-                            { element: '#tour-billing', popover: { title: '<i class="fas fa-crown" style="color: #fef08a;"></i> Langganan & Tagihan', description: 'Cek sisa kuota peserta Anda di sini. Upgrade paket (PRO/VIP) kapan saja untuk membuka kuota tak terbatas dan fitur premium lainnya!', side: "right", align: 'start' } }
+                            { element: '#tour-dashboard', popover: { title: 'Dashboard', description: 'Selamat Datang! Ini adalah pusat komando Anda. Di sini Anda bisa melihat ringkasan statistik dan jumlah event yang sedang aktif.', side: "right", align: 'start' } },
+                            { element: '#tour-events', popover: { title: 'Event & Babak', description: 'Menu paling penting! Di sinilah Anda membuat event/kompetisi, mengatur sistem Babak (Penyisihan, Final), dan jadwal pendaftaran.', side: "right", align: 'start' } },
+                            { element: '#tour-create-event', popover: { title: 'Buat Event Baru', description: 'Klik tombol ini untuk mulai membuat event pertama Anda. Setelah membuat event, Anda akan bisa mengatur Soal dan Pesertanya secara detail di dalam menu event.', side: "bottom", align: 'start' } },
+                            { element: '#tour-statistics', popover: { title: 'Statistik', description: 'Lacak skor, persebaran nilai, dan performa setiap peserta menggunakan grafik interaktif yang mudah dibaca.', side: "right", align: 'start' } },
+                            { element: '#tour-certificates', popover: { title: 'E-Sertifikat', description: 'Import desain E-Sertifikat Anda, tentukan posisi nama otomatis, dan bagikan e-sertifikat kepada ribuan peserta hanya dalam 1 klik!', side: "right", align: 'start' } },
+                            { element: '#tour-leaderboard', popover: { title: 'Leaderboard', description: 'Pantau klasemen sementara dari seluruh peserta secara real-time saat ujian sedang berlangsung.', side: "right", align: 'start' } },
+                            { element: '#tour-settings', popover: { title: 'Pengaturan Akun', description: 'Ubah Logo, Nama Lembaga, dan informasi profil agar halaman event Anda terlihat profesional di mata peserta.', side: "right", align: 'start' } },
+                            { element: '#tour-tutorial', popover: { title: 'Panduan Penggunaan', description: 'Jika Anda butuh bantuan, menu ini berisi video dan teks panduan lengkap cara penggunaan sistem.', side: "right", align: 'start' } },
+                            { element: '#tour-billing', popover: { title: 'Langganan & Tagihan', description: 'Cek sisa kuota peserta Anda di sini. Upgrade paket (PRO/VIP) kapan saja untuk membuka kuota tak terbatas dan fitur premium lainnya!', side: "right", align: 'start' } }
                         ]
                     });
 

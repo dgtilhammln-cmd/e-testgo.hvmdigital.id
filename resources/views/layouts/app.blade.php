@@ -36,32 +36,72 @@
         }
 
         /* Driver.js for Guided Tour */
-        .driver-popover {
+        div.driver-popover {
             border-radius: 16px !important;
-            padding: 20px !important;
+            padding: 24px !important;
             font-family: 'Montserrat', sans-serif !important;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.15) !important;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15) !important;
             border: none !important;
+            background: #ffffff !important;
         }
-        .driver-popover-title {
-            font-size: 1.1rem !important;
+        div.driver-popover * {
+            font-family: 'Montserrat', sans-serif !important;
+        }
+        div.driver-popover-title {
+            font-size: 1.15rem !important;
             font-weight: 800 !important;
             color: #1db349 !important;
             margin-bottom: 12px !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 8px !important;
         }
-        .driver-popover-description {
+        div.driver-popover-description {
             font-size: 0.9rem !important;
             color: #475569 !important;
             line-height: 1.6 !important;
+            margin-bottom: 20px !important;
         }
-        .driver-popover-footer {
+        div.driver-popover-footer {
             margin-top: 16px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
         }
-        .driver-popover-navigation-btns button {
-            border-radius: 8px !important;
-            padding: 6px 12px !important;
+        div.driver-popover-progress-text {
+            font-size: 0.8rem !important;
+            color: #94a3b8 !important;
             font-weight: 600 !important;
-            transition: 0.2s !important;
+        }
+        .driver-popover-navigation-btns {
+            display: flex !important;
+            gap: 10px !important;
+        }
+        .driver-popover-prev-btn {
+            background: #f1f5f9 !important;
+            color: #64748b !important;
+            border: none !important;
+            text-shadow: none !important;
+            border-radius: 8px !important;
+            padding: 8px 16px !important;
+            font-weight: 700 !important;
+            font-size: 0.85rem !important;
+        }
+        .driver-popover-next-btn,
+        .driver-popover-done-btn {
+            background: linear-gradient(135deg, #1db349, #a5cf36) !important;
+            color: #ffffff !important;
+            border: none !important;
+            text-shadow: none !important;
+            border-radius: 8px !important;
+            padding: 8px 16px !important;
+            font-weight: 700 !important;
+            font-size: 0.85rem !important;
+        }
+        button.driver-popover-close-btn {
+            top: 15px !important;
+            right: 15px !important;
+            color: #94a3b8 !important;
         }
 
         :root {
