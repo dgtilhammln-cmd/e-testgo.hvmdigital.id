@@ -157,22 +157,36 @@ class EventController extends Controller
                 // Questions inside rounds
                 DB::table('questions')->whereIn('round_id', $roundIds)->delete();
                 DB::table('participant_round')->whereIn('round_id', $roundIds)->delete();
-                $event->rounds()->delete();
+                // Sesi ujian dari round dihapus
+                \App\Models\ExamSession::whereIn('round_id', $roundIds)->forceDelete();
+                
+                // Gunakan query builder untuk force delete round
+                \App\Models\Round::whereIn('id', $roundIds)->forceDelete();
             }
 
-            // Delete question banks
-            $event->questionBanks()->delete();
+            // Delete question banks and their questions
+            $bankIds = $event->questionBanks()->pluck('id')->toArray();
+            if (!empty($bankIds)) {
+                DB::table('questions')->whereIn('question_bank_id', $bankIds)->delete();
+                \App\Models\QuestionBank::whereIn('id', $bankIds)->forceDelete();
+            }
 
-            // Delete participants
-            Participant::where('event_id', $event->id)->delete();
+            // Delete certificates
+            \App\Models\Certificate::where('event_id', $event->id)->delete();
+
+            // Delete participants (hard delete)
+            Participant::where('event_id', $event->id)->forceDelete();
 
             // Delete participant User accounts
             if (!empty($userIds)) {
                 User::whereIn('id', $userIds)->where('role', 'participant')->forceDelete();
             }
 
-            // Finally delete the event (soft delete)
-            $event->delete();
+            // Delete Import Logs
+            \App\Models\ImportLog::where('event_id', $event->id)->delete();
+
+            // Delete the event completely
+            $event->forceDelete();
         });
 
         return redirect()->route('organizer.events.index')

@@ -63,7 +63,7 @@
             <button onclick="document.getElementById('incompleteProfilePopup').style.display='none'" style="flex: 1; padding: 10px; border-radius: 12px; background: #f1f5f9; color: #64748b; border: none; font-weight: 700; font-size: 0.875rem; cursor: pointer; transition: .2s;" onmouseover="this.style.background='#e2e8f0'" onmouseout="this.style.background='#f1f5f9'">
                 Nanti Saja
             </button>
-            <a href="{{ route('organizer.settings') }}" style="flex: 2; padding: 10px; border-radius: 12px; background: linear-gradient(135deg, #1db349, #a5cf36); color: #fff; border: none; font-weight: 700; font-size: 0.875rem; cursor: pointer; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: .2s;" onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'">
+            <a href="{{ route('organizer.settings.index') }}" style="flex: 2; padding: 10px; border-radius: 12px; background: linear-gradient(135deg, #1db349, #a5cf36); color: #fff; border: none; font-weight: 700; font-size: 0.875rem; cursor: pointer; text-align: center; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: .2s;" onmouseover="this.style.opacity='.9'" onmouseout="this.style.opacity='1'">
                 <i class="fas fa-arrow-right"></i> Lengkapi Sekarang
             </a>
         </div>

@@ -174,11 +174,15 @@ class ParticipantController extends Controller
     public function destroy(Participant $participant)
     {
         $event = $participant->event;
-        $participant->user()->delete(); // Soft delete user juga
-        $participant->delete();
+        // Gunakan forceDelete agar data benar-benar terhapus (hard delete) 
+        // sehingga jika di-import ulang tidak akan bentrok unique constraint.
+        if ($participant->user) {
+            $participant->user->forceDelete();
+        }
+        $participant->forceDelete();
 
         return redirect()->route('organizer.participants.index', $event)
-            ->with('success', 'Peserta berhasil dihapus.');
+            ->with('success', 'Peserta berhasil dihapus permanen.');
     }
 
     private function findHeaderIndex(array $header, array $possibleNames): ?int
@@ -195,11 +199,11 @@ class ParticipantController extends Controller
         // Temukan semua participant milik event ini
         $participants = Participant::where('event_id', $event->id)->get();
         foreach ($participants as $p) {
-            if ($p->user) $p->user->delete();
-            $p->delete();
+            if ($p->user) $p->user->forceDelete();
+            $p->forceDelete();
         }
 
-        return back()->with('success', 'Semua peserta pada event ini berhasil dihapus.');
+        return back()->with('success', 'Semua peserta pada event ini berhasil dihapus permanen.');
     }
 
     public function updateInfo(Request $request, Participant $participant)

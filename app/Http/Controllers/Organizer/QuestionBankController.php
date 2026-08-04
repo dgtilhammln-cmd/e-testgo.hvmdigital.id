@@ -95,16 +95,19 @@ class QuestionBankController extends Controller
     public function destroyQuestion(Question $question)
     {
         $bank = $question->bank;
-        $question->delete();
+        $question->forceDelete();
 
         return redirect()->route('organizer.questions.bank.show', $bank)
-            ->with('success', 'Soal berhasil dihapus.');
+            ->with('success', 'Soal berhasil dihapus permanen.');
     }
 
     public function destroyBank(QuestionBank $bank)
     {
         $event = $bank->event;
-        $bank->delete();
-        return redirect()->route('organizer.questions.index', $event)->with('success', 'Bank soal berhasil dihapus.');
+        // Delete related questions first
+        $bank->questions()->forceDelete();
+        $bank->forceDelete();
+        
+        return redirect()->route('organizer.questions.index', $event)->with('success', 'Bank soal berhasil dihapus permanen.');
     }
 }
