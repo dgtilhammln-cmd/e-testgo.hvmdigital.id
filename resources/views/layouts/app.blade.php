@@ -611,43 +611,6 @@
                             </div>
                         </div>
 
-                        {{-- Peserta Tour Activated Modal Popup --}}
-                        <div id="pesertaTourModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);align-items:center;justify-content:center;">
-                            <div style="background:#fff;border-radius:24px;padding:36px 32px;max-width:460px;width:calc(100% - 32px);box-shadow:0 32px 64px rgba(0,0,0,.18);position:relative;animation:fadeInUp .35s ease;">
-                                <div style="text-align:center;margin-bottom:24px;">
-                                    <div style="width:72px;height:72px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
-                                        <i class="fas fa-user-graduate" style="font-size:30px;color:#16a34a;"></i>
-                                    </div>
-                                    <h3 style="font-size:20px;font-weight:900;color:var(--color-text-primary);margin-bottom:6px;">✅ Panduan Peserta Diaktifkan!</h3>
-                                    <p style="font-size:13px;color:var(--color-text-tertiary);line-height:1.6;">Sistem telah mengaktifkan panduan interaktif untuk semua peserta. Panduan akan otomatis berjalan saat mereka membuka dashboard.</p>
-                                </div>
-
-                                <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #bbf7d0;border-radius:16px;padding:18px 20px;margin-bottom:24px;">
-                                    <div style="font-size:13px;font-weight:800;color:#166534;margin-bottom:10px;"><i class="fas fa-bullhorn" style="margin-right:8px;"></i>Instruksikan kepada peserta:</div>
-                                    <div style="font-size:13px;color:#166534;line-height:1.8;">
-                                        Minta peserta untuk memuat ulang halaman dashboard mereka dengan salah satu cara berikut:
-                                    </div>
-                                    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
-                                        <div style="background:#fff;border:1px solid #86efac;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;color:#166534;display:flex;align-items:center;gap:8px;">
-                                            <i class="fas fa-keyboard" style="color:#16a34a;"></i>
-                                            <span>Windows: <kbd style="background:#dcfce7;padding:2px 8px;border-radius:6px;font-size:11px;border:1px solid #86efac;">Ctrl + Shift + R</kbd></span>
-                                        </div>
-                                        <div style="background:#fff;border:1px solid #86efac;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;color:#166534;display:flex;align-items:center;gap:8px;">
-                                            <i class="fab fa-apple" style="color:#16a34a;"></i>
-                                            <span>Mac: <kbd style="background:#dcfce7;padding:2px 8px;border-radius:6px;font-size:11px;border:1px solid #86efac;">⌘ + Shift + R</kbd></span>
-                                        </div>
-                                        <div style="background:#fff;border:1px solid #86efac;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;color:#166534;display:flex;align-items:center;gap:8px;">
-                                            <i class="fas fa-mobile-alt" style="color:#16a34a;"></i>
-                                            <span>Mobile: Tarik ke bawah untuk refresh</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <button onclick="document.getElementById('pesertaTourModal').style.display='none'" style="width:100%;padding:14px;background:linear-gradient(135deg,var(--color-primary),#15803d);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;transition:.2s;" onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
-                                    <i class="fas fa-check" style="margin-right:8px;"></i>Mengerti, Tutup
-                                </button>
-                            </div>
-                        </div>
 
                         <script>
                             function toggleTourMenu(e) {
@@ -1434,5 +1397,41 @@ if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone) {
 
 <script src="https://cdn.jsdelivr.net/npm/driver.js@1.0.1/dist/driver.js.iife.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+{{-- Peserta Tour Modal - di sini agar position:fixed tidak terpengaruh parent container --}}
+@if(auth()->check() && auth()->user()->isOrganizer())
+<div id="pesertaTourModal" onclick="if(event.target===this)this.style.display='none'" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;z-index:999999;background:rgba(0,0,0,.6);align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:24px;padding:36px 32px;max-width:460px;width:calc(100% - 32px);box-shadow:0 32px 64px rgba(0,0,0,.25);position:relative;margin:auto;">
+        <div style="text-align:center;margin-bottom:24px;">
+            <div style="width:72px;height:72px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+                <i class="fas fa-user-graduate" style="font-size:30px;color:#16a34a;"></i>
+            </div>
+            <h3 style="font-size:20px;font-weight:900;color:#111827;margin-bottom:8px;">✅ Panduan Peserta Diaktifkan!</h3>
+            <p style="font-size:13px;color:#6b7280;line-height:1.6;">Panduan interaktif sudah aktif untuk semua peserta dan akan berjalan saat mereka membuka dashboard.</p>
+        </div>
+        <div style="background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #bbf7d0;border-radius:16px;padding:18px 20px;margin-bottom:24px;">
+            <div style="font-size:13px;font-weight:800;color:#166534;margin-bottom:10px;"><i class="fas fa-bullhorn" style="margin-right:8px;"></i>Instruksikan peserta untuk refresh:</div>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+                <div style="background:#fff;border:1px solid #86efac;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;color:#166534;display:flex;align-items:center;gap:10px;">
+                    <i class="fas fa-keyboard" style="color:#16a34a;width:14px;"></i>
+                    <span>Windows / Linux: <kbd style="background:#dcfce7;padding:2px 8px;border-radius:6px;font-size:11px;border:1px solid #86efac;">Ctrl + Shift + R</kbd></span>
+                </div>
+                <div style="background:#fff;border:1px solid #86efac;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;color:#166534;display:flex;align-items:center;gap:10px;">
+                    <i class="fab fa-apple" style="color:#16a34a;width:14px;"></i>
+                    <span>Mac: <kbd style="background:#dcfce7;padding:2px 8px;border-radius:6px;font-size:11px;border:1px solid #86efac;">⌘ + Shift + R</kbd></span>
+                </div>
+                <div style="background:#fff;border:1px solid #86efac;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;color:#166534;display:flex;align-items:center;gap:10px;">
+                    <i class="fas fa-mobile-alt" style="color:#16a34a;width:14px;"></i>
+                    <span>Mobile: Tarik halaman ke bawah untuk refresh</span>
+                </div>
+            </div>
+        </div>
+        <button onclick="document.getElementById('pesertaTourModal').style.display='none'" style="width:100%;padding:14px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:800;cursor:pointer;">
+            <i class="fas fa-check" style="margin-right:8px;"></i>Mengerti, Tutup
+        </button>
+    </div>
+</div>
+@endif
+
 </body>
 </html>
