@@ -103,6 +103,8 @@
     </style>
 </head>
 <body>
+    <!-- Sound effect for violation -->
+    <audio id="warningSound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
     <div class="exam-layout">
         {{-- Sidebar --}}
         <div class="exam-sidebar">
@@ -562,14 +564,22 @@
             })
             .then(r => r.json())
             .then(data => {
-                if (data.status === 'success') {
-                    document.getElementById('vCount').innerText = data.violation_count;
-                    const audio = document.getElementById('warningSound');
-                    if (audio) audio.play().catch(() => {});
-                    if (typeof showAlert === 'function') {
-                        showAlert('⚠️ Pelanggaran!', `Aktivitas mencurigakan (${data.violation_count}/${data.max_violations}). Jika melewati batas, ujian otomatis diakhiri.`, 'warning');
+                if (data.recorded || data.total > 0) {
+                    document.getElementById('vCount').innerText = data.total;
+                    
+                    if (data.recorded) {
+                        const audio = document.getElementById('warningSound');
+                        if (audio) {
+                            audio.volume = 1.0;
+                            audio.play().catch(() => {});
+                        }
+                        
+                        if (typeof showAlert === 'function') {
+                            showAlert('⚠️ Pelanggaran Tersimpan!', `Peringatan: Anda telah melakukan pelanggaran ke-${data.total} dari maksimal ${data.max}.`, 'warning');
+                        }
                     }
-                    if (data.action === 'auto_submitted') {
+
+                    if (data.auto_submit) {
                         syncNow().finally(() => { window.location.href = "{{ route('peserta.result', $session->id) }}"; });
                     }
                 }
@@ -612,13 +622,6 @@
         // Deteksi kuat saat user keluar dari app/tab (khususnya Safari iOS & Mobile)
         window.addEventListener('pagehide', () => {
             reportViolation('tab_switch');
-        });
-
-        // Deteksi jika user ganti aplikasi tapi belum full blur
-        document.addEventListener('mouseleave', (e) => {
-            if (e.clientY <= 0 || e.clientX <= 0 || (e.clientX >= window.innerWidth || e.clientY >= window.innerHeight)) {
-                reportViolation('tab_switch');
-            }
         });
 
         // Window blur (Alt+Tab, click di luar window, notifikasi HP)
