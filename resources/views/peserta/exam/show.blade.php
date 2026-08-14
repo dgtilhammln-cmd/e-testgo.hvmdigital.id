@@ -534,19 +534,24 @@
          * ══════════════════════════════════════════════════════════
          */
         @if($session->round->event->getSetting('anti_cheat_enabled', true))
-        let lastFocusLossTime = 0;
-        const FOCUS_LOSS_COOLDOWN_MS = 3000;
-        const FOCUS_LOSS_TYPES = ['tab_switch', 'window_blur', 'fullscreen_exit'];
+
+        const VIOLATION_COOLDOWNS = {};
+        const COOLDOWN_MS = {
+            tab_switch:       2000,   // 2 detik antar pelanggaran pindah tab
+            fullscreen_exit:  3000,
+            copy_attempt:     1000,
+            paste_attempt:    1000,
+            right_click:      500,
+            keyboard_shortcut:500,
+        };
+
+        // Antrian jika request sedang berjalan
+        let violationQueue = [];
         let violationInFlight = false;
 
-        function reportViolation(type) {
-            if (FOCUS_LOSS_TYPES.includes(type)) {
-                const now = Date.now();
-                if (now - lastFocusLossTime < FOCUS_LOSS_COOLDOWN_MS) return;
-                lastFocusLossTime = now;
-                type = 'tab_switch';
-            }
-            if (violationInFlight) return;
+        function flushQueue() {
+            if (violationInFlight || violationQueue.length === 0) return;
+            const type = violationQueue.shift();
             violationInFlight = true;
 
             fetch(VIOLATION_URL, {
@@ -569,13 +574,47 @@
                 }
             })
             .catch(err => console.error('Violation Error:', err))
-            .finally(() => { setTimeout(() => { violationInFlight = false; }, 1500); });
+            .finally(() => {
+                violationInFlight = false;
+                // Proses antrian berikutnya dengan sedikit delay
+                setTimeout(flushQueue, 300);
+            });
         }
 
-        document.addEventListener('visibilitychange', () => { if (document.hidden) reportViolation('tab_switch'); });
-        document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) reportViolation('fullscreen_exit'); });
-        document.addEventListener('copy', e => { e.preventDefault(); reportViolation('copy_attempt'); });
-        document.addEventListener('paste', e => { e.preventDefault(); reportViolation('paste_attempt'); });
+        function reportViolation(type) {
+            const now = Date.now();
+            const cooldown = COOLDOWN_MS[type] ?? 1000;
+            const lastTime = VIOLATION_COOLDOWNS[type] || 0;
+
+            // Jika masih dalam cooldown untuk tipe ini, abaikan
+            if (now - lastTime < cooldown) return;
+            VIOLATION_COOLDOWNS[type] = now;
+
+            // Masukkan ke antrian dan flush
+            violationQueue.push(type);
+            flushQueue();
+        }
+
+        // ─── Tab Switch / Screen Switch (Paling Penting) ───────────
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) reportViolation('tab_switch');
+        });
+
+        // Window blur (Alt+Tab, click di luar window, notifikasi HP)
+        window.addEventListener('blur', () => {
+            reportViolation('tab_switch');
+        });
+
+        // Fullscreen exit
+        document.addEventListener('fullscreenchange', () => {
+            if (!document.fullscreenElement) reportViolation('fullscreen_exit');
+        });
+        document.addEventListener('webkitfullscreenchange', () => {
+            if (!document.webkitFullscreenElement) reportViolation('fullscreen_exit');
+        });
+
+        document.addEventListener('copy',        e => { e.preventDefault(); reportViolation('copy_attempt'); });
+        document.addEventListener('paste',       e => { e.preventDefault(); reportViolation('paste_attempt'); });
         document.addEventListener('contextmenu', e => { e.preventDefault(); reportViolation('right_click'); });
         document.addEventListener('keydown', e => {
             if ((e.ctrlKey || e.metaKey) && ['c','v','x','p','s','u'].includes(e.key.toLowerCase())) {
