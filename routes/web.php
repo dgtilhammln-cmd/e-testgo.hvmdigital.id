@@ -171,6 +171,10 @@ Route::middleware(['auth', 'organizer'])->prefix('organizer')->name('organizer.'
         return view('organizer.tutorial');
     })->name('tutorial');
     Route::post('/tour/complete', [App\Http\Controllers\Organizer\SettingsController::class, 'completeTour'])->name('tour.complete');
+    Route::post('/tour/activate-peserta', function() {
+        \App\Models\WebSetting::set('peserta_tour_active', true);
+        return response()->json(['status' => 'ok', 'message' => 'Panduan peserta telah diaktifkan.']);
+    })->name('tour.activate-peserta');
 
     Route::resource('landing-images', Organizer\LandingImageController::class)->only(['index', 'store', 'destroy']);
 
@@ -335,3 +339,9 @@ Route::middleware(['auth', 'participant'])->prefix('peserta')->name('peserta.')-
     Route::post('/tickets/store', [Participant\TicketController::class, 'store'])->name('tickets.store');
     Route::post('/tickets/{ticket}/reply', [Participant\TicketController::class, 'reply'])->name('tickets.reply');
 });
+
+// Clear peserta tour flag (called by peserta dashboard after reading server flag)
+Route::post('/api/clear-peserta-tour', function() {
+    \App\Models\WebSetting::set('peserta_tour_active', false);
+    return response()->json(['status' => 'ok']);
+})->middleware('auth');

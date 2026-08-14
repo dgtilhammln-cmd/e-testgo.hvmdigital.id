@@ -580,43 +580,92 @@
                         </a>
                     @endif
 
-                    {{-- Message / Tour Trigger --}}
+                    {{-- Tour Trigger --}}
                     @if(auth()->user()->isOrganizer())
-                        <div style="position:relative;" class="tour-dropdown-container">
-                            <button id="tourDropdownBtn" style="background:var(--color-surface-soft);border:1px solid var(--color-border);border-radius:14px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.2s;text-decoration:none;color:var(--color-text-secondary);" title="Aktifkan Panduan">
-                                <i class="fas fa-magic" style="font-size:15px;"></i>
+                        @php $sidebarLogoNav = \App\Models\WebSetting::get('site_logo'); @endphp
+                        <div style="position:relative;" id="tour-dropdown-wrapper">
+                            <button id="tourDropdownBtn" onclick="toggleTourMenu(event)" style="background:var(--color-surface-soft);border:1px solid var(--color-border);border-radius:14px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.2s;padding:0;overflow:hidden;" title="Aktifkan Panduan">
+                                <img src="{{ $sidebarLogoNav ? asset('storage/' . $sidebarLogoNav) : asset('images/logo.png') }}" alt="Logo" style="height:24px;width:auto;object-fit:contain;">
                             </button>
-                            <div id="tourDropdownMenu" style="display:none;position:absolute;top:50px;right:0;width:280px;background:#fff;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.1);z-index:9999;overflow:hidden;border:1px solid var(--color-border);">
+                            <div id="tourDropdownMenu" style="display:none;position:absolute;top:50px;right:0;width:300px;background:#fff;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,0.12);z-index:9999;overflow:hidden;border:1px solid var(--color-border);">
+                                <div style="padding:12px 16px;border-bottom:1px solid var(--color-border);background:linear-gradient(135deg,#f0fdf4,#dcfce7);">
+                                    <p style="font-size:12px;font-weight:800;color:#166534;margin:0;"><i class="fas fa-magic" style="margin-right:6px;"></i>Aktifkan Panduan Interaktif</p>
+                                </div>
                                 <a href="javascript:void(0)" onclick="triggerTour('organizer')" style="display:flex;align-items:center;padding:14px 16px;text-decoration:none;color:var(--color-text-primary);font-size:13px;font-weight:700;border-bottom:1px solid var(--color-border);transition:.2s;" onmouseover="this.style.background='var(--color-surface-soft)'" onmouseout="this.style.background='#fff'">
-                                    <div style="width:28px;height:28px;background:#dbeafe;color:#2563eb;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-right:12px;">
+                                    <div style="width:32px;height:32px;background:#dbeafe;color:#2563eb;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-right:12px;flex-shrink:0;">
                                         <i class="fas fa-chalkboard-teacher"></i>
                                     </div>
-                                    Aktifkan Panduan Penyelenggara
+                                    <div>
+                                        <div>Panduan Penyelenggara</div>
+                                        <div style="font-size:11px;font-weight:500;color:var(--color-text-tertiary);margin-top:2px;">Jalankan tour panduan untuk akun ini</div>
+                                    </div>
                                 </a>
                                 <a href="javascript:void(0)" onclick="triggerTour('peserta')" style="display:flex;align-items:center;padding:14px 16px;text-decoration:none;color:var(--color-text-primary);font-size:13px;font-weight:700;transition:.2s;" onmouseover="this.style.background='var(--color-surface-soft)'" onmouseout="this.style.background='#fff'">
-                                    <div style="width:28px;height:28px;background:#dcfce7;color:#16a34a;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-right:12px;">
+                                    <div style="width:32px;height:32px;background:#dcfce7;color:#16a34a;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-right:12px;flex-shrink:0;">
                                         <i class="fas fa-user-graduate"></i>
                                     </div>
-                                    Aktifkan Panduan Peserta
+                                    <div>
+                                        <div>Panduan Peserta</div>
+                                        <div style="font-size:11px;font-weight:500;color:var(--color-text-tertiary);margin-top:2px;">Aktifkan tour untuk semua peserta</div>
+                                    </div>
                                 </a>
                             </div>
                         </div>
+
+                        {{-- Peserta Tour Activated Banner --}}
+                        <div id="pesertaTourBanner" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:99999;background:linear-gradient(135deg,#166534,#15803d);color:#fff;border-radius:16px;padding:16px 24px;box-shadow:0 16px 40px rgba(22,101,52,0.35);max-width:500px;width:calc(100% - 32px);animation:fadeInUp .4s ease;">
+                            <div style="display:flex;align-items:flex-start;gap:14px;">
+                                <div style="width:40px;height:40px;background:rgba(255,255,255,0.15);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fas fa-user-graduate" style="font-size:18px;"></i>
+                                </div>
+                                <div style="flex:1;">
+                                    <div style="font-size:14px;font-weight:800;margin-bottom:4px;">✅ Panduan Peserta Diaktifkan!</div>
+                                    <div style="font-size:12px;opacity:0.9;line-height:1.6;">Instruksikan peserta untuk menekan <kbd style="background:rgba(255,255,255,0.2);padding:1px 6px;border-radius:4px;font-size:11px;border:1px solid rgba(255,255,255,0.3);">Ctrl+Shift+R</kbd> atau <kbd style="background:rgba(255,255,255,0.2);padding:1px 6px;border-radius:4px;font-size:11px;border:1px solid rgba(255,255,255,0.3);">⌘+Shift+R</kbd> untuk memuat ulang halaman. Panduan akan otomatis berjalan.</div>
+                                </div>
+                                <button onclick="document.getElementById('pesertaTourBanner').style.display='none'" style="background:rgba(255,255,255,0.15);border:none;color:#fff;width:28px;height:28px;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                                    <i class="fas fa-times" style="font-size:12px;"></i>
+                                </button>
+                            </div>
+                        </div>
+
                         <script>
-                            document.addEventListener('DOMContentLoaded', () => {
-                                const tourMenu = document.getElementById('tourDropdownMenu');
-                                const tourContainer = document.querySelector('.tour-dropdown-container');
-                                
-                                tourContainer.addEventListener('mouseenter', () => tourMenu.style.display = 'block');
-                                tourContainer.addEventListener('mouseleave', () => tourMenu.style.display = 'none');
+                            function toggleTourMenu(e) {
+                                e.stopPropagation();
+                                const menu = document.getElementById('tourDropdownMenu');
+                                menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+                            }
+
+                            document.addEventListener('click', function(e) {
+                                const wrapper = document.getElementById('tour-dropdown-wrapper');
+                                if (wrapper && !wrapper.contains(e.target)) {
+                                    const menu = document.getElementById('tourDropdownMenu');
+                                    if (menu) menu.style.display = 'none';
+                                }
                             });
 
                             function triggerTour(type) {
+                                const menu = document.getElementById('tourDropdownMenu');
+                                if (menu) menu.style.display = 'none';
+
                                 if (type === 'organizer') {
                                     sessionStorage.setItem('force_organizer_tour', 'true');
                                     window.location.href = "{{ route('organizer.dashboard') }}";
                                 } else {
-                                    sessionStorage.setItem('force_peserta_tour', 'true');
-                                    window.location.href = "{{ route('peserta.dashboard') }}";
+                                    // POST to server to set flag for all peserta
+                                    fetch("{{ route('tour.activate-peserta') }}", {
+                                        method: 'POST',
+                                        headers: {
+                                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}',
+                                            'Accept': 'application/json',
+                                        }
+                                    }).then(r => r.json()).then(data => {
+                                        const banner = document.getElementById('pesertaTourBanner');
+                                        if (banner) {
+                                            banner.style.display = 'flex';
+                                            // Auto dismiss after 15 seconds
+                                            setTimeout(() => { banner.style.display = 'none'; }, 15000);
+                                        }
+                                    });
                                 }
                             }
                         </script>

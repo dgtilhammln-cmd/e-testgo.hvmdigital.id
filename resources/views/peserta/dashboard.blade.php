@@ -698,9 +698,16 @@ function previewAvatar(input) {
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
     const forcePesertaTour = sessionStorage.getItem('force_peserta_tour') === 'true';
+    // Server-side flag: set by organizer via API
+    const serverForceTour = {{ \App\Models\WebSetting::get('peserta_tour_active', false) ? 'true' : 'false' }};
+    
+    // If server flag is active, clear it immediately via API so it only triggers once per page load cycle
+    if (serverForceTour) {
+        fetch('/api/clear-peserta-tour', { method: 'POST', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' } }).catch(() => {});
+    }
     
     // Only run tour if driver is available and user hasn't completed it (or forced)
-    if (typeof driver !== 'undefined' && (!localStorage.getItem('peserta_tour_completed') || forcePesertaTour)) {
+    if (typeof driver !== 'undefined' && (!localStorage.getItem('peserta_tour_completed') || forcePesertaTour || serverForceTour)) {
         sessionStorage.removeItem('force_peserta_tour');
         localStorage.removeItem('peserta_tour_completed');
         
