@@ -127,19 +127,20 @@
                                     <i class="fas fa-users" style="color:var(--color-primary);width:16px;"></i> Kelola Peserta
                                 </a>
                                 <div style="height:1px;background:var(--color-border);margin:6px 0;"></div>
-                                <form method="POST" action="{{ route('organizer.events.destroy', $event) }}"
-                                    data-confirm="Yakin hapus event ini?" style="margin:0;">
+                                <form id="delete-form-{{ $event->id }}" method="POST" action="{{ route('organizer.events.destroy', $event) }}" style="margin:0;">
                                     @csrf @method('DELETE')
-                                    <button type="submit"
+                                    <button type="button"
+                                        onclick="confirmDeleteEvent({{ $event->id }}, '{{ addslashes($event->name) }}')"
                                         style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--color-danger);background:none;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;"
                                         onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background=''">
                                         <i class="fas fa-trash" style="width:16px;"></i> Hapus Event
-                                    </button>
                                 </form>
                             </div>
                         </div>
 
                         {{-- Event name + date inside gradient --}}
+
+
                         <div style="position:relative;z-index:2;padding:16px 18px 14px;">
                             <h3
                                 style="font-size:16px;font-weight:900;color:#fff;margin:0 0 5px;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.4);">
@@ -199,6 +200,14 @@
                 document.querySelectorAll('[id^="menu-"]').forEach(m => m.style.display = 'none');
             }
         });
+
+        function confirmDeleteEvent(eventId, eventName) {
+            showConfirm('Hapus Event', `Yakin hapus event "${eventName}"? Semua data peserta, soal, dan sesi akan terhapus!`, 'danger').then(function(result) {
+                if (result) {
+                    document.getElementById('delete-form-' + eventId).submit();
+                }
+            });
+        }
     </script>
 
     <script>

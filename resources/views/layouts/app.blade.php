@@ -570,14 +570,14 @@
                                 default => 'background:linear-gradient(135deg, #9ca3af, #4b5563); color:#fff;'
                             };
                         @endphp
-                        <div class="mobile-hide" style="display:flex; flex-direction:column; align-items:flex-end; margin-right:8px; line-height:1.2;">
+                        <a href="{{ route('organizer.upgrade') }}" class="mobile-hide" style="display:flex; flex-direction:column; align-items:flex-end; margin-right:8px; line-height:1.2; text-decoration:none; cursor:pointer;" title="Kelola Langganan & Tagihan">
                             <span style="font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px; {{ $badgeColor }}">
                                 Paket {{ $plan }}
                             </span>
-                            <span style="font-size:10px;color:var(--color-text-tertiary);margin-top:4px;font-weight:600;">
+                            <span style="font-size:10px;color:var(--color-text-tertiary);margin-top:4px;font-weight:600; transition:color 0.2s;" onmouseover="this.style.color='var(--color-primary)'" onmouseout="this.style.color='var(--color-text-tertiary)'">
                                 {{ $isLifetime ? 'Aktif Selamanya' : 'Berlaku s/d ' . $expiresAt->format('d M Y') }}
                             </span>
-                        </div>
+                        </a>
                     @endif
 
                     {{-- Message / Ticket Icon --}}
