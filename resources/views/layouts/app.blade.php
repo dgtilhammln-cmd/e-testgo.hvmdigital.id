@@ -519,13 +519,13 @@
                         @endif
                     </a>
                 @elseif(auth()->check() && auth()->user()->isParticipant())
-                    <a href="{{ route('peserta.dashboard') }}" class="nav-item {{ request()->routeIs('peserta.dashboard') ? 'active' : '' }}">
+                    <a href="{{ route('peserta.dashboard') }}" id="tour-peserta-dashboard" class="nav-item {{ request()->routeIs('peserta.dashboard') ? 'active' : '' }}">
                         <i class="fas fa-home"></i> Dashboard Peserta
                     </a>
-                    <a href="{{ route('peserta.events') }}" class="nav-item {{ request()->routeIs('peserta.events') ? 'active' : '' }}">
+                    <a href="{{ route('peserta.events') }}" id="tour-peserta-events" class="nav-item {{ request()->routeIs('peserta.events') ? 'active' : '' }}">
                         <i class="fas fa-certificate"></i> Event & E-Raport
                     </a>
-                    <a href="{{ route('peserta.leaderboard') }}" class="nav-item {{ request()->routeIs('peserta.leaderboard*') ? 'active' : '' }}">
+                    <a href="{{ route('peserta.leaderboard') }}" id="tour-peserta-leaderboard" class="nav-item {{ request()->routeIs('peserta.leaderboard*') ? 'active' : '' }}">
                         <i class="fas fa-trophy"></i> Leaderboard
                     </a>
                     <a href="{{ route('peserta.tickets.index') }}" class="nav-item {{ request()->routeIs('peserta.tickets.*') ? 'active' : '' }}">

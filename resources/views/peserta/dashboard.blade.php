@@ -32,7 +32,7 @@
         <div class="mobile-p-3" style="background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 16px; padding: 16px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 12px rgba(0,0,0,0.02);">
             <div style="display: flex; align-items: center; gap: 16px;">
                 {{-- Avatar --}}
-                <div style="position:relative;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('avatarUploadModal').style.display='flex'">
+                <div id="tour-avatar" style="position:relative;flex-shrink:0;cursor:pointer;" onclick="document.getElementById('avatarUploadModal').style.display='flex'">
                     @if(auth()->user()->getAvatarUrl())
                         <img src="{{ auth()->user()->getAvatarUrl() }}" alt="{{ auth()->user()->name }}" 
                             style="width:50px;height:50px;border-radius:50%;object-fit:cover;box-shadow:0 4px 10px rgba(29, 179, 73, 0.3);border:2px solid #fff;" />
@@ -316,14 +316,15 @@
             <div>
                 <h4 style="font-size:15px;font-weight:800;color:#b91c1c;margin-bottom:4px;">Didiskualifikasi</h4>
                 <p style="font-size:13px;color:#991b1b;line-height:1.5;">Mohon maaf, kepesertaan Anda telah didiskualifikasi karena melanggar ketentuan yang berlaku.</p>
+                <p style="font-size:13px;color:#991b1c;line-height:1.5;">Mohon maaf, kepesertaan Anda telah didiskualifikasi karena melanggar ketentuan yang berlaku.</p>
             </div>
         </div>
         @endif
         
                 {{-- Rounds Section --}}
-                <div style="font-size:12px;font-weight:700;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">
+                <h3 id="tour-exam" style="font-size:16px;font-weight:900;color:var(--color-text-primary);margin-bottom:16px;">
                     <i class="fas fa-layer-group" style="margin-right:6px;color:var(--color-primary);"></i>Babak Ujian
-                </div>
+                </h3>
 
                 @if($event->rounds->isEmpty())
                     <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;padding:24px;text-align:center;">
@@ -413,7 +414,7 @@
 
             {{-- Leaderboard Mini Widget --}}
             @if($event->leaderboard_visible && $leaderboard->isNotEmpty())
-            <div>
+            <div id="tour-leaderboard-widget">
                 <div style="font-size:12px;font-weight:700;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;">
                     <i class="fas fa-trophy" style="margin-right:6px;color:#ca8a04;"></i>Leaderboard
                     <span style="margin-left:8px;background:#dcfce7;color:#166534;padding:2px 8px;border-radius:100px;font-size:10px;font-weight:700;">LIVE</span>
@@ -680,16 +681,94 @@ function previewAvatar(input) {
     const container = document.getElementById('avatarPreviewContainer');
     const preview = document.getElementById('avatarPreview');
     const fileName = document.getElementById('avatarFileName');
-    if (input.files && input.files[0]) {
+    const file = input.files[0];
+    if (file) {
+        fileName.textContent = file.name;
         const reader = new FileReader();
         reader.onload = function(e) {
             preview.src = e.target.result;
             container.style.display = 'block';
-        };
-        reader.readAsDataURL(input.files[0]);
-        fileName.textContent = input.files[0].name;
+        }
+        reader.readAsDataURL(file);
     }
 }
+
+// ==========================================
+// Tour Guide Logic
+// ==========================================
+document.addEventListener('DOMContentLoaded', () => {
+    // Only run tour if driver is available and user hasn't completed it
+    if (typeof driver !== 'undefined' && !localStorage.getItem('peserta_tour_completed')) {
+        let tourSteps = [];
+
+        // Mobile vs Desktop detection
+        if (window.innerWidth < 992) {
+            // Mobile Tour
+            // Buka sidebar dulu untuk step sidebar
+            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+            
+            tourSteps = [
+                { element: '#tour-avatar', popover: { title: 'Profil Anda', description: 'Klik di sini untuk mengganti foto profil Anda dengan mudah.', side: "bottom", align: 'start' } },
+                { element: '#tour-exam', popover: { title: 'Masuk Ujian', description: 'Di sini Anda bisa melihat daftar ujian dan menekan tombol Mulai Ujian.', side: "top", align: 'start' } }
+            ];
+
+            if (document.getElementById('tour-leaderboard-widget')) {
+                tourSteps.push({ element: '#tour-leaderboard-widget', popover: { title: 'Leaderboard', description: 'Pantau peringkat Anda secara real-time bersaing dengan peserta lain.', side: "top", align: 'start' } });
+            }
+
+            // Arahkan untuk klik menu
+            tourSteps.push({ 
+                element: 'body', 
+                popover: { 
+                    title: 'Menu Lainnya', 
+                    description: 'Untuk melihat E-Sertifikat dan Leaderboard lengkap, klik tombol garis tiga (menu) di sudut layar.', 
+                    side: "center", 
+                    align: 'center' 
+                } 
+            });
+
+        } else {
+            // Desktop Tour
+            tourSteps = [
+                { element: '#tour-avatar', popover: { title: 'Profil Anda', description: 'Klik di sini untuk mengganti foto profil Anda dengan mudah.', side: "right", align: 'start' } },
+                { element: '#tour-exam', popover: { title: 'Masuk Ujian', description: 'Di bagian ini Anda bisa melihat daftar babak dan menekan tombol Mulai Ujian.', side: "bottom", align: 'start' } }
+            ];
+
+            if (document.getElementById('tour-leaderboard-widget')) {
+                tourSteps.push({ element: '#tour-leaderboard-widget', popover: { title: 'Leaderboard', description: 'Pantau peringkat Anda secara real-time.', side: "left", align: 'start' } });
+            }
+
+            tourSteps.push(
+                { element: '#tour-peserta-events', popover: { title: 'Cek Sertifikat & E-Raport', description: 'Setelah ujian selesai, Anda bisa mengunduh E-Sertifikat dan E-Raport di menu ini.', side: "right", align: 'start' } },
+                { element: '#tour-peserta-leaderboard', popover: { title: 'Leaderboard Nasional', description: 'Lihat klasemen lengkap dari seluruh peserta di menu ini.', side: "right", align: 'start' } }
+            );
+        }
+
+        const tour = driver({
+            showProgress: true,
+            animate: true,
+            allowClose: false,
+            overlayClickNext: false,
+            doneBtnText: 'Selesai',
+            closeBtnText: 'Lewati',
+            nextBtnText: 'Lanjut',
+            prevBtnText: 'Kembali',
+            steps: tourSteps,
+            onDestroyStarted: () => {
+                if (!tour.hasNextStep() || confirm('Berhenti dari Tour?')) {
+                    tour.destroy();
+                    localStorage.setItem('peserta_tour_completed', 'true');
+                }
+            },
+            onPopoverRender: (popover, { config, state }) => {
+                // Add custom styles to the popover if needed
+            }
+        });
+
+        // Start tour after a short delay
+        setTimeout(() => { tour.drive(); }, 1000);
+    }
+});
 </script>
 @endpush
 
