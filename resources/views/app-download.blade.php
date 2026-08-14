@@ -16,11 +16,12 @@
             min-height: 100vh;
             background: #f0fdf4;
             display: flex;
-            align-items: center;
+            align-items: flex-start;
             justify-content: center;
             padding: 24px;
             position: relative;
-            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: auto;
         }
 
         /* Background blobs */
@@ -40,7 +41,7 @@
             backdrop-filter: blur(20px);
             border: 1px solid rgba(255,255,255,0.6);
             border-radius: 32px;
-            padding: 48px 40px;
+            padding: 40px 32px;
             max-width: 460px;
             width: 100%;
             text-align: center;
@@ -48,6 +49,7 @@
             position: relative;
             z-index: 1;
             animation: fadeUp 0.6s ease;
+            margin: 24px auto;
         }
 
         @keyframes fadeUp {
@@ -56,13 +58,17 @@
         }
 
         .app-icon {
-            width: 96px;
-            height: 96px;
-            border-radius: 24px;
+            width: 80px;
+            height: 80px;
+            min-width: 80px;
+            min-height: 80px;
+            max-width: 80px;
+            max-height: 80px;
+            border-radius: 20px;
             object-fit: cover;
             margin: 0 auto 20px;
             display: block;
-            box-shadow: 0 10px 30px rgba(29,179,73,0.3);
+            box-shadow: 0 8px 24px rgba(29,179,73,0.25);
         }
 
         .badge {
