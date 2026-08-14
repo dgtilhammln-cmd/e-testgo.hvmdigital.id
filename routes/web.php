@@ -90,7 +90,7 @@ Route::get('/manifest.json', function() {
     ]);
 });
 
-Route::get('/', [App\Http\Controllers\LandingController::class, 'index'])->name('home');
+Route::get('/', function() { return redirect('/app'); })->name('home');
 Route::get('/app', function() {
     if (auth()->check()) {
         $role = auth()->user()->role;
