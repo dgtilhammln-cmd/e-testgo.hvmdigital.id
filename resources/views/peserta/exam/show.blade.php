@@ -603,14 +603,6 @@
 
             // Masukkan ke antrian dan flush
             violationQueue.push(type);
-            
-            // NATIVE ALERT HACK: Tahan proses JS dengan pop-up bawaan jika ganti tab
-            // Ini membuat fetch() baru akan jalan saat peserta kembali dan klik OK,
-            // sehingga OS tidak akan mematikan request di background!
-            if (type === 'tab_switch' || type === 'fullscreen_exit') {
-                alert("⚠️ PERINGATAN KECURANGAN!\n\nSistem mendeteksi Anda keluar dari halaman ujian atau membuka notifikasi/layar lain.\n\nPelanggaran ini telah dicatat ke server!");
-            }
-
             flushQueue();
         }
 
