@@ -391,7 +391,7 @@
                                 @php
                                     $requireAvatar = $event->organizer && $event->organizer->require_participant_avatar;
                                 @endphp
-                                <form method="POST" action="{{ route('peserta.exam.start', $round) }}" id="startForm-{{ $round->id }}" onsubmit="startWithJitter(event, this, {{ $requireAvatar ? 'true' : 'false' }}, {{ $hasAvatar ? 'true' : 'false' }})">
+                                <form method="POST" action="{{ route('peserta.exam.start', $round) }}" id="startForm-{{ $round->id }}" onsubmit="startWithJitter(event, this, {{ $requireAvatar ? 'true' : 'false' }}, {{ $hasAvatar ? 'true' : 'false' }}, {{ $round->auto_submit_threshold }})">
                                     @csrf
                                     <button type="submit" class="btn btn-primary btn-sm" id="startBtn-{{ $round->id }}" style="font-weight:700;">
                                         <i class="fas fa-play-circle"></i> Mulai Ujian
@@ -543,34 +543,34 @@ document.querySelectorAll('[data-time]').forEach(el => {
     setInterval(tick, 1000);
 });
 
-function startWithJitter(e, form, requireAvatar, hasAvatar) {
-    e.preventDefault();
+    function startWithJitter(e, form, requireAvatar, hasAvatar, maxViolations) {
+        e.preventDefault();
 
-    if (requireAvatar && !hasAvatar) {
-        document.getElementById('avatarUploadModal').style.display = 'flex';
-        if (typeof showAlert === 'function') {
-            showAlert('Wajib Foto Profil', 'Penyelenggara mewajibkan Anda untuk mengunggah foto profil terlebih dahulu sebelum dapat memulai ujian.', 'warning');
-        } else {
-            alert('Wajib Foto Profil! Penyelenggara mewajibkan Anda untuk mengunggah foto profil terlebih dahulu.');
+        if (requireAvatar && !hasAvatar) {
+            document.getElementById('avatarUploadModal').style.display = 'flex';
+            if (typeof showAlert === 'function') {
+                showAlert('Wajib Foto Profil', 'Penyelenggara mewajibkan Anda untuk mengunggah foto profil terlebih dahulu sebelum dapat memulai ujian.', 'warning');
+            } else {
+                alert('Wajib Foto Profil! Penyelenggara mewajibkan Anda untuk mengunggah foto profil terlebih dahulu.');
+            }
+            return;
         }
-        return;
-    }
 
-    const msg = `<div style="text-align:left;line-height:1.6;font-size:14px;color:var(--color-text-secondary);">
-        Mulai ujian sekarang? Timer akan langsung berjalan setelah Anda menekan tombol.<br><br>
-        @if($event->getSetting('anti_cheat_enabled', true))
-        <div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:12px;color:#dc2626;margin-bottom:12px;">
-            <b>⚠️ PERHATIAN: SISTEM AUTO-SUBMIT</b><br>
-            Sistem memantau ketat aktivitas Anda. <b>Batas pelanggaran: maksimal 5x.</b><br>
-            Pelanggaran tercatat jika Anda:<br>
-            • Membuka halaman/tab lain<br>
-            • Keluar dari mode layar penuh<br>
-            • Melakukan copy/paste atau klik kanan<br><br>
-            Jika melanggar batas, ujian akan <b>otomatis terkirim (auto-submit)</b>.
-        </div>
-        @endif
-        Pastikan koneksi internet stabil!
-    </div>`;
+        const msg = `<div style="text-align:left;line-height:1.6;font-size:14px;color:var(--color-text-secondary);">
+            Mulai ujian sekarang? Timer akan langsung berjalan setelah Anda menekan tombol.<br><br>
+            @if($event->getSetting('anti_cheat_enabled', true))
+            <div style="background:#fef2f2;border:1px solid #fecaca;padding:12px;border-radius:12px;color:#dc2626;margin-bottom:12px;">
+                <b>⚠️ PERHATIAN: SISTEM AUTO-SUBMIT</b><br>
+                Sistem memantau ketat aktivitas Anda. <b>Batas pelanggaran: maksimal ${maxViolations}x.</b><br>
+                Pelanggaran tercatat jika Anda:<br>
+                • Membuka halaman/tab lain<br>
+                • Keluar dari mode layar penuh<br>
+                • Melakukan copy/paste atau klik kanan<br><br>
+                Jika melanggar batas, ujian akan <b>otomatis terkirim (auto-submit)</b>.
+            </div>
+            @endif
+            Pastikan koneksi internet stabil!
+        </div>`;
 
     showConfirm('Konfirmasi Ujian', msg, 'warning').then(res => {
         if (!res) return;

@@ -557,7 +557,8 @@
             fetch(VIOLATION_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': CSRF, 'Accept': 'application/json' },
-                body: JSON.stringify({ type })
+                body: JSON.stringify({ type }),
+                keepalive: true
             })
             .then(r => r.json())
             .then(data => {
@@ -598,6 +599,18 @@
         // ─── Tab Switch / Screen Switch (Paling Penting) ───────────
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) reportViolation('tab_switch');
+        });
+
+        // Deteksi kuat saat user keluar dari app/tab (khususnya Safari iOS & Mobile)
+        window.addEventListener('pagehide', () => {
+            reportViolation('tab_switch');
+        });
+
+        // Deteksi jika user ganti aplikasi tapi belum full blur
+        document.addEventListener('mouseleave', (e) => {
+            if (e.clientY <= 0 || e.clientX <= 0 || (e.clientX >= window.innerWidth || e.clientY >= window.innerHeight)) {
+                reportViolation('tab_switch');
+            }
         });
 
         // Window blur (Alt+Tab, click di luar window, notifikasi HP)
