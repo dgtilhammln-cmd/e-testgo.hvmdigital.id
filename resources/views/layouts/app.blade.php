@@ -580,22 +580,61 @@
                         </a>
                     @endif
 
-                    {{-- Message / Ticket Icon --}}
-                    @php
-                        if(auth()->user()->isParticipant()) {
-                            $msgUrl = route('peserta.tickets.index');
-                        } elseif(auth()->user()->isOrganizer()) {
-                            $msgUrl = route('organizer.tickets.index');
-                        } else {
-                            $msgUrl = route('superadmin.tickets.index');
-                        }
-                    @endphp
-                    <a href="{{ $msgUrl }}" style="background:var(--color-surface-soft);border:1px solid var(--color-border);border-radius:14px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.2s;text-decoration:none;" title="Pesan & Tiket">
-                        <i class="fas fa-comment-dots" style="font-size:15px;color:var(--color-text-secondary);"></i>
-                        @if(isset($unreadTickets) && $unreadTickets > 0)
-                            <span style="position:absolute;top:6px;right:6px;width:8px;height:8px;background:#ef4444;border-radius:50%;border:1.5px solid #fff;"></span>
-                        @endif
-                    </a>
+                    {{-- Message / Tour Trigger --}}
+                    @if(auth()->user()->isOrganizer())
+                        <div style="position:relative;" class="tour-dropdown-container">
+                            <button id="tourDropdownBtn" style="background:var(--color-surface-soft);border:1px solid var(--color-border);border-radius:14px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.2s;text-decoration:none;color:var(--color-text-secondary);" title="Aktifkan Panduan">
+                                <i class="fas fa-magic" style="font-size:15px;"></i>
+                            </button>
+                            <div id="tourDropdownMenu" style="display:none;position:absolute;top:50px;right:0;width:280px;background:#fff;border-radius:12px;box-shadow:0 10px 25px rgba(0,0,0,0.1);z-index:9999;overflow:hidden;border:1px solid var(--color-border);">
+                                <a href="javascript:void(0)" onclick="triggerTour('organizer')" style="display:flex;align-items:center;padding:14px 16px;text-decoration:none;color:var(--color-text-primary);font-size:13px;font-weight:700;border-bottom:1px solid var(--color-border);transition:.2s;" onmouseover="this.style.background='var(--color-surface-soft)'" onmouseout="this.style.background='#fff'">
+                                    <div style="width:28px;height:28px;background:#dbeafe;color:#2563eb;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-right:12px;">
+                                        <i class="fas fa-chalkboard-teacher"></i>
+                                    </div>
+                                    Aktifkan Panduan Penyelenggara
+                                </a>
+                                <a href="javascript:void(0)" onclick="triggerTour('peserta')" style="display:flex;align-items:center;padding:14px 16px;text-decoration:none;color:var(--color-text-primary);font-size:13px;font-weight:700;transition:.2s;" onmouseover="this.style.background='var(--color-surface-soft)'" onmouseout="this.style.background='#fff'">
+                                    <div style="width:28px;height:28px;background:#dcfce7;color:#16a34a;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-right:12px;">
+                                        <i class="fas fa-user-graduate"></i>
+                                    </div>
+                                    Aktifkan Panduan Peserta
+                                </a>
+                            </div>
+                        </div>
+                        <script>
+                            document.addEventListener('DOMContentLoaded', () => {
+                                const tourMenu = document.getElementById('tourDropdownMenu');
+                                const tourContainer = document.querySelector('.tour-dropdown-container');
+                                
+                                tourContainer.addEventListener('mouseenter', () => tourMenu.style.display = 'block');
+                                tourContainer.addEventListener('mouseleave', () => tourMenu.style.display = 'none');
+                            });
+
+                            function triggerTour(type) {
+                                if (type === 'organizer') {
+                                    sessionStorage.setItem('force_organizer_tour', 'true');
+                                    window.location.href = "{{ route('organizer.dashboard') }}";
+                                } else {
+                                    sessionStorage.setItem('force_peserta_tour', 'true');
+                                    window.location.href = "{{ route('peserta.dashboard') }}";
+                                }
+                            }
+                        </script>
+                    @else
+                        @php
+                            if(auth()->user()->isParticipant()) {
+                                $msgUrl = route('peserta.tickets.index');
+                            } else {
+                                $msgUrl = route('superadmin.tickets.index');
+                            }
+                        @endphp
+                        <a href="{{ $msgUrl }}" style="background:var(--color-surface-soft);border:1px solid var(--color-border);border-radius:14px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.2s;text-decoration:none;" title="Pesan & Tiket">
+                            <i class="fas fa-comment-dots" style="font-size:15px;color:var(--color-text-secondary);"></i>
+                            @if(isset($unreadTickets) && $unreadTickets > 0)
+                                <span style="position:absolute;top:6px;right:6px;width:8px;height:8px;background:#ef4444;border-radius:50%;border:1.5px solid #fff;"></span>
+                            @endif
+                        </a>
+                    @endif
 
                     {{-- Notification Bell --}}
                     <div style="position:relative;" id="notif-wrapper">

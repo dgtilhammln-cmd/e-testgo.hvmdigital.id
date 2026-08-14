@@ -231,10 +231,13 @@
         @endif
     </div>
 
-    @if(!auth()->user()->has_completed_tour)
-        <script>
-            document.addEventListener('DOMContentLoaded', function () {
-                if (typeof window.driver !== 'undefined') {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const needsTour = {{ !auth()->user()->has_completed_tour ? 'true' : 'false' }};
+            const forceTour = sessionStorage.getItem('force_organizer_tour') === 'true';
+            
+            if ((needsTour || forceTour) && typeof window.driver !== 'undefined') {
+                sessionStorage.removeItem('force_organizer_tour');
                     const driver = window.driver.js.driver;
 
                     const tour = driver({
@@ -338,5 +341,4 @@
                 }
             });
         </script>
-    @endif
 @endsection

@@ -697,8 +697,13 @@ function previewAvatar(input) {
 // Tour Guide Logic
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
-    // Only run tour if driver is available and user hasn't completed it
-    if (typeof driver !== 'undefined' && !localStorage.getItem('peserta_tour_completed')) {
+    const forcePesertaTour = sessionStorage.getItem('force_peserta_tour') === 'true';
+    
+    // Only run tour if driver is available and user hasn't completed it (or forced)
+    if (typeof driver !== 'undefined' && (!localStorage.getItem('peserta_tour_completed') || forcePesertaTour)) {
+        sessionStorage.removeItem('force_peserta_tour');
+        localStorage.removeItem('peserta_tour_completed');
+        
         let tourSteps = [];
 
         // Mobile vs Desktop detection
