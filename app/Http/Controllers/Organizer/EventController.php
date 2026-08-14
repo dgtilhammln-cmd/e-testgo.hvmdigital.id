@@ -167,10 +167,6 @@ class EventController extends Controller
             $roundIds = $event->rounds()->pluck('id')->toArray();
             if (!empty($roundIds)) {
                 // Delete question images
-                $qImages = DB::table('questions')->whereIn('round_id', $roundIds)->whereNotNull('content_image_url')->pluck('content_image_url')->toArray();
-                if (!empty($qImages)) Storage::disk('public')->delete($qImages);
-
-                DB::table('questions')->whereIn('round_id', $roundIds)->delete();
                 DB::table('participant_round')->whereIn('round_id', $roundIds)->delete();
                 \App\Models\ExamSession::whereIn('round_id', $roundIds)->forceDelete();
                 \App\Models\Round::whereIn('id', $roundIds)->forceDelete();
@@ -179,10 +175,10 @@ class EventController extends Controller
             // Delete question banks and their questions
             $bankIds = $event->questionBanks()->pluck('id')->toArray();
             if (!empty($bankIds)) {
-                $qImagesBank = DB::table('questions')->whereIn('question_bank_id', $bankIds)->whereNotNull('content_image_url')->pluck('content_image_url')->toArray();
+                $qImagesBank = DB::table('questions')->whereIn('bank_id', $bankIds)->whereNotNull('content_image_url')->pluck('content_image_url')->toArray();
                 if (!empty($qImagesBank)) Storage::disk('public')->delete($qImagesBank);
 
-                DB::table('questions')->whereIn('question_bank_id', $bankIds)->delete();
+                DB::table('questions')->whereIn('bank_id', $bankIds)->delete();
                 \App\Models\QuestionBank::whereIn('id', $bankIds)->forceDelete();
             }
 

@@ -66,17 +66,54 @@
 
                 <div id="{{ $loop->first ? 'tour-index-event-card' : 'event-card-' . $event->id }}" class="event-card"
                     data-name="{{ strtolower($event->name) }}" data-status="{{ $event->status }}"
-                    style="border-radius:20px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.1);transition:.25s;cursor:pointer;position:relative;"
+                    style="border-radius:20px;box-shadow:0 4px 20px rgba(0,0,0,.1);transition:.25s;cursor:pointer;position:relative;"
                     onclick="window.location='{{ route('organizer.events.show', $event) }}'"
                     onmouseover="this.style.transform='translateY(-5px)';this.style.boxShadow='0 16px 40px rgba(0,0,0,.18)'"
                     onmouseout="this.style.transform='';this.style.boxShadow='0 4px 20px rgba(0,0,0,.1)'">
 
-                    {{-- Full card cover (gradient or poster) --}}
-                    <div
-                        style="position:relative;min-height:160px;background:linear-gradient(160deg,var(--grad-start),var(--grad-end));display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;">
+                    {{-- 3-dot Menu (Outside overflow hidden to prevent clipping) --}}
+                    <div style="position:absolute;top:8px;right:8px;z-index:20;" onclick="event.stopPropagation()">
+                        <button id="dd-{{ $event->id }}" onclick="toggleMenu({{ $event->id }})"
+                            style="width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.4);color:#fff;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.2s;"
+                            onmouseover="this.style.background='rgba(255,255,255,.4)'"
+                            onmouseout="this.style.background='rgba(255,255,255,.25)'">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <div id="menu-{{ $event->id }}"
+                            style="display:none;position:absolute;right:0;top:36px;background:var(--color-surface);box-shadow:0 8px 24px rgba(0,0,0,.15);border-radius:12px;padding:8px;min-width:160px;z-index:50;border:1px solid var(--color-border);">
+                            <a href="{{ route('organizer.events.edit', $event) }}"
+                                style="display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--color-text-primary);text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;transition:.15s;"
+                                onmouseover="this.style.background='var(--color-surface-hover)'"
+                                onmouseout="this.style.background=''">
+                                <i class="fas fa-pencil" style="color:var(--color-primary);width:16px;"></i> Edit Event
+                            </a>
+                            <a href="{{ route('organizer.participants.index', $event) }}"
+                                style="display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--color-text-primary);text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;transition:.15s;"
+                                onmouseover="this.style.background='var(--color-surface-hover)'"
+                                onmouseout="this.style.background=''">
+                                <i class="fas fa-users" style="color:var(--color-primary);width:16px;"></i> Kelola Peserta
+                            </a>
+                            <div style="height:1px;background:var(--color-border);margin:6px 0;"></div>
+                            <form id="delete-form-{{ $event->id }}" method="POST" action="{{ route('organizer.events.destroy', $event) }}" style="margin:0;">
+                                @csrf @method('DELETE')
+                                <button type="button"
+                                    onclick="confirmDeleteEvent({{ $event->id }}, '{{ addslashes($event->name) }}')"
+                                    style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--color-danger);background:none;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;"
+                                    onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background=''">
+                                    <i class="fas fa-trash" style="width:16px;"></i> Hapus Event
+                                </button>
+                            </form>
+                        </div>
+                    </div>
 
-                        {{-- BG Poster --}}
-                        @if($event->poster_image)
+                    {{-- Inner wrapper for overflow hidden to keep border radius without clipping the dropdown menu --}}
+                    <div style="border-radius:20px;overflow:hidden;">
+                        {{-- Full card cover (gradient or poster) --}}
+                        <div
+                            style="position:relative;min-height:160px;background:linear-gradient(160deg,var(--grad-start),var(--grad-end));display:flex;flex-direction:column;justify-content:flex-end;">
+
+                            {{-- BG Poster --}}
+                            @if($event->poster_image)
                             <img src="{{ Storage::url($event->poster_image) }}" alt="{{ $event->name }}"
                                 style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:.4s;"
                                 onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
@@ -104,40 +141,6 @@
                             </span>
                         </div>
 
-                        {{-- 3-dot Menu --}}
-                        <div style="position:absolute;top:8px;right:8px;z-index:10;" onclick="event.stopPropagation()">
-                            <button id="dd-{{ $event->id }}" onclick="toggleMenu({{ $event->id }})"
-                                style="width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.25);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.4);color:#fff;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.2s;"
-                                onmouseover="this.style.background='rgba(255,255,255,.4)'"
-                                onmouseout="this.style.background='rgba(255,255,255,.25)'">
-                                <i class="fas fa-ellipsis-v"></i>
-                            </button>
-                            <div id="menu-{{ $event->id }}"
-                                style="display:none;position:absolute;right:0;top:36px;background:var(--color-surface);box-shadow:0 8px 24px rgba(0,0,0,.15);border-radius:12px;padding:8px;min-width:160px;z-index:50;border:1px solid var(--color-border);">
-                                <a href="{{ route('organizer.events.edit', $event) }}"
-                                    style="display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--color-text-primary);text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;transition:.15s;"
-                                    onmouseover="this.style.background='var(--color-surface-hover)'"
-                                    onmouseout="this.style.background=''">
-                                    <i class="fas fa-pencil" style="color:var(--color-primary);width:16px;"></i> Edit Event
-                                </a>
-                                <a href="{{ route('organizer.participants.index', $event) }}"
-                                    style="display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--color-text-primary);text-decoration:none;border-radius:8px;font-size:13px;font-weight:600;transition:.15s;"
-                                    onmouseover="this.style.background='var(--color-surface-hover)'"
-                                    onmouseout="this.style.background=''">
-                                    <i class="fas fa-users" style="color:var(--color-primary);width:16px;"></i> Kelola Peserta
-                                </a>
-                                <div style="height:1px;background:var(--color-border);margin:6px 0;"></div>
-                                <form id="delete-form-{{ $event->id }}" method="POST" action="{{ route('organizer.events.destroy', $event) }}" style="margin:0;">
-                                    @csrf @method('DELETE')
-                                    <button type="button"
-                                        onclick="confirmDeleteEvent({{ $event->id }}, '{{ addslashes($event->name) }}')"
-                                        style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--color-danger);background:none;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;"
-                                        onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background=''">
-                                        <i class="fas fa-trash" style="width:16px;"></i> Hapus Event
-                                    </button>
-                                </form>
-                            </div>
-                        </div>
 
                         {{-- Event name + date inside gradient --}}
 
