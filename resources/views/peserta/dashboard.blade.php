@@ -711,7 +711,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     
     // Only run tour if driver is available and user hasn't completed it (or forced)
-    if (typeof driver !== 'undefined' && (!localStorage.getItem('peserta_tour_completed') || forcePesertaTour || serverForceTour)) {
+    if (typeof window.driver !== 'undefined' && (!localStorage.getItem('peserta_tour_completed') || forcePesertaTour || serverForceTour)) {
         sessionStorage.removeItem('force_peserta_tour');
         localStorage.removeItem('peserta_tour_completed');
         
@@ -760,7 +760,8 @@ document.addEventListener('DOMContentLoaded', () => {
             );
         }
 
-        const tour = driver({
+        const driverObj = window.driver.js.driver;
+        const tour = driverObj({
             showProgress: true,
             animate: true,
             allowClose: false,
