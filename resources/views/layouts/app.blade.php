@@ -652,7 +652,7 @@
                                     window.location.href = "{{ route('organizer.dashboard') }}";
                                 } else {
                                     // POST to server to set flag for all peserta
-                                    fetch("{{ route('tour.activate-peserta') }}", {
+                                    fetch("{{ route('organizer.tour.activate-peserta') }}", {
                                         method: 'POST',
                                         headers: {
                                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content || '{{ csrf_token() }}',
