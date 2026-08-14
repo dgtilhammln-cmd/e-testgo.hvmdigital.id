@@ -263,15 +263,81 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">Kategori Penyelenggara <span style="color:#ef4444">*</span></label>
-                        <select name="organizer_type" class="form-input" required style="cursor: pointer; font-family: 'Manrope', 'Font Awesome 6 Free', 'FontAwesome'; font-weight: 600;">
-                            <option value="">-- Pilih Kategori --</option>
-                            <option value="guru" {{ old('organizer_type', $user->organizer_type) == 'guru' ? 'selected' : '' }}>&#xf51c; &nbsp;Guru / Dosen</option>
-                            <option value="sekolah" {{ old('organizer_type', $user->organizer_type) == 'sekolah' ? 'selected' : '' }}>&#xf549; &nbsp;Sekolah / Madrasah</option>
-                            <option value="perguruan_tinggi" {{ old('organizer_type', $user->organizer_type) == 'perguruan_tinggi' ? 'selected' : '' }}>&#xf19d; &nbsp;Perguruan Tinggi</option>
-                            <option value="lembaga" {{ old('organizer_type', $user->organizer_type) == 'lembaga' ? 'selected' : '' }}>&#xf19c; &nbsp;Lembaga Pendidikan</option>
-                            <option value="komunitas" {{ old('organizer_type', $user->organizer_type) == 'komunitas' ? 'selected' : '' }}>&#xf0c0; &nbsp;Komunitas / Organisasi</option>
-                            <option value="perusahaan" {{ old('organizer_type', $user->organizer_type) == 'perusahaan' ? 'selected' : '' }}>&#xf1ad; &nbsp;Perusahaan / Korporat</option>
-                        </select>
+                        <div class="custom-select-wrapper" style="position: relative;">
+                            <input type="hidden" name="organizer_type" id="organizer_type_input" value="{{ old('organizer_type', $user->organizer_type) }}" required>
+                            
+                            <div class="form-input" id="custom_select_trigger" style="cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-weight: 600;">
+                                <div id="custom_select_selected" style="display: flex; align-items: center; gap: 8px;">
+                                    <span style="color: #94a3b8;">-- Pilih Kategori --</span>
+                                </div>
+                                <i class="fas fa-chevron-down" style="font-size: 12px; color: #64748b;"></i>
+                            </div>
+                        
+                            <div id="custom_select_options" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; margin-top: 4px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); z-index: 50; max-height: 250px; overflow-y: auto;">
+                                <!-- Options rendered by JS -->
+                            </div>
+                        </div>
+                        
+                        <script>
+                        document.addEventListener('DOMContentLoaded', function() {
+                            const categories = [
+                                { value: '', label: '-- Pilih Kategori --', icon: '' },
+                                { value: 'guru', label: 'Guru / Dosen', icon: 'fas fa-chalkboard-teacher' },
+                                { value: 'sekolah', label: 'Sekolah / Madrasah', icon: 'fas fa-school' },
+                                { value: 'perguruan_tinggi', label: 'Perguruan Tinggi', icon: 'fas fa-graduation-cap' },
+                                { value: 'lembaga', label: 'Lembaga Pendidikan', icon: 'fas fa-university' },
+                                { value: 'komunitas', label: 'Komunitas / Organisasi', icon: 'fas fa-users' },
+                                { value: 'perusahaan', label: 'Perusahaan / Korporat', icon: 'fas fa-building' }
+                            ];
+                        
+                            const input = document.getElementById('organizer_type_input');
+                            const trigger = document.getElementById('custom_select_trigger');
+                            const selectedContainer = document.getElementById('custom_select_selected');
+                            const optionsContainer = document.getElementById('custom_select_options');
+                            
+                            const renderSelected = (val) => {
+                                const cat = categories.find(c => c.value === val) || categories[0];
+                                if (cat.value === '') {
+                                    selectedContainer.innerHTML = `<span style="color: #94a3b8;">${cat.label}</span>`;
+                                } else {
+                                    selectedContainer.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;background:#f0fdf4;color:#16a34a;border-radius:6px;flex-shrink:0;"><i class="${cat.icon}" style="font-size:11px;"></i></div> <span>${cat.label}</span>`;
+                                }
+                            };
+                        
+                            categories.forEach(cat => {
+                                const div = document.createElement('div');
+                                div.style.cssText = "padding: 10px 14px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13px; transition: background 0.2s; border-bottom: 1px solid #f1f5f9;";
+                                div.onmouseover = () => div.style.background = "#f8fafc";
+                                div.onmouseout = () => div.style.background = "transparent";
+                                
+                                if (cat.value === '') {
+                                    div.innerHTML = `<span style="color: #94a3b8;">${cat.label}</span>`;
+                                } else {
+                                    div.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;width:24px;height:24px;background:#f1f5f9;color:#64748b;border-radius:6px;flex-shrink:0;"><i class="${cat.icon}" style="font-size:11px;"></i></div> <span>${cat.label}</span>`;
+                                }
+                        
+                                div.onclick = () => {
+                                    input.value = cat.value;
+                                    renderSelected(cat.value);
+                                    optionsContainer.style.display = 'none';
+                                };
+                                optionsContainer.appendChild(div);
+                            });
+                        
+                            renderSelected(input.value);
+                        
+                            trigger.onclick = (e) => {
+                                e.stopPropagation();
+                                optionsContainer.style.display = optionsContainer.style.display === 'none' ? 'block' : 'none';
+                            };
+                        
+                            document.addEventListener('click', (e) => {
+                                if (!trigger.contains(e.target) && !optionsContainer.contains(e.target)) {
+                                    optionsContainer.style.display = 'none';
+                                }
+                            });
+                        });
+                        </script>
                     </div>
                 </div>
 
