@@ -134,6 +134,7 @@
                                         style="width:100%;display:flex;align-items:center;gap:10px;padding:10px 14px;color:var(--color-danger);background:none;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s;"
                                         onmouseover="this.style.background='#fef2f2'" onmouseout="this.style.background=''">
                                         <i class="fas fa-trash" style="width:16px;"></i> Hapus Event
+                                    </button>
                                 </form>
                             </div>
                         </div>
