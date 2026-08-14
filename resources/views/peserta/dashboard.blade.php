@@ -392,7 +392,7 @@
                                 @php
                                     $requireAvatar = $event->organizer && $event->organizer->require_participant_avatar;
                                 @endphp
-                                <form method="POST" action="{{ route('peserta.exam.start', $round) }}" id="startForm-{{ $round->id }}" onsubmit="startWithJitter(event, this, {{ $requireAvatar ? 'true' : 'false' }}, {{ $hasAvatar ? 'true' : 'false' }}, {{ $round->auto_submit_threshold }})">
+                                <form method="POST" action="{{ route('peserta.exam.start', $round) }}" id="startForm-{{ $round->id }}" onsubmit="startWithJitter(event, this, {{ $requireAvatar ? 'true' : 'false' }}, {{ $hasAvatar ? 'true' : 'false' }}, {{ $round->auto_submit_threshold }}, {{ $event->participants()->count() }})">
                                     @csrf
                                     <button type="submit" class="btn btn-primary btn-sm" id="startBtn-{{ $round->id }}" style="font-weight:700;">
                                         <i class="fas fa-play-circle"></i> Mulai Ujian
@@ -544,7 +544,7 @@ document.querySelectorAll('[data-time]').forEach(el => {
     setInterval(tick, 1000);
 });
 
-    function startWithJitter(e, form, requireAvatar, hasAvatar, maxViolations) {
+    function startWithJitter(e, form, requireAvatar, hasAvatar, maxViolations, participantCount) {
         e.preventDefault();
 
         if (requireAvatar && !hasAvatar) {
@@ -577,10 +577,14 @@ document.querySelectorAll('[data-time]').forEach(el => {
         if (!res) return;
 
         // ══════════════════════════════════════════════════
-        // RANDOM JITTER: Tunda 2-12 detik secara acak
-        // Mencegah 250 peserta hit server di detik yang sama
+        // ADAPTIVE JITTER: Delay menyesuaikan jumlah peserta
         // ══════════════════════════════════════════════════
-        const jitterSec = Math.floor(Math.random() * 11) + 2; // 2–12 detik
+        let maxJitter = 12; // default < 100 peserta
+        if (participantCount > 0) {
+            maxJitter = 10 + (Math.floor(participantCount / 100) * 10);
+        }
+        
+        const jitterSec = Math.floor(Math.random() * (maxJitter - 1)) + 2; // 2 to maxJitter seconds
         const btn = form.querySelector('button[type="submit"]');
         let countdown = jitterSec;
 
