@@ -212,8 +212,8 @@ class ParticipantController extends Controller
         $participants = Participant::where('event_id', $event->id)->get();
         foreach ($participants as $p) {
             if ($p->user) {
-                if ($p->user->avatar_path) Storage::disk('public')->delete($p->user->avatar_path);
-                if ($p->user->id_card_bg_path) Storage::disk('public')->delete($p->user->id_card_bg_path);
+                if ($p->user->avatar_path) \Storage::disk('public')->delete($p->user->avatar_path);
+                if ($p->user->id_card_bg_path) \Storage::disk('public')->delete($p->user->id_card_bg_path);
                 $p->user->forceDelete();
             }
             $p->forceDelete();
