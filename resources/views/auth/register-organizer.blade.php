@@ -328,7 +328,7 @@
             </p>
         </div>
 
-        <a href="/apps" class="back-link">
+        <a href="/app" class="back-link">
             <i class="fas fa-arrow-left"></i> Kembali ke Beranda
         </a>
 
