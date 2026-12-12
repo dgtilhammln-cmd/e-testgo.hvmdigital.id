@@ -37,12 +37,19 @@
 
         /* Driver.js for Guided Tour */
         div.driver-popover {
+            position: fixed !important;
+            z-index: 1000000000 !important;
+            display: block !important;
+            visibility: visible !important;
+            min-width: 260px !important;
+            max-width: 340px !important;
             border-radius: 16px !important;
-            padding: 24px !important;
+            padding: 20px 22px !important;
             font-family: 'Montserrat', sans-serif !important;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.15) !important;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2) !important;
             border: none !important;
             background: #ffffff !important;
+            color: #0f172a !important;
         }
         div.driver-popover * {
             font-family: 'Montserrat', sans-serif !important;
@@ -383,8 +390,17 @@
             
             /* Notification Dropdown Mobile Fix */
             #notif-panel {
-                width: 300px !important;
-                right: -60px !important;
+                position: fixed !important;
+                top: 66px !important;
+                left: 12px !important;
+                right: 12px !important;
+                width: auto !important;
+                max-width: 420px;
+                margin: 0 auto;
+                border-radius: 18px !important;
+            }
+            #notif-list {
+                max-height: 60vh !important;
             }
             
             /* Premium Mobile Adjustments */
@@ -656,7 +672,7 @@
                                 $msgUrl = route('superadmin.tickets.index');
                             }
                         @endphp
-                        <a href="{{ $msgUrl }}" style="background:var(--color-surface-soft);border:1px solid var(--color-border);border-radius:14px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.2s;text-decoration:none;" title="Pesan & Tiket">
+                        <a href="{{ $msgUrl }}" class="mobile-hide" style="background:var(--color-surface-soft);border:1px solid var(--color-border);border-radius:14px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:.2s;text-decoration:none;" title="Pesan & Tiket">
                             <i class="fas fa-comment-dots" style="font-size:15px;color:var(--color-text-secondary);"></i>
                             @if(isset($unreadTickets) && $unreadTickets > 0)
                                 <span style="position:absolute;top:6px;right:6px;width:8px;height:8px;background:#ef4444;border-radius:50%;border:1.5px solid #fff;"></span>
@@ -672,14 +688,19 @@
                         </button>
 
                         {{-- Dropdown Panel --}}
-                        <div id="notif-panel" style="display:none;position:absolute;top:calc(100% + 12px);right:0;width:360px;background:#fff;border-radius:20px;box-shadow:0 24px 48px rgba(0,0,0,.14),0 0 0 1px rgba(0,0,0,.06);z-index:9000;overflow:hidden;">
-                            <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--color-border);">
-                                <h4 style="font-size:15px;font-weight:800;color:var(--color-text-primary);margin:0;"><i class="fas fa-bell" style="color:var(--color-primary);margin-right:8px;"></i>Notifikasi</h4>
-                                <button onclick="markAllRead()" style="font-size:12px;font-weight:700;color:var(--color-primary);background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:8px;" title="Tandai semua dibaca">Baca Semua</button>
+                        <div id="notif-panel" style="display:none;position:absolute;top:calc(100% + 12px);right:0;width:360px;background:#fff;border-radius:18px;box-shadow:0 20px 48px rgba(15,23,42,.14),0 0 0 1px rgba(15,23,42,.06);z-index:9000;overflow:hidden;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--color-border);background:#fff;">
+                                <h4 style="font-size:14px;font-weight:800;color:var(--color-text-primary);margin:0;display:flex;align-items:center;gap:8px;">
+                                    <span style="width:26px;height:26px;border-radius:8px;background:rgba(29,179,73,0.1);color:var(--color-primary);display:inline-flex;align-items:center;justify-content:center;font-size:12px;">
+                                        <i class="fas fa-bell"></i>
+                                    </span>
+                                    Notifikasi
+                                </h4>
+                                <button onclick="markAllRead()" style="font-size:11.5px;font-weight:700;color:var(--color-primary);background:rgba(29,179,73,0.08);border:none;cursor:pointer;padding:5px 10px;border-radius:8px;transition:.15s;" title="Tandai semua dibaca">Baca Semua</button>
                             </div>
-                            <div id="notif-list" style="max-height:380px;overflow-y:auto;"></div>
-                            <div style="padding:12px 20px;border-top:1px solid var(--color-border);text-align:center;">
-                                <span style="font-size:11px;color:var(--color-text-tertiary);">Hanya 20 notifikasi terbaru yang ditampilkan</span>
+                            <div id="notif-list" style="max-height:380px;overflow-y:auto;background:#fff;"></div>
+                            <div style="padding:10px 18px;border-top:1px solid var(--color-border);text-align:center;background:var(--color-surface-soft);">
+                                <span style="font-size:11px;color:var(--color-text-tertiary);font-weight:500;">Menampilkan 20 notifikasi terbaru</span>
                             </div>
                         </div>
                     </div>
@@ -779,47 +800,23 @@
                         </div>
                     </div>
 
-                    <div style="margin-bottom:8px;">
-                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:2px;">Nama Lengkap</label>
-                        <input type="text" name="name" required style="width:100%;padding:8px 10px;border:1px solid var(--color-border);border-radius:8px;font-size:12px;font-family:inherit;box-sizing:border-box;" placeholder="Masukkan nama" value="{{ auth()->user()->name }}">
-                    </div>
-                    <div style="margin-bottom:8px;">
-                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:2px;">Nomor WhatsApp</label>
-                        <input type="text" name="wa_number" required style="width:100%;padding:8px 10px;border:1px solid var(--color-border);border-radius:8px;font-size:12px;font-family:inherit;box-sizing:border-box;" placeholder="08..." value="{{ auth()->user()->phone ?? '' }}">
-                    </div>
-
                     @php
                         $userEvents = auth()->check() && auth()->user()->isParticipant()
                             ? \App\Models\Participant::where('user_id', auth()->id())->with('event:id,name')->get()->pluck('event')->unique('id')->filter()
                             : collect();
+                        $defaultEventId = $userEvents->first()?->id ?? 'general';
                     @endphp
 
-                    <div style="margin-bottom:6px;">
-                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:2px;">Pilih Event Terkait</label>
-                        <select name="event_id" required style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:8px;font-size:12px;font-family:inherit;background:#fff;box-sizing:border-box;">
-                            <option value="">-- Pilih Event --</option>
-                            @foreach($userEvents as $evt)
-                                <option value="{{ $evt->id }}">{{ $evt->name }}</option>
-                            @endforeach
-                            <option value="general">Lainnya / Pertanyaan Umum</option>
-                        </select>
-                    </div>
+                    <input type="hidden" name="name" value="{{ auth()->user()->name }}">
+                    <input type="hidden" name="wa_number" value="{{ auth()->user()->phone ?: '-' }}">
+                    <input type="hidden" name="event_id" value="{{ $defaultEventId }}">
+                    <input type="hidden" name="needs" value="Pertanyaan Umum">
 
-                    <div style="margin-bottom:6px;">
-                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:2px;">Kebutuhan</label>
-                        <select name="needs" required style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:8px;font-size:12px;font-family:inherit;background:#fff;box-sizing:border-box;">
-                            <option value="Kendala Login / Ujian">Kendala Login / Ujian</option>
-                            <option value="Pertanyaan Seputar Event">Pertanyaan Seputar Event</option>
-                            <option value="Perubahan Data">Perubahan Data</option>
-                            <option value="Masalah Teknis Platform">Masalah Teknis Platform</option>
-                            <option value="Lainnya">Lainnya</option>
-                        </select>
+                    <div style="margin-bottom:12px;">
+                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:4px;">Pesan / Kendala</label>
+                        <textarea name="message" required rows="3" style="width:100%;padding:10px 12px;border:1px solid var(--color-border);border-radius:10px;font-size:12.5px;font-family:inherit;resize:none;box-sizing:border-box;line-height:1.5;" placeholder="Tuliskan pesan Anda secara detail..."></textarea>
                     </div>
-                    <div style="margin-bottom:8px;">
-                        <label style="display:block;font-size:11px;font-weight:700;color:var(--color-text-secondary);margin-bottom:2px;">Pesan / Kendala</label>
-                        <textarea name="message" required rows="2" style="width:100%;padding:6px 10px;border:1px solid var(--color-border);border-radius:8px;font-size:12px;font-family:inherit;resize:none;box-sizing:border-box;" placeholder="Tuliskan pesan Anda secara detail..."></textarea>
-                    </div>
-                    <button type="submit" id="btn-submit-ticket" style="width:100%;padding:8px;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;">
+                    <button type="submit" id="btn-submit-ticket" style="width:100%;padding:10px;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));color:#fff;border:none;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:.2s;">
                         <i class="fas fa-paper-plane"></i> Kirim Pesan
                     </button>
                 </form>
@@ -1014,10 +1011,10 @@ document.addEventListener('click', function(e) {
 });
 
 const typeStyles = {
-    success: { bg: '#dcfce7', border: '#bbf7d0', color: '#166534', dot: '#16a34a' },
-    danger:  { bg: '#fee2e2', border: '#fecaca', color: '#991b1b', dot: '#dc2626' },
-    warning: { bg: '#fef9c3', border: '#fde68a', color: '#92400e', dot: '#d97706' },
-    info:    { bg: '#e0f2fe', border: '#bae6fd', color: '#0369a1', dot: '#0284c7' },
+    success: { bg: 'rgba(22, 163, 74, 0.08)', tint: 'rgba(22, 163, 74, 0.035)', border: 'rgba(22, 163, 74, 0.2)', color: '#166534', dot: '#16a34a', fallbackIcon: 'fas fa-check-circle' },
+    danger:  { bg: 'rgba(220, 38, 38, 0.08)', tint: 'rgba(220, 38, 38, 0.035)', border: 'rgba(220, 38, 38, 0.2)', color: '#991b1b', dot: '#dc2626', fallbackIcon: 'fas fa-exclamation-circle' },
+    warning: { bg: 'rgba(217, 119, 6, 0.09)', tint: 'rgba(217, 119, 6, 0.035)', border: 'rgba(217, 119, 6, 0.2)', color: '#92400e', dot: '#d97706', fallbackIcon: 'fas fa-exclamation-triangle' },
+    info:    { bg: 'rgba(2, 132, 199, 0.08)', tint: 'rgba(2, 132, 199, 0.035)', border: 'rgba(2, 132, 199, 0.2)', color: '#0369a1', dot: '#0284c7', fallbackIcon: 'fas fa-bell' },
 };
 
 function renderNotifications(data) {
@@ -1025,35 +1022,44 @@ function renderNotifications(data) {
     const badge = document.getElementById('notif-badge');
     if (!list) return;
 
-    // Update badge
     badge.style.display = data.unread_count > 0 ? 'block' : 'none';
 
     if (!data.notifications.length) {
-        list.innerHTML = `<div style="padding:40px 20px;text-align:center;">
-            <i class="fas fa-bell-slash" style="font-size:32px;color:var(--color-border);margin-bottom:12px;display:block;"></i>
-            <p style="font-size:13px;color:var(--color-text-tertiary);">Tidak ada notifikasi</p>
+        list.innerHTML = `<div style="padding:36px 20px;text-align:center;">
+            <div style="width:48px;height:48px;border-radius:14px;background:var(--color-surface-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                <i class="fas fa-bell-slash" style="font-size:20px;color:var(--color-text-tertiary);"></i>
+            </div>
+            <p style="font-size:13px;font-weight:600;color:var(--color-text-tertiary);margin:0;">Belum ada notifikasi</p>
         </div>`;
         return;
     }
 
     list.innerHTML = data.notifications.map(n => {
         const s = typeStyles[n.type] || typeStyles.info;
-        const unreadStyle = n.is_read ? '' : `border-left:3px solid ${s.dot};background:${s.bg};`;
+        const unreadStyle = n.is_read ? 'background:#fff;' : `background:${s.tint};border-left:3px solid ${s.dot};`;
+        const isFaIcon = n.icon && /\bfa[srldb]?\s+fa-|^fa-/.test(n.icon);
+        const iconHtml = isFaIcon
+            ? `<i class="${n.icon}" style="color:${s.dot};font-size:14px;"></i>`
+            : `<i class="${s.fallbackIcon}" style="color:${s.dot};font-size:14px;"></i>`;
         const actionBtn = (n.action_url && n.action_label)
-            ? `<a href="${n.action_url}" onclick="markRead(${n.id})" style="display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:${s.dot};text-decoration:none;">${n.action_label} →</a>`
+            ? `<a href="${n.action_url}" onclick="markRead(${n.id})" style="display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:11.5px;font-weight:700;color:${s.dot};text-decoration:none;">${n.action_label} <i class="fas fa-arrow-right" style="font-size:10px;"></i></a>`
             : '';
-        return `<div class="notif-item" data-id="${n.id}" onclick="markRead(${n.id})" style="padding:14px 20px;border-bottom:1px solid var(--color-border);cursor:pointer;transition:.15s;${unreadStyle}">
-            <div style="display:flex;gap:12px;align-items:flex-start;">
-                <div style="width:36px;height:36px;background:${s.bg};border:1px solid ${s.border};border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                    ${(n.icon && (n.icon.startsWith('fa-') || n.icon.startsWith('fas ') || n.icon.startsWith('fab '))) ? `<i class="${n.icon}" style="color:${s.dot};font-size:14px;"></i>` : `<span style="font-size:16px;">${n.icon || '🔔'}</span>`}
+        return `<div class="notif-item" data-id="${n.id}" onclick="markRead(${n.id})" style="padding:12px 16px;border-bottom:1px solid var(--color-border);cursor:pointer;transition:background .15s;${unreadStyle}">
+            <div style="display:flex;gap:11px;align-items:flex-start;">
+                <div style="width:34px;height:34px;background:${s.bg};border:1px solid ${s.border};border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+                    ${iconHtml}
                 </div>
                 <div style="flex:1;min-width:0;">
-                    <div style="font-size:13px;font-weight:800;color:var(--color-text-primary);margin-bottom:3px;">${n.title}</div>
-                    <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.5;">${n.body}</div>
-                    ${actionBtn}
-                    <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:6px;">${n.created_at}</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;">
+                        <div style="font-size:13px;font-weight:700;color:var(--color-text-primary);line-height:1.35;">${n.title}</div>
+                        ${!n.is_read ? `<span style="width:7px;height:7px;background:${s.dot};border-radius:50%;flex-shrink:0;"></span>` : ''}
+                    </div>
+                    <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.45;">${n.body}</div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                        ${actionBtn}
+                        <span style="font-size:10.5px;color:var(--color-text-tertiary);margin-top:5px;">${n.created_at}</span>
+                    </div>
                 </div>
-                ${!n.is_read ? `<span style="width:8px;height:8px;background:${s.dot};border-radius:50%;flex-shrink:0;margin-top:4px;"></span>` : ''}
             </div>
         </div>`;
     }).join('');

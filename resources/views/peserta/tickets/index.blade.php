@@ -45,9 +45,11 @@
     .chat-profile { display: none !important; }
 }
 @media (max-width: 768px) {
-    .chat-container { flex-direction: column; height: calc(100vh - 100px); }
-    .chat-sidebar { width: 100%; height: 40%; border-right: none; border-bottom: 1px solid var(--color-border); }
-    .chat-main { height: 60%; }
+    .chat-container { flex-direction: column; height: calc(100vh - 150px); min-height: 420px; }
+    .chat-sidebar { width: 100%; height: 38%; border-right: none; border-bottom: 1px solid var(--color-border); }
+    .chat-sidebar.is-empty-mobile { height: 100%; border-bottom: none; }
+    .chat-main { height: 62%; }
+    .chat-empty-main { display: none !important; }
 }
 
 /* Sidebar List */
@@ -152,7 +154,7 @@
 <div class="chat-container">
     
     {{-- COLUMN 1: Chat List --}}
-    <div class="chat-sidebar">
+    <div class="chat-sidebar {{ $tickets->isEmpty() ? 'is-empty-mobile' : '' }}">
         <div class="chat-sidebar-header">
             <div>
                 <h3 style="font-size:16px;font-weight:800;margin:0;color:var(--color-text-primary);">Pesan & Bantuan</h3>
@@ -375,7 +377,7 @@
         @endforeach
     @else
         {{-- EMPTY STATE --}}
-        <div class="chat-main" style="align-items:center;justify-content:center;background:#f8fafc;">
+        <div class="chat-main chat-empty-main" style="align-items:center;justify-content:center;background:#f8fafc;">
             <div style="text-align:center;opacity:0.5;">
                 <i class="fas fa-comments" style="font-size:48px;color:var(--color-text-tertiary);margin-bottom:16px;"></i>
                 <h3 style="font-size:18px;font-weight:700;color:var(--color-text-secondary);margin:0;">Mulai Percakapan</h3>

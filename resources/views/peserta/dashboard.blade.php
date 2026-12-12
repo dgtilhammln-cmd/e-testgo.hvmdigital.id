@@ -46,15 +46,15 @@
                     </div>
                 </div>
                 <div>
-                    <h2 style="font-size: clamp(16px, 4vw, 18px); font-weight: 800; color: var(--color-text-primary); margin: 0 0 4px 0; letter-spacing: -0.3px; line-height: 1.3;">{{ $greeting }}, {{ explode(' ', auth()->user()->name)[0] }}!</h2>
-                    <div style="font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <h2 class="peserta-greeting-name" style="font-size: clamp(16px, 4vw, 18px); font-weight: 800; color: var(--color-text-primary); margin: 0 0 4px 0; letter-spacing: -0.3px; line-height: 1.3;">{{ $greeting }}, {{ explode(' ', auth()->user()->name)[0] }}!</h2>
+                    <div class="peserta-greeting-subtitle" style="font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         <span style="display:flex;align-items:center;gap:4px;"><i class="fas fa-shield-alt" style="color:var(--color-primary);"></i> Pastikan koneksi internet stabil</span>
                         <span style="color:var(--color-border);">|</span>
                         <span style="display:flex;align-items:center;gap:4px;"><i class="fas fa-clock" style="color:var(--color-primary);"></i> Waktu Sistem:</span>
                     </div>
                 </div>
             </div>
-            <div class="mobile-only" style="text-align:right;">
+            <div class="mobile-only peserta-mobile-clock" style="text-align:right;">
                 <div style="font-size:10px;font-weight:800;color:var(--color-primary);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px;">Waktu Sistem</div>
                 <div id="clock-mobile" style="font-size:16px;font-weight:800;color:var(--color-primary);font-family:monospace;"></div>
             </div>
@@ -223,20 +223,21 @@
                     @if($participant->institution)<span><i class="fas fa-school" style="color:var(--color-primary);margin-right:6px;"></i>{{ $participant->institution }}</span>@endif
                     @if($participant->grade)<span><i class="fas fa-layer-group" style="color:var(--color-primary);margin-right:6px;"></i>{{ $participant->grade }}</span>@endif
                 </div>
-                <div class="mobile-wrap" style="display:flex;align-items:center;gap:10px;">
+                <div class="peserta-stat-pills">
                     @if($myRank)
-                    <div style="text-align:center;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));padding:8px 20px;border-radius:12px;">
-                        <div style="font-size:20px;font-weight:900;color:#fff;">{{ $myRank }}</div>
-                        <div style="font-size:10px;color:rgba(255,255,255,.8);font-weight:700;text-transform:uppercase;">Peringkat</div>
+                    <div class="peserta-stat-pill peserta-stat-pill-primary">
+                        <div class="peserta-stat-val">{{ $myRank }}</div>
+                        <div class="peserta-stat-lbl">Peringkat</div>
                     </div>
-                    <div style="text-align:center;background:#f0fdf4;border:1px solid #bbf7d0;padding:8px 20px;border-radius:12px;">
-                        <div style="font-size:20px;font-weight:900;color:#166534;">{{ number_format($myScore, 1) }}</div>
-                        <div style="font-size:10px;color:#16a34a;font-weight:700;text-transform:uppercase;">Total Poin</div>
+                    <div class="peserta-stat-pill peserta-stat-pill-soft">
+                        <div class="peserta-stat-val">{{ number_format($myScore, 1) }}</div>
+                        <div class="peserta-stat-lbl">Total Poin</div>
                     </div>
                     @endif
-                    <span style="background:{{ $participant->status==='active'?'#dcfce7':($participant->status==='completed'?'#f3f4f6':'#fef9c3') }};color:{{ $participant->status==='active'?'#166534':($participant->status==='completed'?'#6b7280':'#92400e') }};padding:6px 16px;border-radius:100px;font-size:12px;font-weight:700;text-transform:uppercase;">
-                        {{ $participant->status }}
-                    </span>
+                    <div class="peserta-stat-pill peserta-stat-pill-status {{ $participant->status==='active'?'is-active':($participant->status==='completed'?'is-completed':'is-registered') }}">
+                        <div class="peserta-stat-status-txt">{{ $participant->status }}</div>
+                        <div class="peserta-stat-lbl">Status</div>
+                    </div>
                 </div>
             </div>
             
@@ -257,18 +258,18 @@
                 $ytEmbedId = $matches[1] ?? null;
                 $ytEmbedUrl = $ytEmbedId ? "https://www.youtube.com/embed/{$ytEmbedId}?enablejsapi=1&rel=0&controls=0&modestbranding=1" : $ytUrl;
             @endphp
-            <div class="mobile-p-4 mobile-center" style="padding: 14px 16px;background:linear-gradient(135deg,#fef2f2,#fff5f5);border-top:1px solid #fecaca;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
-                <div style="display:flex;align-items:center;gap:12px;">
-                    <div style="width:44px;height:44px;background:#ef4444;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                        <i class="fab fa-youtube" style="font-size:22px;color:#fff;"></i>
+            <div class="peserta-yt-banner">
+                <div class="peserta-yt-info">
+                    <div class="peserta-yt-icon">
+                        <i class="fab fa-youtube"></i>
                     </div>
-                    <div>
-                        <div style="font-weight:800;font-size:14px;color:#991b1b;">Panduan Ujian Penyelenggara</div>
-                        <div style="font-size:12px;color:#b91c1c;">Tonton video panduan ini sebelum Anda memulai ujian.</div>
+                    <div style="min-width:0;">
+                        <div style="font-weight:800;font-size:13px;color:#991b1b;line-height:1.3;">Panduan Ujian Penyelenggara</div>
+                        <div style="font-size:11.5px;color:#b91c1c;line-height:1.4;margin-top:2px;">Tonton video panduan sebelum memulai ujian.</div>
                     </div>
                 </div>
-                <button type="button" onclick="openYtModal('{{ $ytEmbedUrl }}', {{ $ytSkippable ? 'true' : 'false' }})" class="btn btn-sm" style="background:#ef4444;color:#fff;font-weight:700;border:none;box-shadow:0 4px 12px rgba(239,68,68,.2);">
-                    <i class="fas fa-play-circle" style="margin-right:6px;"></i> Tonton Video Panduan
+                <button type="button" onclick="openYtModal('{{ $ytEmbedUrl }}', {{ $ytSkippable ? 'true' : 'false' }})" class="btn btn-sm peserta-yt-btn">
+                    <i class="fas fa-play-circle"></i> Tonton Video
                 </button>
             </div>
             @endif
@@ -516,6 +517,112 @@
 
 <style>
 @keyframes pulse-soft { 0%,100%{opacity:1} 50%{opacity:.7} }
+
+.peserta-stat-pills {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.peserta-stat-pill {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 86px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    text-align: center;
+}
+.peserta-stat-pill-primary {
+    background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+    color: #fff;
+}
+.peserta-stat-pill-soft {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+}
+.peserta-stat-pill-status.is-active { background: #dcfce7; border: 1px solid #bbf7d0; color: #166534; }
+.peserta-stat-pill-status.is-completed { background: #f3f4f6; border: 1px solid #e5e7eb; color: #4b5563; }
+.peserta-stat-pill-status.is-registered { background: #fef9c3; border: 1px solid #fde68a; color: #92400e; }
+.peserta-stat-val { font-size: 18px; font-weight: 900; line-height: 1.15; }
+.peserta-stat-status-txt { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .4px; line-height: 1.3; }
+.peserta-stat-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; opacity: .82; margin-top: 2px; }
+
+.peserta-yt-banner {
+    padding: 12px 16px;
+    background: linear-gradient(135deg, #fef2f2, #fff5f5);
+    border-top: 1px solid #fecaca;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.peserta-yt-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+.peserta-yt-icon {
+    width: 36px;
+    height: 36px;
+    background: #ef4444;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #fff;
+    font-size: 17px;
+}
+.peserta-yt-btn {
+    background: #ef4444;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: none;
+    box-shadow: 0 3px 10px rgba(239, 68, 68, .2);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+@media (max-width: 768px) {
+    .peserta-greeting-subtitle,
+    .peserta-mobile-clock {
+        display: none !important;
+    }
+    .peserta-greeting-name {
+        margin-bottom: 0 !important;
+    }
+    .peserta-stat-pills {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+        gap: 8px;
+    }
+    .peserta-stat-pill {
+        min-width: 0;
+        padding: 8px 10px;
+    }
+    .peserta-stat-val { font-size: 16px; }
+    .peserta-yt-banner {
+        padding: 12px 14px;
+        gap: 10px;
+    }
+    .peserta-yt-btn {
+        width: 100%;
+        justify-content: center;
+        padding: 9px 12px;
+    }
+}
 </style>
 
 <script>
@@ -717,13 +824,14 @@ function startPesertaTour() {
     const driverObj = window.driver.js.driver;
     const tour = driverObj({
         showProgress: true,
-        animate: true,
+        animate: false,
         allowClose: true,
         overlayClickNext: false,
+        overlayColor: 'rgba(0, 0, 0, 0.7)',
+        progressText: 'Langkah @{{current}} dari @{{total}}',
         doneBtnText: 'Selesai',
-        closeBtnText: 'Lewati',
-        nextBtnText: 'Lanjut',
-        prevBtnText: 'Kembali',
+        nextBtnText: 'Lanjut →',
+        prevBtnText: '← Kembali',
         steps: tourSteps,
         onDestroyStarted: () => {
             tour.destroy();
@@ -732,6 +840,14 @@ function startPesertaTour() {
     });
 
     tour.drive();
+
+    // Fail-safe: if popover fails to render, clean up overlay so user is never stuck
+    setTimeout(() => {
+        const pop = document.querySelector('.driver-popover');
+        if (!pop || getComputedStyle(pop).display === 'none') {
+            tour.destroy();
+        }
+    }, 300);
 }
 
 document.addEventListener('DOMContentLoaded', async function() {
