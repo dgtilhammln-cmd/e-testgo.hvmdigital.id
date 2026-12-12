@@ -441,7 +441,6 @@ function refreshBracket() {
             }
         });
 }
-setInterval(refreshBracket, 30000);
 
 // Helper for safe HTML rendering
 function escapeHtml(unsafe) {

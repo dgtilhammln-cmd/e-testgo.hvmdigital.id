@@ -4,17 +4,6 @@
 
 @section('content')
 
-{{-- Minimalist Page Header --}}
-<div class="plb-header">
-    <div>
-        <div class="plb-live-pill">
-            <span class="plb-dot"></span> Live Realtime
-        </div>
-        <h1 class="plb-title">Klasemen Saya</h1>
-        <p class="plb-sub">Posisi terkini dan riwayat event yang Anda ikuti.</p>
-    </div>
-</div>
-
 {{-- EVENT LIST --}}
 @if($allParticipations->isNotEmpty())
 <div class="plb-grid">

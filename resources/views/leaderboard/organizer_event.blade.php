@@ -380,7 +380,6 @@ function refreshLeaderboard() {
 }
 
 document.getElementById('lb-updated').textContent = 'Diperbarui: {{ now()->format("H:i:s") }}';
-setInterval(refreshLeaderboard, 30000);
 </script>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>

@@ -396,14 +396,5 @@ function escapeJS(unsafe) {
 
 // Initial render
 renderParticipantBracket(bracketData);
-
-// Realtime polling every 30s
-setInterval(() => {
-    fetch(bracketJsonUrl)
-        .then(r => r.json())
-        .then(data => {
-            renderParticipantBracket(data.bracket);
-        });
-}, 30000);
 </script>
 @endpush

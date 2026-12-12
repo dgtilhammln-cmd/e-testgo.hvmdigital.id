@@ -1,226 +1,397 @@
 @extends('layouts.app')
+@section('title', 'Statistik Event')
 @section('page-title', 'Statistik Event')
 @section('content')
 
-{{-- Page Header --}}
-<div class="mobile-stack" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:12px;">
-    <div>
-        <h1 class="stats-page-title" style="font-size:26px;font-weight:900;color:var(--color-text-primary);letter-spacing:-.5px;margin-bottom:4px;">Statistik Pertumbuhan Event</h1>
-        <p style="font-size:13px;color:var(--color-text-tertiary);margin:0;">Pantau konsistensi dan tren peserta pada semua event.</p>
-    </div>
-</div>
-
-<div class="stats-section" style="display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:20px;">
-    {{-- Chart Card --}}
-    <div class="stats-card" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:24px;box-shadow:var(--shadow-sm);">
-        <h3 style="font-size:15px;font-weight:800;color:var(--color-text-primary);margin-bottom:16px;"><i class="fas fa-chart-area" style="color:var(--color-primary);margin-right:8px;"></i>Grafik Tren Peserta</h3>
-        
-        <div class="stats-chart-wrap" style="height:280px;position:relative;">
-            <canvas id="trendChart"></canvas>
+@if($events->isEmpty())
+    <div style="text-align:center;padding:48px 24px;background:var(--color-surface);border-radius:18px;border:1px solid var(--color-border);">
+        <div style="width:48px;height:48px;background:rgba(29,179,73,0.1);border-radius:14px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;color:var(--color-primary);font-size:20px;">
+            <i class="fas fa-chart-bar"></i>
         </div>
+        <h3 style="font-size:16px;font-weight:700;color:var(--color-text-primary);margin-bottom:4px;">Belum Ada Data Statistik</h3>
+        <p style="font-size:13px;color:var(--color-text-tertiary);margin:0;">Buat event terlebih dahulu untuk melihat statistik per event.</p>
     </div>
-</div>
-
-{{-- Interactive Table --}}
-<div class="stats-card" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:24px;box-shadow:var(--shadow-sm);">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
-        <h3 style="font-size:15px;font-weight:800;color:var(--color-text-primary);margin:0;"><i class="fas fa-table" style="color:var(--color-primary);margin-right:8px;"></i>Detail Event</h3>
-    </div>
-
-    <div class="table-responsive desktop-only">
-        <table style="width:100%;border-collapse:separate;border-spacing:0 8px;">
-            <thead>
-                <tr>
-                    <th style="text-align:left;padding:0 16px 12px;font-size:12px;font-weight:700;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--color-border);">Nama Event</th>
-                    <th style="text-align:left;padding:0 16px 12px;font-size:12px;font-weight:700;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--color-border);">Tgl Pelaksanaan</th>
-                    <th style="text-align:center;padding:0 16px 12px;font-size:12px;font-weight:700;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--color-border);">Jumlah Peserta</th>
-                    <th style="text-align:center;padding:0 16px 12px;font-size:12px;font-weight:700;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--color-border);">Tren</th>
-                    <th style="text-align:right;padding:0 16px 12px;font-size:12px;font-weight:700;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid var(--color-border);">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($events as $event)
-                <tr class="event-row" onclick="window.location='{{ route('organizer.events.show', $event) }}'" style="background:var(--color-surface-soft);cursor:pointer;transition:all .3s cubic-bezier(.4,0,.2,1);">
-                    <td style="padding:16px;border-radius:16px 0 0 16px;border:1px solid transparent;border-right:none;">
-                        <div style="font-weight:800;color:var(--color-text-primary);font-size:15px;letter-spacing:-0.3px;">{{ $event->name }}</div>
-                        <div style="font-size:12px;color:var(--color-text-secondary);margin-top:6px;font-weight:600;"><i class="fas fa-layer-group" style="margin-right:4px;opacity:0.7;"></i>{{ $event->isPointSystem() ? 'Sistem Poin' : 'Sistem Gugur' }}</div>
-                    </td>
-                    <td style="padding:16px;border-top:1px solid transparent;border-bottom:1px solid transparent;">
-                        <div style="display:inline-flex;align-items:center;gap:6px;background:#fff;padding:6px 12px;border-radius:100px;font-size:12px;font-weight:600;color:var(--color-text-secondary);border:1px solid var(--color-border);">
-                            <i class="far fa-calendar-alt"></i>
-                            {{ \Carbon\Carbon::parse($event->start_date)->translatedFormat('d M Y') }}
-                        </div>
-                    </td>
-                    <td style="padding:16px;text-align:center;border-top:1px solid transparent;border-bottom:1px solid transparent;">
-                        <span style="font-size:16px;font-weight:800;color:var(--color-text-primary);">{{ number_format($event->participants_count) }}</span>
-                    </td>
-                    <td style="padding:16px;text-align:center;border-top:1px solid transparent;border-bottom:1px solid transparent;">
-                        @if($event->trend > 0)
-                            <div style="display:inline-flex;align-items:center;gap:4px;color:#16a34a;background:#dcfce7;padding:4px 10px;border-radius:100px;font-size:12px;font-weight:700;animation:slideUp 0.5s ease-out;">
-                                <i class="fas fa-arrow-trend-up"></i> +{{ $event->trend_percentage }}%
-                            </div>
-                        @elseif($event->trend < 0)
-                            <div style="display:inline-flex;align-items:center;gap:4px;color:#dc2626;background:#fee2e2;padding:4px 10px;border-radius:100px;font-size:12px;font-weight:700;animation:slideDown 0.5s ease-out;">
-                                <i class="fas fa-arrow-trend-down"></i> {{ $event->trend_percentage }}%
-                            </div>
-                        @else
-                            <div style="display:inline-flex;align-items:center;gap:4px;color:var(--color-text-secondary);background:var(--color-surface);border:1px solid var(--color-border);padding:4px 10px;border-radius:100px;font-size:12px;font-weight:700;">
-                                <i class="fas fa-minus"></i> 0%
-                            </div>
-                        @endif
-                    </td>
-                    <td style="padding:16px;text-align:right;border-radius:0 16px 16px 0;border-top:1px solid transparent;border-bottom:1px solid transparent;border-right:1px solid transparent;">
-                        <div class="action-btn" style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;background:#fff;border:1px solid var(--color-border);border-radius:10px;color:var(--color-text-secondary);transition:.3s;">
-                            <i class="fas fa-chevron-right"></i>
-                        </div>
-                    </td>
-                </tr>
-                @empty
-                <tr>
-                    <td colspan="5" style="text-align:center;padding:40px;color:var(--color-text-tertiary);">Belum ada event yang tersedia.</td>
-                </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
-
-    {{-- Mobile View --}}
-    <div class="mobile-only">
-        <div style="display:flex;flex-direction:column;gap:12px;">
-            @forelse($events as $event)
-            <div style="border:1px solid var(--color-border);border-radius:16px;padding:16px;background:var(--color-surface-soft);display:flex;flex-direction:column;gap:12px;box-shadow:0 2px 12px rgba(0,0,0,.02);">
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-                    <div style="flex:1;padding-right:12px;">
-                        <h4 style="font-size:14px;font-weight:800;color:var(--color-text-primary);margin-bottom:4px;line-height:1.3;">{{ $event->name }}</h4>
-                        <div style="font-size:11px;font-weight:600;color:var(--color-text-secondary);"><i class="fas fa-layer-group" style="margin-right:4px;opacity:0.7;"></i>{{ $event->isPointSystem() ? 'Sistem Poin' : 'Sistem Gugur' }}</div>
-                    </div>
-                    <div>
-                        @if($event->trend > 0)
-                            <div style="display:inline-flex;align-items:center;gap:4px;color:#16a34a;background:#dcfce7;padding:4px 10px;border-radius:100px;font-size:11px;font-weight:800;">
-                                <i class="fas fa-arrow-trend-up"></i> +{{ $event->trend_percentage }}%
-                            </div>
-                        @elseif($event->trend < 0)
-                            <div style="display:inline-flex;align-items:center;gap:4px;color:#dc2626;background:#fee2e2;padding:4px 10px;border-radius:100px;font-size:11px;font-weight:800;">
-                                <i class="fas fa-arrow-trend-down"></i> {{ $event->trend_percentage }}%
-                            </div>
-                        @else
-                            <div style="display:inline-flex;align-items:center;gap:4px;color:var(--color-text-secondary);background:var(--color-surface);border:1px solid var(--color-border);padding:4px 10px;border-radius:100px;font-size:11px;font-weight:800;">
-                                <i class="fas fa-minus"></i> 0%
-                            </div>
-                        @endif
-                    </div>
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px dashed rgba(0,0,0,.08);padding-top:12px;">
-                    <div style="display:flex;gap:16px;">
-                        <div style="font-size:12px;font-weight:700;color:var(--color-text-secondary);"><span style="color:var(--color-primary);">{{ number_format($event->participants_count) }}</span> <span style="font-weight:500;font-size:11px;">Peserta</span></div>
-                    </div>
-                    <a href="{{ route('organizer.events.show', $event) }}" class="btn btn-secondary" style="padding:6px 12px;font-size:11px;border-radius:8px;"><i class="fas fa-arrow-right"></i></a>
-                </div>
+@else
+    {{-- Apple-style Top Filter Bar --}}
+    <div class="ap-toolbar">
+        <form method="GET" action="{{ route('organizer.statistik.index') }}" class="ap-select-form">
+            <div class="ap-select-wrap">
+                <i class="fas fa-calendar-check ap-select-icon"></i>
+                <select name="event_id" onchange="this.form.submit()" class="ap-select" aria-label="Pilih Event">
+                    @foreach($events as $ev)
+                        <option value="{{ $ev->id }}" {{ $selectedEvent && $selectedEvent->id === $ev->id ? 'selected' : '' }}>
+                            {{ $ev->name }}
+                        </option>
+                    @endforeach
+                </select>
+                <i class="fas fa-chevron-down ap-select-chevron"></i>
             </div>
-            @empty
-            <div style="text-align:center;padding:24px;color:var(--color-text-tertiary);font-size:13px;">Belum ada event yang tersedia.</div>
-            @endforelse
+        </form>
+        @if($selectedEvent)
+            <a href="{{ route('organizer.events.show', $selectedEvent) }}" class="ap-event-link" title="Buka Detail Event">
+                <span>Detail</span>
+                <i class="fas fa-arrow-up-right-from-square"></i>
+            </a>
+        @endif
+    </div>
+
+    {{-- Apple-style 2x2 / 4-col Compact KPI Strip --}}
+    <div class="ap-kpi-grid">
+        <div class="ap-kpi-card">
+            <div class="ap-kpi-label">Peserta</div>
+            <div class="ap-kpi-val">{{ number_format($summary['participants']) }}</div>
+        </div>
+        <div class="ap-kpi-card">
+            <div class="ap-kpi-label">Sesi Selesai</div>
+            <div class="ap-kpi-val">{{ number_format($summary['completed_sessions']) }}</div>
+        </div>
+        <div class="ap-kpi-card">
+            <div class="ap-kpi-label">Rata-rata Skor</div>
+            <div class="ap-kpi-val is-primary">{{ number_format($summary['avg_score'], 1) }}</div>
+        </div>
+        <div class="ap-kpi-card">
+            <div class="ap-kpi-label">Total Babak</div>
+            <div class="ap-kpi-val">{{ number_format($summary['rounds_count']) }}</div>
         </div>
     </div>
-</div>
+
+    {{-- Chart Card --}}
+    <div class="ap-card">
+        <div class="ap-card-head">
+            <h3>Performa Per Babak</h3>
+            <span class="ap-pill-note">Sesi &amp; Rata-rata Skor</span>
+        </div>
+        @if($roundStats->isEmpty())
+            <div style="padding:32px 16px;text-align:center;color:var(--color-text-tertiary);font-size:13px;">
+                Belum ada babak pada event ini.
+            </div>
+        @else
+            <div class="ap-chart-wrap">
+                <canvas id="roundChart"></canvas>
+            </div>
+        @endif
+    </div>
+
+    {{-- Round Breakdown List (Apple Inset List Style) --}}
+    <div class="ap-card">
+        <div class="ap-card-head">
+            <h3>Rincian Babak</h3>
+            <span class="ap-pill-note">{{ $roundStats->count() }} Babak</span>
+        </div>
+
+        @if($roundStats->isEmpty())
+            <div style="padding:24px 16px;text-align:center;color:var(--color-text-tertiary);font-size:13px;">
+                Belum ada babak tersedia.
+            </div>
+        @else
+            <div class="ap-list">
+                @foreach($roundStats as $r)
+                    <div class="ap-list-row">
+                        <div class="ap-list-left">
+                            <div class="ap-list-title">{{ $r->name }}</div>
+                            <div class="ap-list-sub">
+                                {{ $r->completed_sessions }}/{{ $r->total_sessions }} selesai
+                                &middot; Maks {{ number_format($r->max_score, 1) }}
+                            </div>
+                        </div>
+                        <div class="ap-list-right">
+                            <div class="ap-score-badge">{{ number_format($r->avg_score, 1) }}</div>
+                            <div class="ap-score-cap">Rata-rata</div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+@endif
 
 <style>
-    .event-row { outline: 1px solid transparent; }
-    .event-row:hover { 
-        background: #fff !important; 
-        box-shadow: 0 12px 24px rgba(0,0,0,0.06), 0 4px 8px rgba(0,0,0,0.02); 
-        transform: scale(1.01);
-        outline: 1px solid rgba(29,179,73,0.15);
+    .ap-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 14px;
     }
-    .event-row:hover .action-btn {
-        background: var(--color-primary) !important;
-        border-color: var(--color-primary) !important;
-        color: #fff !important;
-        transform: translateX(4px);
+    .ap-select-form {
+        flex: 1;
+        min-width: 0;
     }
-    
-    @keyframes slideUp {
-        from { transform: translateY(10px); opacity: 0; }
-        to { transform: translateY(0); opacity: 1; }
+    .ap-select-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
     }
-    @keyframes slideDown {
-        from { transform: translateY(-10px); opacity: 0; }
-        to { transform: translateY(0); opacity: 1; }
+    .ap-select-icon {
+        position: absolute;
+        left: 12px;
+        color: var(--color-primary);
+        font-size: 13px;
+        pointer-events: none;
     }
+    .ap-select-chevron {
+        position: absolute;
+        right: 12px;
+        color: var(--color-text-tertiary);
+        font-size: 11px;
+        pointer-events: none;
+    }
+    .ap-select {
+        width: 100%;
+        height: 40px;
+        padding: 0 32px 0 34px;
+        border-radius: 12px;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        background: var(--color-surface);
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--color-text-primary);
+        appearance: none;
+        -webkit-appearance: none;
+        cursor: pointer;
+        outline: none;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        text-overflow: ellipsis;
+    }
+    .ap-select:focus {
+        border-color: var(--color-primary);
+    }
+    .ap-event-link {
+        height: 40px;
+        padding: 0 14px;
+        border-radius: 12px;
+        background: var(--color-surface);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        color: var(--color-primary);
+        font-size: 12.5px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        flex-shrink: 0;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .ap-event-link:hover {
+        background: rgba(29, 179, 73, 0.06);
+    }
+
+    .ap-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+    .ap-kpi-card {
+        background: var(--color-surface);
+        border: 1px solid rgba(15, 23, 42, 0.07);
+        border-radius: 14px;
+        padding: 14px 16px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .ap-kpi-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--color-text-tertiary);
+        margin-bottom: 4px;
+    }
+    .ap-kpi-val {
+        font-size: 24px;
+        font-weight: 800;
+        color: var(--color-text-primary);
+        letter-spacing: -0.5px;
+        line-height: 1.1;
+    }
+    .ap-kpi-val.is-primary {
+        color: var(--color-primary);
+    }
+
+    .ap-card {
+        background: var(--color-surface);
+        border: 1px solid rgba(15, 23, 42, 0.07);
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .ap-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+    .ap-card-head h3 {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--color-text-primary);
+        letter-spacing: -0.2px;
+    }
+    .ap-pill-note {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--color-text-tertiary);
+        background: var(--color-surface-soft);
+        padding: 3px 9px;
+        border-radius: 100px;
+    }
+    .ap-chart-wrap {
+        height: 240px;
+        position: relative;
+    }
+
+    .ap-list {
+        border: 1px solid rgba(15, 23, 42, 0.06);
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--color-surface-soft);
+    }
+    .ap-list-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 12px 14px;
+        background: #fff;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .ap-list-row:last-child {
+        border-bottom: none;
+    }
+    .ap-list-left {
+        min-width: 0;
+        flex: 1;
+    }
+    .ap-list-title {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--color-text-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .ap-list-sub {
+        font-size: 11.5px;
+        color: var(--color-text-tertiary);
+        margin-top: 2px;
+    }
+    .ap-list-right {
+        text-align: right;
+        flex-shrink: 0;
+    }
+    .ap-score-badge {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--color-primary);
+        line-height: 1.1;
+    }
+    .ap-score-cap {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--color-text-tertiary);
+    }
+
     @media (max-width: 768px) {
-        .stats-page-title { font-size: 21px !important; }
-        .stats-card { padding: 16px !important; border-radius: 16px !important; }
-        .stats-chart-wrap { height: 220px !important; }
-        .stats-section { gap: 14px !important; margin-bottom: 14px !important; }
+        .ap-kpi-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+        .ap-kpi-card {
+            padding: 12px 14px;
+            border-radius: 12px;
+        }
+        .ap-kpi-val {
+            font-size: 20px;
+        }
+        .ap-card {
+            padding: 14px;
+            border-radius: 14px;
+        }
+        .ap-chart-wrap {
+            height: 200px;
+        }
+        .ap-list-row {
+            padding: 10px 12px;
+        }
     }
 </style>
 
 @endsection
 
 @push('scripts')
+@if($events->isNotEmpty() && $roundStats->isNotEmpty())
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const rawData = {!! json_encode($chartData) !!};
     const labels = rawData.map(d => d.name);
-    const data = rawData.map(d => d.count);
+    const avgScores = rawData.map(d => d.avg);
+    const sessions = rawData.map(d => d.sessions);
 
-    const ctx = document.getElementById('trendChart').getContext('2d');
-    
-    // Gradient for line area
-    let gradient = ctx.createLinearGradient(0, 0, 0, 300);
-    gradient.addColorStop(0, 'rgba(29, 179, 73, 0.4)');
+    const ctx = document.getElementById('roundChart').getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 220);
+    gradient.addColorStop(0, 'rgba(29, 179, 73, 0.25)');
     gradient.addColorStop(1, 'rgba(29, 179, 73, 0.0)');
 
     new Chart(ctx, {
-        type: 'line',
+        type: 'bar',
         data: {
             labels: labels,
-            datasets: [{
-                label: 'Jumlah Peserta',
-                data: data,
-                borderColor: '#1db349',
-                backgroundColor: gradient,
-                borderWidth: 3,
-                pointBackgroundColor: '#fff',
-                pointBorderColor: '#1db349',
-                pointBorderWidth: 2,
-                pointRadius: 4,
-                pointHoverRadius: 6,
-                fill: true,
-                tension: 0.4 // curve
-            }]
+            datasets: [
+                {
+                    label: 'Rata-rata Skor',
+                    data: avgScores,
+                    backgroundColor: 'rgba(29, 179, 73, 0.85)',
+                    borderRadius: 8,
+                    maxBarThickness: 36,
+                },
+                {
+                    label: 'Sesi Selesai',
+                    data: sessions,
+                    backgroundColor: 'rgba(15, 23, 42, 0.12)',
+                    borderRadius: 8,
+                    maxBarThickness: 36,
+                }
+            ]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { display: false },
+                legend: {
+                    display: true,
+                    position: 'bottom',
+                    labels: {
+                        boxWidth: 10,
+                        boxHeight: 10,
+                        usePointStyle: true,
+                        pointStyle: 'circle',
+                        font: { size: 11, family: "'Montserrat', sans-serif", weight: '600' },
+                        color: '#64748b'
+                    }
+                },
                 tooltip: {
                     backgroundColor: '#0f172a',
-                    titleFont: { size: 13, family: "'Nunito', sans-serif" },
-                    bodyFont: { size: 14, weight: 'bold', family: "'Nunito', sans-serif" },
-                    padding: 12,
-                    cornerRadius: 8,
-                    displayColors: false,
+                    padding: 10,
+                    cornerRadius: 10,
+                    titleFont: { size: 12, family: "'Montserrat', sans-serif" },
+                    bodyFont: { size: 12, weight: '700', family: "'Montserrat', sans-serif" },
                 }
             },
             scales: {
                 y: {
                     beginAtZero: true,
                     grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
-                    ticks: { font: { family: "'Nunito', sans-serif" }, color: '#64748b' }
+                    ticks: { font: { size: 11, family: "'Montserrat', sans-serif" }, color: '#94a3b8' }
                 },
                 x: {
                     grid: { display: false, drawBorder: false },
-                    ticks: { font: { family: "'Nunito', sans-serif" }, color: '#64748b' }
+                    ticks: { font: { size: 11, family: "'Montserrat', sans-serif" }, color: '#64748b' }
                 }
-            },
-            animation: {
-                y: { duration: 2000, easing: 'easeOutQuart' }
             }
         }
     });
 });
 </script>
+@endif
 @endpush

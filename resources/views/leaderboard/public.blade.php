@@ -1087,7 +1087,6 @@ if (leaderboardMode !== 'per_round') {
     }
     const el = document.getElementById('lb-updated');
     if(el) el.textContent = 'Diperbarui: {{ now()->format("H:i:s") }}';
-    setInterval(refreshLeaderboard, 30000);
 }
 
 // Per-round tab switching

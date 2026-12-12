@@ -187,13 +187,9 @@
 
 @section('content')
 
-{{-- Minimalist Compact Header + Stats --}}
+{{-- Compact Stats Strip --}}
 <div class="pe-header">
-    <div>
-        <h1 class="pe-title">Event &amp; E-Raport</h1>
-        <p class="pe-sub">Riwayat keikutsertaan event serta sertifikat atau raport Anda.</p>
-    </div>
-    <div class="pe-stats">
+    <div class="pe-stats" style="width:100%;">
         <div class="pe-stat-box">
             <span class="pe-stat-num">{{ $participants->count() }}</span>
             <span class="pe-stat-lbl">Event Diikuti</span>

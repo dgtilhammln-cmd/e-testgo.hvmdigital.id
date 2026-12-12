@@ -45,9 +45,14 @@
                         <i class="fas fa-camera" style="font-size:9px;color:var(--color-primary);"></i>
                     </div>
                 </div>
-                <div>
+                <div style="min-width:0;">
                     <h2 class="peserta-greeting-name" style="font-size: clamp(16px, 4vw, 18px); font-weight: 800; color: var(--color-text-primary); margin: 0 0 4px 0; letter-spacing: -0.3px; line-height: 1.3;">{{ $greeting }}, {{ explode(' ', auth()->user()->name)[0] }}!</h2>
-                    <div class="peserta-greeting-subtitle" style="font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    @php $schoolName = $participants->first()?->institution; @endphp
+                    <div class="peserta-greeting-school" style="font-size: 12px; color: var(--color-text-secondary); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        <i class="fas fa-school" style="color:var(--color-primary);font-size:11px;flex-shrink:0;"></i>
+                        <span style="overflow:hidden;text-overflow:ellipsis;">{{ $schoolName ?: 'Peserta Terdaftar' }}</span>
+                    </div>
+                    <div class="peserta-greeting-subtitle" style="font-size: 11.5px; color: var(--color-text-tertiary); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 3px;">
                         <span style="display:flex;align-items:center;gap:4px;"><i class="fas fa-shield-alt" style="color:var(--color-primary);"></i> Pastikan koneksi internet stabil</span>
                         <span style="color:var(--color-border);">|</span>
                         <span style="display:flex;align-items:center;gap:4px;"><i class="fas fa-clock" style="color:var(--color-primary);"></i> Waktu Sistem:</span>
@@ -506,7 +511,7 @@
 
                 {{-- Last updated --}}
                 <p style="font-size:11px;color:var(--color-text-tertiary);text-align:center;margin-top:8px;">
-                    <i class="fas fa-sync-alt" style="margin-right:4px;"></i>Diperbarui tiap 30 detik
+                    <i class="fas fa-sync-alt" style="margin-right:4px;"></i>Muat ulang untuk pembaruan
                 </p>
             </div>
             @endif
@@ -720,20 +725,6 @@ document.querySelectorAll('[data-time]').forEach(el => {
 }
 
 
-// Auto-refresh leaderboard widgets every 30s
-@foreach($participants as $p)
-@if($p->event->leaderboard_visible)
-(function() {
-    const apiUrl = '{{ route("leaderboard.json", ["event" => 0]) }}'.replace('/0', '/{{ $p->event->id }}');
-    setInterval(function() {
-        fetch(apiUrl).then(r=>r.json()).then(json=>{
-            // minimal refresh — full page participants dashboard re-renders on navigate
-            // For in-page: we rely on the page being manually refreshed or navigated
-        }).catch(()=>{});
-    }, 30000);
-})();
-@endif
-@endforeach
 </script>
 @endsection
 
