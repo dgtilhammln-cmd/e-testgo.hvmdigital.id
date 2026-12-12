@@ -35,7 +35,7 @@ class ReportController extends Controller
                 $q->where('round_id', $round->id);
             })
             ->with(['examSession.participant.user'])
-            ->latest()
+            ->latest('occurred_at')
             ->paginate(50);
 
         return view('organizer.reports.violations', compact('round', 'violations'));

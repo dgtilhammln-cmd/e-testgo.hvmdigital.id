@@ -23,7 +23,12 @@
   .show-hero-inner { position:relative;z-index:2;padding:20px 20px 16px; }
   .show-hero h1 { font-size:20px;font-weight:900;color:#fff;letter-spacing:-.5px;margin-bottom:6px;line-height:1.3; }
   .show-actions { display:flex;flex-wrap:wrap;gap:8px;margin-top:14px; }
-  .show-actions .btn-sm { font-size:12px;padding:7px 12px;border-radius:10px; }
+  .show-actions .btn-sm { font-size:12px;padding:7px 12px;border-radius:10px;white-space:nowrap; }
+  @media(max-width:768px) {
+    .show-actions { flex-wrap:nowrap;overflow-x:auto;gap:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none; }
+    .show-actions::-webkit-scrollbar { display:none; }
+    .show-actions .btn-sm { font-size:11px;padding:6px 10px;flex-shrink:0; }
+  }
   @media(min-width:769px) {
     .show-hero { min-height:220px; }
     .show-hero-inner { padding:36px 40px; }

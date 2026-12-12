@@ -32,6 +32,12 @@
         .custom-scroll::-webkit-scrollbar { width:4px; }
         .custom-scroll::-webkit-scrollbar-track { background:transparent; }
         .custom-scroll::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.1); border-radius:10px; }
+        @media(max-width:991px) {
+            .dash-right { display: contents; }
+            .dash-greeting-card { order: -1; }
+            .dash-banner-wrap { min-height: 0 !important; }
+            .dash-banner-img { min-height: 0 !important; height: auto !important; object-fit: contain !important; }
+        }
         @media(max-width:600px) { .dash-stats-grid { grid-template-columns:1fr 1fr; } }
     </style>
 
@@ -56,16 +62,16 @@
     <div class="dash-layout">
         {{-- LEFT: Banner Slider --}}
         @if($banners->count() > 0)
-        <div style="border-radius:16px; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,0.06); background:#f1f5f9; position:relative; min-height:260px;" id="banner-container">
+        <div class="dash-banner-wrap" style="border-radius:16px; overflow:hidden; box-shadow:0 4px 16px rgba(0,0,0,0.06); background:#f1f5f9; position:relative; min-height:260px;" id="banner-container">
             <div id="banner-slider" style="display:flex;width:100%;height:100%;transition:transform 0.5s ease-in-out;">
                 @foreach($banners as $banner)
                     <div style="min-width:100%;height:100%;">
                         @if($banner->url)
                             <a href="{{ $banner->url }}" target="_blank" style="display:block;width:100%;height:100%;">
-                                <img src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:100%;min-height:260px;object-fit:cover;object-position:center;" />
+                                <img class="dash-banner-img" src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:100%;min-height:260px;object-fit:cover;object-position:center;" />
                             </a>
                         @else
-                            <img src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:100%;min-height:260px;object-fit:cover;object-position:center;" />
+                            <img class="dash-banner-img" src="{{ asset('storage/' . $banner->image_path) }}" style="display:block;width:100%;height:100%;min-height:260px;object-fit:cover;object-position:center;" />
                         @endif
                     </div>
                 @endforeach
@@ -92,7 +98,7 @@
         {{-- RIGHT: Greeting + Changelog + Stats --}}
         <div class="dash-right">
             {{-- Greeting card --}}
-            <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;padding:12px 16px;box-shadow:0 2px 8px rgba(0,0,0,0.03);display:flex;align-items:center;gap:12px;">
+            <div class="dash-greeting-card" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:14px;padding:12px 16px;box-shadow:0 2px 8px rgba(0,0,0,0.03);display:flex;align-items:center;gap:12px;">
                 @if($user->getAvatarUrl())
                     <img src="{{ $user->getAvatarUrl() }}" alt="Profile" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 4px 10px rgba(29,179,73,0.2);flex-shrink:0;">
                 @else
