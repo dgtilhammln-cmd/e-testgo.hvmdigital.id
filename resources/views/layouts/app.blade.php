@@ -571,7 +571,10 @@
 
         <main class="main-content">
             <header class="topbar">
-                <div class="topbar-title">@yield('page-title', 'Dashboard')</div>
+                <div class="topbar-title">
+                    <span class="desktop-only">@yield('page-title', 'Dashboard')</span>
+                    <img class="mobile-only" src="{{ $sidebarLogo ? asset('storage/' . $sidebarLogo) : asset('images/logo.png') }}" alt="E-TestGo" style="height:26px;width:auto;max-width:140px;object-fit:contain;">
+                </div>
                 <div style="display:flex;align-items:center;gap:16px;">
                     @if(auth()->check() && auth()->user()->isOrganizer())
                         @php

@@ -1,5 +1,6 @@
 @extends('layouts.app')
 @section('title', 'Pengaturan Akun & Web')
+@section('page-title', 'Pengaturan')
 @section('content')
 
 @php
@@ -18,69 +19,52 @@
     $progressPct = round(($completedCount / $totalCount) * 100);
 @endphp
 
-<div class="header-container" style="margin-bottom: 1.5rem;">
-    <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--color-text); margin: 0 0 0.5rem;">Pengaturan</h1>
-    <p style="color: var(--color-text-tertiary); font-size: 0.875rem; margin: 0;">Kelola profil akun, data instansi, dan preferensi ujian Anda.</p>
-</div>
-
-{{-- Progress Bar Kelengkapan Profil --}}
+{{-- Progress Bar Kelengkapan Profil (hanya tampil jika belum lengkap) --}}
 @if(!$profileComplete)
-<div style="background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1px solid #fde68a; border-radius: 16px; padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
-    <div style="flex: 1; min-width: 220px;">
+<div style="background: linear-gradient(135deg, #fffbeb, #fef3c7); border: 1px solid #fde68a; border-radius: 14px; padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+    <div style="flex: 1; min-width: 200px;">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-            <span style="font-size: 0.875rem; font-weight: 700; color: #92400e;"><i class="fas fa-exclamation-triangle" style="margin-right: 6px;"></i>Profil Belum Lengkap</span>
-            <span style="font-size: 0.875rem; font-weight: 800; color: #92400e;">{{ $completedCount }}/{{ $totalCount }}</span>
+            <span style="font-size: 13px; font-weight: 700; color: #92400e;"><i class="fas fa-exclamation-triangle" style="margin-right: 6px;"></i>Profil Belum Lengkap</span>
+            <span style="font-size: 13px; font-weight: 800; color: #92400e;">{{ $completedCount }}/{{ $totalCount }}</span>
         </div>
-        <div style="background: #fde68a; border-radius: 100px; height: 8px; overflow: hidden;">
+        <div style="background: #fde68a; border-radius: 100px; height: 7px; overflow: hidden;">
             <div style="background: linear-gradient(90deg, #f59e0b, #d97706); height: 100%; width: {{ $progressPct }}%; border-radius: 100px; transition: width .5s;"></div>
         </div>
-        <p style="font-size: 0.75rem; color: #b45309; margin: 6px 0 0;">Lengkapi data instansi Anda agar bisa menggunakan semua fitur platform.</p>
+        <p style="font-size: 12px; color: #b45309; margin: 6px 0 0;">Lengkapi data instansi Anda agar bisa menggunakan semua fitur platform.</p>
     </div>
     <div style="flex-shrink: 0;">
-        <button type="button" onclick="switchTab('instansi')" style="background: #d97706; color: #fff; padding: 8px 18px; border-radius: 10px; font-weight: 700; font-size: 0.875rem; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+        <button type="button" onclick="switchTab('instansi')" style="background: #d97706; color: #fff; padding: 8px 14px; border-radius: 10px; font-weight: 700; font-size: 12.5px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
             <i class="fas fa-arrow-down"></i> Isi Sekarang
         </button>
-    </div>
-</div>
-@else
-<div style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 1px solid #bbf7d0; border-radius: 16px; padding: 1rem 1.5rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 12px;">
-    <i class="fas fa-check-circle" style="color: #16a34a; font-size: 1.5rem;"></i>
-    <div>
-        <span style="font-size: 0.875rem; font-weight: 700; color: #166534;">Profil Lengkap!</span>
-        <p style="font-size: 0.75rem; color: #15803d; margin: 2px 0 0;">Semua data instansi sudah terisi. Platform siap digunakan sepenuhnya.</p>
     </div>
 </div>
 @endif
 
 <style>
     .settings-tabs {
-        background: #f1f5f9; /* Light gray background */
+        background: #f1f5f9;
         border-radius: 12px;
-        padding: 6px;
-        display: flex;
-        gap: 6px;
-        overflow-x: auto;
-        margin-bottom: 1.5rem;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: none;
+        padding: 4px;
+        display: inline-flex;
+        gap: 4px;
+        margin-bottom: 16px;
         border: 1px solid #e2e8f0;
-    }
-    .settings-tabs::-webkit-scrollbar {
-        display: none;
+        max-width: 100%;
     }
     .tab-btn {
         background: transparent;
         border: none;
         color: #64748b;
-        padding: 10px 20px;
-        border-radius: 8px;
+        padding: 8px 14px;
+        border-radius: 9px;
         font-weight: 700;
-        font-size: 0.875rem;
+        font-size: 13px;
         cursor: pointer;
-        display: flex;
+        display: inline-flex;
         align-items: center;
-        gap: 8px;
-        transition: all 0.2s ease;
+        justify-content: center;
+        gap: 6px;
+        transition: all 0.18s ease;
         white-space: nowrap;
         font-family: inherit;
     }
@@ -94,7 +78,7 @@
         box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     }
     .tab-btn i {
-        font-size: 1.1rem;
+        font-size: 13px;
     }
     
     .tab-content {
@@ -159,6 +143,29 @@
     }
     
     @media(max-width: 768px) {
+        .settings-tabs {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            width: 100%;
+            gap: 4px;
+            padding: 4px;
+        }
+        .tab-btn {
+            padding: 8px 4px;
+            font-size: 11px;
+            gap: 4px;
+            white-space: normal;
+            line-height: 1.2;
+            text-align: center;
+            flex-direction: column;
+        }
+        .tab-btn i {
+            font-size: 13px;
+        }
+        .tab-card {
+            padding: 16px;
+            border-radius: 14px;
+        }
         .btn-submit-settings { 
             padding: 12px 16px; 
             font-size: 14px; 

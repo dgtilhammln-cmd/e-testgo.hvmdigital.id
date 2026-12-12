@@ -95,14 +95,17 @@
     }
 
     @media (max-width: 768px) {
-        .event-card { padding: 16px; border-radius: 16px; gap: 12px; margin-bottom: 16px; }
-        .event-header { flex-direction: column; align-items: flex-start; gap: 12px; padding-bottom: 12px; }
-        .event-icon { width: 48px; height: 48px; font-size: 20px; border-radius: 12px; }
-        .event-info h3 { font-size: 16px; }
-        .event-meta { flex-wrap: wrap; gap: 8px; }
-        .cert-section { padding: 16px; flex-direction: column; align-items: flex-start; gap: 12px; }
+        .event-card { padding: 14px; border-radius: 14px; gap: 10px; margin-bottom: 12px; }
+        .event-header { flex-direction: row; align-items: flex-start; gap: 12px; padding-bottom: 12px; }
+        .event-icon { width: 42px; height: 42px; font-size: 17px; border-radius: 11px; }
+        .event-info h3 { font-size: 14.5px; line-height: 1.3; }
+        .event-info p { font-size: 12px; margin-bottom: 6px; }
+        .event-meta { flex-wrap: wrap; gap: 8px; font-size: 11.5px; }
+        .cert-section { padding: 12px; border-radius: 12px; flex-direction: column; align-items: flex-start; gap: 10px; }
+        .cert-info h4 { font-size: 14px; }
+        .cert-info p { font-size: 12px; }
         .cert-actions { width: 100%; flex-wrap: wrap; }
-        .cert-actions .btn { flex: 1; min-width: 120px; justify-content: center; }
+        .cert-actions .btn { flex: 1; min-width: 110px; justify-content: center; font-size: 12px; padding: 8px 10px; }
     }
 
     /* Modal for Preview */
@@ -184,28 +187,87 @@
 
 @section('content')
 
-{{-- Hero Banner --}}
-<div class="mobile-p-4" style="background:linear-gradient(135deg, var(--grad-start) 0%, var(--grad-end) 100%);border-radius:24px;padding:36px 40px;margin-bottom:32px;position:relative;overflow:hidden;">
-    <div style="position:absolute;top:-30px;right:-30px;width:200px;height:200px;background:rgba(255,255,255,.07);border-radius:50%;"></div>
-    <div style="position:absolute;bottom:-40px;right:80px;width:120px;height:120px;background:rgba(255,255,255,.05);border-radius:50%;"></div>
-    <div class="mobile-stack" style="position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;">
-        <div>
-            <div style="font-size:11px;font-weight:800;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:2px;margin-bottom:8px;">Dashboard Peserta</div>
-            <h1 style="font-size:28px;font-weight:900;color:#fff;margin-bottom:8px;line-height:1.2;">Event & E-Raport</h1>
-            <p style="font-size:14px;color:rgba(255,255,255,.75);max-width:500px;line-height:1.4;">Riwayat keikutsertaan event kompetisi Anda dan sertifikat/raport penghargaan yang telah diterbitkan.</p>
+{{-- Minimalist Compact Header + Stats --}}
+<div class="pe-header">
+    <div>
+        <h1 class="pe-title">Event &amp; E-Raport</h1>
+        <p class="pe-sub">Riwayat keikutsertaan event serta sertifikat atau raport Anda.</p>
+    </div>
+    <div class="pe-stats">
+        <div class="pe-stat-box">
+            <span class="pe-stat-num">{{ $participants->count() }}</span>
+            <span class="pe-stat-lbl">Event Diikuti</span>
         </div>
-        <div class="mobile-wrap" style="display:flex;gap:20px;">
-            <div style="background:rgba(255,255,255,.15);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:16px 24px;text-align:center;">
-                <div style="font-size:28px;font-weight:900;color:#fff;">{{ $participants->count() }}</div>
-                <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.7);text-transform:uppercase;">Event Diikuti</div>
-            </div>
-            <div style="background:rgba(255,255,255,.15);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:16px 24px;text-align:center;">
-                <div style="font-size:28px;font-weight:900;color:#fff;">{{ $participants->sum(fn($p) => $p->certificates->count() + (!empty($p->certificate_link) ? 1 : 0)) }}</div>
-                <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,.7);text-transform:uppercase;">Sertif/Raport</div>
-            </div>
+        <div class="pe-stat-box pe-stat-accent">
+            <span class="pe-stat-num">{{ $participants->sum(fn($p) => $p->certificates->count() + (!empty($p->certificate_link) ? 1 : 0)) }}</span>
+            <span class="pe-stat-lbl">Sertif / Raport</span>
         </div>
     </div>
 </div>
+
+<style>
+    .pe-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+    .pe-title {
+        font-size: 24px;
+        font-weight: 900;
+        color: var(--color-text-primary);
+        letter-spacing: -.4px;
+        margin: 0 0 3px;
+    }
+    .pe-sub {
+        font-size: 13px;
+        color: var(--color-text-tertiary);
+        margin: 0;
+    }
+    .pe-stats {
+        display: flex;
+        gap: 10px;
+        flex-shrink: 0;
+    }
+    .pe-stat-box {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 12px;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, .03);
+    }
+    .pe-stat-accent {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+    }
+    .pe-stat-num {
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--color-primary);
+        line-height: 1;
+    }
+    .pe-stat-lbl {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--color-text-secondary);
+        text-transform: uppercase;
+        letter-spacing: .4px;
+    }
+    @media (max-width: 768px) {
+        .pe-header { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 16px; }
+        .pe-title { font-size: 20px; }
+        .pe-sub { font-size: 12px; }
+        .pe-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .pe-stat-box { padding: 10px 12px; justify-content: center; }
+        .pe-stat-num { font-size: 18px; }
+        .pe-stat-lbl { font-size: 10px; }
+    }
+</style>
 
 @if($participants->isEmpty())
     <div style="text-align:center;padding:80px 40px;background:var(--color-surface);border-radius:24px;border:2px dashed var(--color-border);">

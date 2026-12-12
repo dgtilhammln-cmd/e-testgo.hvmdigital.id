@@ -138,9 +138,9 @@
 
     {{-- Event List --}}
     <div class="card">
-        <div class="card-header">
-            <h3 class="card-title">Event Saya</h3>
-            <a href="{{ route('organizer.events.create') }}" id="tour-create-event" class="btn btn-primary btn-sm">
+        <div class="card-header" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:12px;">
+            <h3 class="card-title" style="margin:0;">Event Saya</h3>
+            <a href="{{ route('organizer.events.create') }}" id="tour-create-event" class="btn btn-primary btn-sm" style="white-space:nowrap;flex-shrink:0;">
                 <i class="fas fa-plus"></i> Buat Event
             </a>
         </div>

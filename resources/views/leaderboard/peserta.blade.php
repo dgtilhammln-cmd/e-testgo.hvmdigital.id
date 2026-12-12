@@ -4,74 +4,206 @@
 
 @section('content')
 
-{{-- Header Banner --}}
-<div class="mobile-p-4 mobile-stack" style="background:linear-gradient(135deg,var(--grad-start),var(--grad-end));border-radius:20px;padding:24px;margin-bottom:24px;position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;">
-    <div style="position:absolute;top:-30px;right:-30px;width:160px;height:160px;background:rgba(255,255,255,.06);border-radius:50%;"></div>
-    <div style="position:relative;z-index:2;">
-        <div style="display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.2);padding:5px 14px;border-radius:100px;margin-bottom:12px;">
-            <span style="width:8px;height:8px;background:#4ade80;border-radius:50%;display:inline-block;animation:pulse 1.5s infinite;"></span>
-            <span style="color:#fff;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;">Live Realtime</span>
+{{-- Minimalist Page Header --}}
+<div class="plb-header">
+    <div>
+        <div class="plb-live-pill">
+            <span class="plb-dot"></span> Live Realtime
         </div>
-        <h1 style="font-size:24px;font-weight:900;color:#fff;margin-bottom:6px;line-height:1.2;">Klasemen Saya</h1>
-        <p class="mobile-text-sm" style="color:rgba(255,255,255,.65);font-size:13px;line-height:1.4;">Posisi terkini dan riwayat event yang pernah Anda ikuti.</p>
+        <h1 class="plb-title">Klasemen Saya</h1>
+        <p class="plb-sub">Posisi terkini dan riwayat event yang Anda ikuti.</p>
     </div>
 </div>
 
 {{-- EVENT LIST --}}
 @if($allParticipations->isNotEmpty())
-<div class="grid grid-3" style="margin-bottom:28px;">
+<div class="plb-grid">
     @foreach($allParticipations as $p)
     @php
         $ev = $p->event;
+        $isLive = in_array($ev->status, ['ongoing', 'published']);
     @endphp
-    <a href="{{ $ev->scoring_system === 'point' ? route('peserta.leaderboard.event', $ev) : route('peserta.bracket.show', $ev) }}" class="event-leaderboard-card" style="display:block;height:380px;border-radius:24px;position:relative;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.1);transition:transform 0.3s;text-decoration:none;">
-        <div class="card-bg" style="position:absolute;inset:0;background:{{ $ev->poster_image ? 'url('.asset('storage/'.$ev->poster_image).')' : 'linear-gradient(135deg,var(--grad-start),var(--grad-end))' }} center/cover;transition:transform 0.5s;"></div>
-        <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.5) 50%, rgba(0,0,0,0.1) 100%);"></div>
-        
-        <div style="position:absolute;top:24px;left:24px;">
-            <div style="width:48px;height:48px;background:var(--grad-start);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;box-shadow:0 8px 16px rgba(29,179,73,0.4);">
-                @if($ev->scoring_system === 'point')
+    <a href="{{ $ev->scoring_system === 'point' ? route('peserta.leaderboard.event', $ev) : route('peserta.bracket.show', $ev) }}" class="plb-card">
+        <div class="plb-card-top">
+            <div class="plb-icon">
+                @if($ev->poster_image)
+                    <img src="{{ asset('storage/'.$ev->poster_image) }}" alt="{{ $ev->name }}">
+                @elseif($ev->scoring_system === 'point')
                     <i class="fas fa-list-ol"></i>
                 @else
                     <i class="fas fa-sitemap"></i>
                 @endif
             </div>
-        </div>
-        
-        <div style="position:absolute;top:24px;right:24px;">
-            <span style="background:rgba(0,0,0,0.3);backdrop-filter:blur(8px);color:#fff;padding:6px 12px;border-radius:100px;font-size:12px;font-weight:700;border:1px solid rgba(255,255,255,0.2);display:flex;align-items:center;gap:6px;">
-                @if(in_array($ev->status, ['ongoing', 'published']))
-                    <i class="fas fa-circle" style="font-size:8px;color:#4ade80;animation:pulse-lp 1.5s infinite;"></i> Live
-                @else
-                    <i class="fas fa-circle" style="font-size:8px;color:#94a3b8;"></i> Selesai
-                @endif
-            </span>
-        </div>
-        
-        <div style="position:absolute;bottom:24px;left:24px;right:24px;">
-            <h3 style="font-size:20px;font-weight:800;color:#fff;margin-bottom:8px;line-height:1.3;text-shadow:0 2px 4px rgba(0,0,0,0.5);">{{ $ev->name }}</h3>
-            <p style="font-size:12px;color:rgba(255,255,255,0.8);margin-bottom:20px;display:flex;align-items:center;gap:6px;">
-                <i class="far fa-calendar-alt"></i> {{ $ev->start_date->format('d M Y') }}
-            </p>
-            <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">
-                <div style="font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);padding:4px 10px;border-radius:8px;">
-                    <i class="fas fa-hashtag" style="color:#4ade80;"></i> {{ $p->participant_code }}
+            <div style="flex:1;min-width:0;">
+                <div class="plb-meta-row">
+                    <span class="plb-status {{ $isLive ? 'is-live' : 'is-done' }}">
+                        <i class="fas fa-circle"></i> {{ $isLive ? 'Live' : 'Selesai' }}
+                    </span>
+                    <span class="plb-date"><i class="far fa-calendar-alt"></i> {{ $ev->start_date->format('d M Y') }}</span>
                 </div>
-                <div style="font-size:12px;font-weight:800;color:#4ade80;display:flex;align-items:center;gap:4px;text-transform:uppercase;letter-spacing:1px;">
-                    Lihat <i class="fas fa-arrow-right"></i>
-                </div>
+                <h3 class="plb-card-title">{{ $ev->name }}</h3>
             </div>
+        </div>
+        <div class="plb-card-foot">
+            <span class="plb-code"><i class="fas fa-hashtag"></i> {{ $p->participant_code }}</span>
+            <span class="plb-link">Lihat Klasemen <i class="fas fa-arrow-right"></i></span>
         </div>
     </a>
     @endforeach
 </div>
 @else
-<div style="background:var(--color-surface);border-radius:20px;padding:48px 40px;text-align:center;border:2px dashed var(--color-border);margin-bottom:28px;">
-    <i class="fas fa-trophy" style="font-size:40px;color:var(--color-text-tertiary);margin-bottom:14px;display:block;"></i>
-    <h3 style="font-size:17px;font-weight:800;color:var(--color-text-secondary);margin-bottom:8px;">Belum ada riwayat event</h3>
-    <p style="color:var(--color-text-tertiary);font-size:13px;">Anda belum mengikuti event apapun, atau event belum di-publish oleh penyelenggara.</p>
+<div style="background:var(--color-surface);border-radius:16px;padding:36px 24px;text-align:center;border:1.5px dashed var(--color-border);margin-bottom:20px;">
+    <i class="fas fa-trophy" style="font-size:32px;color:var(--color-text-tertiary);margin-bottom:10px;display:block;"></i>
+    <h3 style="font-size:16px;font-weight:800;color:var(--color-text-secondary);margin-bottom:6px;">Belum ada riwayat event</h3>
+    <p style="color:var(--color-text-tertiary);font-size:12.5px;margin:0;">Anda belum mengikuti event apapun, atau event belum di-publish oleh penyelenggara.</p>
 </div>
 @endif
+
+<style>
+    .plb-header {
+        margin-bottom: 18px;
+    }
+    .plb-live-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: rgba(29, 179, 73, 0.1);
+        color: var(--color-primary);
+        padding: 3px 10px;
+        border-radius: 100px;
+        font-size: 10.5px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+        margin-bottom: 6px;
+    }
+    .plb-dot {
+        width: 7px;
+        height: 7px;
+        background: var(--color-primary);
+        border-radius: 50%;
+        display: inline-block;
+        animation: pulse 1.5s infinite;
+    }
+    .plb-title {
+        font-size: 24px;
+        font-weight: 900;
+        color: var(--color-text-primary);
+        letter-spacing: -.4px;
+        margin: 0 0 3px;
+    }
+    .plb-sub {
+        font-size: 13px;
+        color: var(--color-text-tertiary);
+        margin: 0;
+    }
+    .plb-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+    .plb-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 14px;
+        text-decoration: none;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, .03);
+        transition: transform .18s, box-shadow .18s, border-color .18s;
+        overflow: hidden;
+    }
+    .plb-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, .07);
+        border-color: rgba(29, 179, 73, .35);
+    }
+    .plb-card-top {
+        padding: 14px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+    .plb-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+    .plb-icon img { width: 100%; height: 100%; object-fit: cover; }
+    .plb-meta-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+        flex-wrap: wrap;
+    }
+    .plb-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 100px;
+        text-transform: uppercase;
+    }
+    .plb-status i { font-size: 6px; }
+    .plb-status.is-live { background: #dcfce7; color: #15803d; }
+    .plb-status.is-done { background: #f1f5f9; color: #475569; }
+    .plb-date { font-size: 11px; color: var(--color-text-tertiary); font-weight: 600; }
+    .plb-card-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--color-text-primary);
+        line-height: 1.35;
+    }
+    .plb-card-foot {
+        padding: 9px 14px;
+        border-top: 1px solid var(--color-border);
+        background: var(--color-surface-soft);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .plb-code {
+        font-size: 11.5px;
+        font-family: monospace;
+        font-weight: 700;
+        color: var(--color-text-secondary);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .plb-code i { color: var(--color-primary); font-size: 10px; }
+    .plb-link {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--color-primary);
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    @media (max-width: 768px) {
+        .plb-title { font-size: 20px; }
+        .plb-sub { font-size: 12px; }
+        .plb-grid { grid-template-columns: 1fr; gap: 10px; }
+        .plb-card-top { padding: 12px; gap: 10px; }
+        .plb-icon { width: 38px; height: 38px; font-size: 15px; }
+        .plb-card-title { font-size: 13.5px; }
+        .plb-card-foot { padding: 8px 12px; }
+    }
+</style>
 
 {{-- HISTORY --}}
 <div class="card" style="border-radius:20px;overflow:hidden;width:100%;">
