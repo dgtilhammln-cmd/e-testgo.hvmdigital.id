@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Setup Bagan Turnamen — ' . $event->name)
+@section('title', 'Setup Bagan Turnamen - ' . $event->name)
 @section('page-title', 'Setup Bagan Turnamen')
 
 @push('styles')

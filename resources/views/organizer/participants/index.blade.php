@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Peserta — ' . $event->name)
+@section('title', 'Peserta - ' . $event->name)
 @section('page-title', 'Peserta: ' . $event->name)
 
 @section('content')

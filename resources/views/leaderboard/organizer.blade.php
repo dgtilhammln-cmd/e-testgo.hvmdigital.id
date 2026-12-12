@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Live Leaderboard — Penyelenggara')
+@section('title', 'Live Leaderboard - Penyelenggara')
 @section('page-title', 'Live Leaderboard')
 
 @section('sidebar')

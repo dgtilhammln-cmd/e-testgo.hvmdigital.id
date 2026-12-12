@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard — Organizer')
+@section('title', 'Dashboard - Organizer')
 @section('page-title', 'Dashboard')
 
 @section('content')

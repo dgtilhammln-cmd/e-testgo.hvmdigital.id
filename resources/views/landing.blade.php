@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     
     <!-- SEO & Meta Tags -->
-    <title>Platform CBT — E-TestGo by HVM Digital</title>
+    <title>Platform CBT - E-TestGo by HVM Digital</title>
     <meta name="description" content="Platform CBT modern dan handal. Uji wawasan, raih prestasi, & jadilah juara di Platform Ujian Digital E-TestGo.">
     <meta name="keywords" content="olimpiade sejarah, sejarah islam, musabaqah tarikh islam, Platform Ujian Digital, kompetisi sejarah nasional, olimpiade islam">
     <meta name="author" content="E-TestGo by HVM Digital">
@@ -14,14 +14,14 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ url('/') }}">
-    <meta property="og:title" content="Platform Ujian Digital — Jadilah Juara">
+    <meta property="og:title" content="Platform Ujian Digital - Jadilah Juara">
     <meta property="og:description" content="Bangun prestasimu di kompetisi sejarah peradaban Islam tingkat nasional. Daftar sekarang!">
     @php $logoSetting = \App\Models\WebSetting::get('site_logo'); $ogImage = $logoSetting ? asset('storage/' . $logoSetting) : asset('images/logo.png'); @endphp
     <meta property="og:image" content="{{ $ogImage }}">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:title" content="Platform Ujian Digital — Jadilah Juara">
+    <meta property="twitter:title" content="Platform Ujian Digital - Jadilah Juara">
     <meta property="twitter:description" content="Bangun prestasimu di kompetisi sejarah peradaban Islam tingkat nasional.">
     <meta property="twitter:image" content="{{ $ogImage }}">
     

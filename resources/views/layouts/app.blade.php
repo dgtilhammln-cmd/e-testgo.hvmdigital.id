@@ -685,8 +685,12 @@
                     </div>
 
                     <div style="position:relative;">
-                        <div class="user-badge" style="cursor:pointer;" onclick="document.getElementById('user-dropdown').style.display = document.getElementById('user-dropdown').style.display === 'block' ? 'none' : 'block'">
-                            <i class="fas fa-user-circle" style="color:var(--color-accent);font-size:16px;"></i>
+                        <div class="user-badge" style="cursor:pointer;{{ auth()->user()->getAvatarUrl() ? 'padding:4px 12px 4px 6px;' : '' }}" onclick="document.getElementById('user-dropdown').style.display = document.getElementById('user-dropdown').style.display === 'block' ? 'none' : 'block'">
+                            @if(auth()->user()->getAvatarUrl())
+                                <img src="{{ auth()->user()->getAvatarUrl() }}" alt="Profile" style="width:24px;height:24px;border-radius:50%;object-fit:cover;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(29,179,73,0.2);flex-shrink:0;">
+                            @else
+                                <i class="fas fa-user-circle" style="color:var(--color-accent);font-size:18px;"></i>
+                            @endif
                             {{ explode(' ', trim(auth()->user()->name))[0] }}
                             <i class="fas fa-chevron-down" style="font-size:10px;margin-left:4px;color:var(--color-text-tertiary);"></i>
                         </div>

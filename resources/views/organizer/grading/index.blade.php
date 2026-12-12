@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Penilaian Esai — ' . $round->name)
+@section('title', 'Penilaian Esai - ' . $round->name)
 @section('page-title', 'Penilaian Esai: ' . $round->name)
 
 @section('content')

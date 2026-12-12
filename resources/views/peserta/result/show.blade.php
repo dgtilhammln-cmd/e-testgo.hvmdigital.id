@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Hasil Ujian — ' . $session->round->name)
+@section('title', 'Hasil Ujian - ' . $session->round->name)
 @section('page-title', 'Hasil Ujian')
 
 @push('styles')

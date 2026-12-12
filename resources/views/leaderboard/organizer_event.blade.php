@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Klasemen — ' . $event->name)
+@section('title', 'Klasemen - ' . $event->name)
 @section('page-title', 'Klasemen')
 
 @push('styles')

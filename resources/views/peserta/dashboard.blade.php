@@ -632,10 +632,112 @@ document.querySelectorAll('[data-time]').forEach(el => {
 
 @push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function() {
+function waitForModalClose(modalId) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById(modalId);
+        if (!modal || getComputedStyle(modal).display === 'none') {
+            resolve();
+            return;
+        }
+        const observer = new MutationObserver(() => {
+            if (getComputedStyle(modal).display === 'none') {
+                observer.disconnect();
+                resolve();
+            }
+        });
+        observer.observe(modal, { attributes: true, attributeFilter: ['style', 'class'] });
+    });
+}
+
+function isAnyModalOpen() {
+    const ids = ['global-modal', 'avatarUploadModal', 'ytModal', 'idCardModal'];
+    return ids.some(id => {
+        const el = document.getElementById(id);
+        return el && getComputedStyle(el).display !== 'none';
+    });
+}
+
+function startPesertaTour() {
+    const forcePesertaTour = sessionStorage.getItem('force_peserta_tour') === 'true';
+    const serverForceTour = {{ \App\Models\WebSetting::get('peserta_tour_active', false) ? 'true' : 'false' }};
+
+    if (serverForceTour) {
+        fetch('/api/clear-peserta-tour', { method: 'POST', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' } }).catch(() => {});
+    }
+
+    if (typeof window.driver === 'undefined' || !window.driver.js || !window.driver.js.driver) {
+        return;
+    }
+
+    if (localStorage.getItem('peserta_tour_completed') && !forcePesertaTour && !serverForceTour) {
+        return;
+    }
+
+    sessionStorage.removeItem('force_peserta_tour');
+    localStorage.removeItem('peserta_tour_completed');
+
+    let rawSteps = [];
+
+    if (window.innerWidth < 992) {
+        rawSteps = [
+            { element: '#tour-avatar', popover: { title: 'Profil Anda', description: 'Klik di sini untuk mengganti foto profil Anda dengan mudah.', side: "bottom", align: 'start' } },
+            { element: '#tour-exam', popover: { title: 'Masuk Ujian', description: 'Di sini Anda bisa melihat daftar ujian dan menekan tombol Mulai Ujian.', side: "top", align: 'start' } },
+            { element: '#tour-leaderboard-widget', popover: { title: 'Leaderboard', description: 'Pantau peringkat Anda secara real-time bersaing dengan peserta lain.', side: "top", align: 'start' } },
+            {
+                element: 'body',
+                popover: {
+                    title: 'Menu Lainnya',
+                    description: 'Untuk melihat E-Sertifikat dan Leaderboard lengkap, klik tombol garis tiga (menu) di sudut layar.',
+                    side: "center",
+                    align: 'center'
+                }
+            }
+        ];
+    } else {
+        rawSteps = [
+            { element: '#tour-avatar', popover: { title: 'Profil Anda', description: 'Klik di sini untuk mengganti foto profil Anda dengan mudah.', side: "right", align: 'start' } },
+            { element: '#tour-exam', popover: { title: 'Masuk Ujian', description: 'Di bagian ini Anda bisa melihat daftar babak dan menekan tombol Mulai Ujian.', side: "bottom", align: 'start' } },
+            { element: '#tour-leaderboard-widget', popover: { title: 'Leaderboard', description: 'Pantau peringkat Anda secara real-time.', side: "left", align: 'start' } },
+            { element: '#tour-peserta-events', popover: { title: 'Cek Sertifikat & E-Raport', description: 'Setelah ujian selesai, Anda bisa mengunduh E-Sertifikat dan E-Raport di menu ini.', side: "right", align: 'start' } },
+            { element: '#tour-peserta-leaderboard', popover: { title: 'Leaderboard Nasional', description: 'Lihat klasemen lengkap dari seluruh peserta di menu ini.', side: "right", align: 'start' } }
+        ];
+    }
+
+    // Only keep steps whose target element exists and is visible in the layout
+    const tourSteps = rawSteps.filter(step => {
+        if (step.element === 'body') return true;
+        const el = document.querySelector(step.element);
+        return el && el.offsetParent !== null;
+    });
+
+    if (tourSteps.length === 0 || isAnyModalOpen()) {
+        return;
+    }
+
+    const driverObj = window.driver.js.driver;
+    const tour = driverObj({
+        showProgress: true,
+        animate: true,
+        allowClose: true,
+        overlayClickNext: false,
+        doneBtnText: 'Selesai',
+        closeBtnText: 'Lewati',
+        nextBtnText: 'Lanjut',
+        prevBtnText: 'Kembali',
+        steps: tourSteps,
+        onDestroyStarted: () => {
+            tour.destroy();
+            localStorage.setItem('peserta_tour_completed', 'true');
+        }
+    });
+
+    tour.drive();
+}
+
+document.addEventListener('DOMContentLoaded', async function() {
     const userId = {{ auth()->user()->id }};
     const storageKey = 'welcome_shown_' + userId;
-    
+
     if (!localStorage.getItem(storageKey)) {
         const welcomeMessage = `
             <div style="text-align:center;margin-bottom:16px;line-height:1.6;">
@@ -646,39 +748,45 @@ document.addEventListener('DOMContentLoaded', function() {
                 Supported & Developed by <a href="https://hvmdigital.id" target="_blank" style="color:var(--color-primary);font-weight:700;text-decoration:none;">hvmdigital.id</a>
             </div>
         `;
-        showAlert('Selamat Datang! <i class="fas fa-hand-sparkles" style="color:#fbbf24;"></i>', welcomeMessage, 'info').then(() => {
-            localStorage.setItem(storageKey, 'true');
-            @if(!auth()->user()->avatar_path)
-            // Show avatar prompt after welcome
-            setTimeout(() => {
-                showConfirm(
-                    'Lengkapi Profil Anda! <i class="fas fa-camera-retro" style="color:#3b82f6;"></i>',
-                    '<div style="text-align:center;line-height:1.6;">Foto profil Anda masih kosong.<br>Ayo perbarui sekarang agar identitas Anda terlihat lebih profesional dan mudah dikenali oleh penyelenggara!</div>',
-                    'warning'
-                ).then(res => {
-                    if(res) document.getElementById('avatarUploadModal').style.display = 'flex';
-                });
-            }, 500);
-            @endif
-        });
+        await showAlert('Selamat Datang! <i class="fas fa-hand-sparkles" style="color:#fbbf24;"></i>', welcomeMessage, 'info');
+        localStorage.setItem(storageKey, 'true');
+
+        @if(!auth()->user()->avatar_path)
+        await new Promise(r => setTimeout(r, 300));
+        const res = await showConfirm(
+            'Lengkapi Profil Anda! <i class="fas fa-camera-retro" style="color:#3b82f6;"></i>',
+            '<div style="text-align:center;line-height:1.6;">Foto profil Anda masih kosong.<br>Ayo perbarui sekarang agar identitas Anda terlihat lebih profesional dan mudah dikenali oleh penyelenggara!</div>',
+            'warning'
+        );
+        if (res) {
+            document.getElementById('avatarUploadModal').style.display = 'flex';
+            await waitForModalClose('avatarUploadModal');
+        }
+        @endif
     } else {
         @if(!auth()->user()->avatar_path)
-        // If welcome already shown but no avatar, still prompt
         const avatarKey = 'avatar_prompt_' + userId;
         if (!sessionStorage.getItem(avatarKey)) {
-            setTimeout(() => {
-                showConfirm(
-                    'Lengkapi Profil Anda! <i class="fas fa-camera-retro" style="color:#3b82f6;"></i>',
-                    '<div style="text-align:center;line-height:1.6;">Foto profil Anda masih kosong.<br>Ayo perbarui sekarang agar identitas Anda terlihat lebih profesional!</div>',
-                    'warning'
-                ).then(res => {
-                    if(res) document.getElementById('avatarUploadModal').style.display = 'flex';
-                });
-                sessionStorage.setItem(avatarKey, 'true');
-            }, 800);
+            sessionStorage.setItem(avatarKey, 'true');
+            await new Promise(r => setTimeout(r, 400));
+            const res = await showConfirm(
+                'Lengkapi Profil Anda! <i class="fas fa-camera-retro" style="color:#3b82f6;"></i>',
+                '<div style="text-align:center;line-height:1.6;">Foto profil Anda masih kosong.<br>Ayo perbarui sekarang agar identitas Anda terlihat lebih profesional!</div>',
+                'warning'
+            );
+            if (res) {
+                document.getElementById('avatarUploadModal').style.display = 'flex';
+                await waitForModalClose('avatarUploadModal');
+            }
         }
         @endif
     }
+
+    // Wait for any other modal (e.g. YouTube tutorial) if open, then start guide tour safely
+    await waitForModalClose('ytModal');
+    setTimeout(() => {
+        startPesertaTour();
+    }, 350);
 });
 
 function previewAvatar(input) {
@@ -696,96 +804,6 @@ function previewAvatar(input) {
         reader.readAsDataURL(file);
     }
 }
-
-// ==========================================
-// Tour Guide Logic
-// ==========================================
-document.addEventListener('DOMContentLoaded', () => {
-    const forcePesertaTour = sessionStorage.getItem('force_peserta_tour') === 'true';
-    // Server-side flag: set by organizer via API
-    const serverForceTour = {{ \App\Models\WebSetting::get('peserta_tour_active', false) ? 'true' : 'false' }};
-    
-    // If server flag is active, clear it immediately via API so it only triggers once per page load cycle
-    if (serverForceTour) {
-        fetch('/api/clear-peserta-tour', { method: 'POST', headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' } }).catch(() => {});
-    }
-    
-    // Only run tour if driver is available and user hasn't completed it (or forced)
-    if (typeof window.driver !== 'undefined' && (!localStorage.getItem('peserta_tour_completed') || forcePesertaTour || serverForceTour)) {
-        sessionStorage.removeItem('force_peserta_tour');
-        localStorage.removeItem('peserta_tour_completed');
-        
-        let tourSteps = [];
-
-        // Mobile vs Desktop detection
-        if (window.innerWidth < 992) {
-            // Mobile Tour
-            // Buka sidebar dulu untuk step sidebar
-            const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-            
-            tourSteps = [
-                { element: '#tour-avatar', popover: { title: 'Profil Anda', description: 'Klik di sini untuk mengganti foto profil Anda dengan mudah.', side: "bottom", align: 'start' } },
-                { element: '#tour-exam', popover: { title: 'Masuk Ujian', description: 'Di sini Anda bisa melihat daftar ujian dan menekan tombol Mulai Ujian.', side: "top", align: 'start' } }
-            ];
-
-            if (document.getElementById('tour-leaderboard-widget')) {
-                tourSteps.push({ element: '#tour-leaderboard-widget', popover: { title: 'Leaderboard', description: 'Pantau peringkat Anda secara real-time bersaing dengan peserta lain.', side: "top", align: 'start' } });
-            }
-
-            // Arahkan untuk klik menu
-            tourSteps.push({ 
-                element: 'body', 
-                popover: { 
-                    title: 'Menu Lainnya', 
-                    description: 'Untuk melihat E-Sertifikat dan Leaderboard lengkap, klik tombol garis tiga (menu) di sudut layar.', 
-                    side: "center", 
-                    align: 'center' 
-                } 
-            });
-
-        } else {
-            // Desktop Tour
-            tourSteps = [
-                { element: '#tour-avatar', popover: { title: 'Profil Anda', description: 'Klik di sini untuk mengganti foto profil Anda dengan mudah.', side: "right", align: 'start' } },
-                { element: '#tour-exam', popover: { title: 'Masuk Ujian', description: 'Di bagian ini Anda bisa melihat daftar babak dan menekan tombol Mulai Ujian.', side: "bottom", align: 'start' } }
-            ];
-
-            if (document.getElementById('tour-leaderboard-widget')) {
-                tourSteps.push({ element: '#tour-leaderboard-widget', popover: { title: 'Leaderboard', description: 'Pantau peringkat Anda secara real-time.', side: "left", align: 'start' } });
-            }
-
-            tourSteps.push(
-                { element: '#tour-peserta-events', popover: { title: 'Cek Sertifikat & E-Raport', description: 'Setelah ujian selesai, Anda bisa mengunduh E-Sertifikat dan E-Raport di menu ini.', side: "right", align: 'start' } },
-                { element: '#tour-peserta-leaderboard', popover: { title: 'Leaderboard Nasional', description: 'Lihat klasemen lengkap dari seluruh peserta di menu ini.', side: "right", align: 'start' } }
-            );
-        }
-
-        const driverObj = window.driver.js.driver;
-        const tour = driverObj({
-            showProgress: true,
-            animate: true,
-            allowClose: false,
-            overlayClickNext: false,
-            doneBtnText: 'Selesai',
-            closeBtnText: 'Lewati',
-            nextBtnText: 'Lanjut',
-            prevBtnText: 'Kembali',
-            steps: tourSteps,
-            onDestroyStarted: () => {
-                if (!tour.hasNextStep() || confirm('Berhenti dari Tour?')) {
-                    tour.destroy();
-                    localStorage.setItem('peserta_tour_completed', 'true');
-                }
-            },
-            onPopoverRender: (popover, { config, state }) => {
-                // Add custom styles to the popover if needed
-            }
-        });
-
-        // Start tour after a short delay
-        setTimeout(() => { tour.drive(); }, 1000);
-    }
-});
 </script>
 @endpush
 

@@ -2,35 +2,29 @@
 @section('page-title', 'Statistik Event')
 @section('content')
 
-<div class="stats-header" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:24px;padding:32px;margin-bottom:24px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden;">
-    <div style="position:absolute;top:-40px;right:-40px;width:150px;height:150px;background:var(--color-primary);filter:blur(80px);opacity:0.2;border-radius:50%;"></div>
-    
-    <div style="display:flex;align-items:center;gap:20px;position:relative;z-index:2;">
-        <div style="width:64px;height:64px;background:linear-gradient(135deg, var(--color-primary), var(--color-accent));border-radius:20px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;box-shadow:0 8px 24px rgba(29,179,73,0.3);">
-            <i class="fas fa-chart-line"></i>
-        </div>
-        <div>
-            <h1 style="font-size:24px;font-weight:900;color:var(--color-text-primary);margin-bottom:4px;">Statistik Pertumbuhan Event</h1>
-            <p style="font-size:14px;color:var(--color-text-secondary);margin:0;">Pantau konsistensi dan tren peserta pada semua event.</p>
-        </div>
+{{-- Page Header --}}
+<div class="mobile-stack" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:12px;">
+    <div>
+        <h1 class="stats-page-title" style="font-size:26px;font-weight:900;color:var(--color-text-primary);letter-spacing:-.5px;margin-bottom:4px;">Statistik Pertumbuhan Event</h1>
+        <p style="font-size:13px;color:var(--color-text-tertiary);margin:0;">Pantau konsistensi dan tren peserta pada semua event.</p>
     </div>
 </div>
 
-<div style="display:grid;grid-template-columns:1fr;gap:24px;margin-bottom:24px;">
+<div class="stats-section" style="display:grid;grid-template-columns:1fr;gap:20px;margin-bottom:20px;">
     {{-- Chart Card --}}
-    <div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:24px;padding:24px;box-shadow:var(--shadow-sm);">
-        <h3 style="font-size:16px;font-weight:800;color:var(--color-text-primary);margin-bottom:20px;"><i class="fas fa-chart-area" style="color:var(--color-primary);margin-right:8px;"></i>Grafik Tren Peserta</h3>
+    <div class="stats-card" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:24px;box-shadow:var(--shadow-sm);">
+        <h3 style="font-size:15px;font-weight:800;color:var(--color-text-primary);margin-bottom:16px;"><i class="fas fa-chart-area" style="color:var(--color-primary);margin-right:8px;"></i>Grafik Tren Peserta</h3>
         
-        <div style="height:300px;position:relative;">
+        <div class="stats-chart-wrap" style="height:280px;position:relative;">
             <canvas id="trendChart"></canvas>
         </div>
     </div>
 </div>
 
 {{-- Interactive Table --}}
-<div style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:24px;padding:24px;box-shadow:var(--shadow-sm);">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
-        <h3 style="font-size:16px;font-weight:800;color:var(--color-text-primary);margin:0;"><i class="fas fa-table" style="color:var(--color-primary);margin-right:8px;"></i>Detail Event</h3>
+<div class="stats-card" style="background:var(--color-surface);border:1px solid var(--color-border);border-radius:20px;padding:24px;box-shadow:var(--shadow-sm);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h3 style="font-size:15px;font-weight:800;color:var(--color-text-primary);margin:0;"><i class="fas fa-table" style="color:var(--color-primary);margin-right:8px;"></i>Detail Event</h3>
     </div>
 
     <div class="table-responsive desktop-only">
@@ -152,6 +146,12 @@
     @keyframes slideDown {
         from { transform: translateY(-10px); opacity: 0; }
         to { transform: translateY(0); opacity: 1; }
+    }
+    @media (max-width: 768px) {
+        .stats-page-title { font-size: 21px !important; }
+        .stats-card { padding: 16px !important; border-radius: 16px !important; }
+        .stats-chart-wrap { height: 220px !important; }
+        .stats-section { gap: 14px !important; margin-bottom: 14px !important; }
     }
 </style>
 

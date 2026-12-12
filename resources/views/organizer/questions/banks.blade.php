@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Bank Soal — ' . $event->name)
+@section('title', 'Bank Soal - ' . $event->name)
 @section('page-title', 'Bank Soal: ' . $event->name)
 
 @section('content')

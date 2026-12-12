@@ -1,164 +1,192 @@
 @extends('layouts.app')
 @section('title', 'Tutorial Penggunaan Platform')
+@section('page-title', 'Panduan E-TestGo')
 @section('content')
 
-<div class="header-container" style="margin-bottom: 2rem;">
-    <h1 style="font-size: 1.5rem; font-weight: 800; color: var(--color-text); margin: 0 0 0.5rem; display: flex; align-items: center; gap: 10px;">
-        <i class="fas fa-book-reader" style="color: var(--color-primary);"></i> Panduan E-TestGo
-    </h1>
-    <p style="color: var(--color-text-tertiary); font-size: 0.875rem; margin: 0;">Langkah demi langkah menggunakan platform CBT untuk penyelenggara.</p>
+{{-- Page Header (match event & statistik pages) --}}
+<div class="mobile-stack" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;">
+    <div>
+        <h1 class="tut-page-title" style="font-size:26px;font-weight:900;color:var(--color-text-primary);letter-spacing:-.5px;margin-bottom:4px;">Panduan E-TestGo</h1>
+        <p style="font-size:13px;color:var(--color-text-tertiary);margin:0;">5 langkah ringkas mempersiapkan dan menyelenggarakan ujian dengan lancar.</p>
+    </div>
 </div>
 
-<div class="card" style="padding: 0; overflow: hidden; border-radius: 20px;">
-    
-    {{-- Header Banner --}}
-    <div style="background: linear-gradient(135deg, var(--grad-start), var(--grad-end)); padding: 2.5rem 2rem; color: #fff; text-align: center; position: relative;">
-        <div style="position: absolute; top: -50px; right: -50px; width: 150px; height: 150px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
-        <div style="position: absolute; bottom: -30px; left: -30px; width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%;"></div>
-        
-        <i class="fas fa-rocket" style="font-size: 3rem; margin-bottom: 1rem; text-shadow: 0 4px 12px rgba(0,0,0,0.2);"></i>
-        <h2 style="font-size: 1.75rem; font-weight: 800; margin: 0 0 0.5rem; text-shadow: 0 2px 4px rgba(0,0,0,0.2);">Mulai Ujian Pertamamu!</h2>
-        <p style="font-size: 1rem; color: rgba(255,255,255,0.9); margin: 0; max-width: 500px; margin: 0 auto; text-shadow: 0 1px 2px rgba(0,0,0,0.2);">Ikuti 5 langkah mudah ini untuk mempersiapkan dan menyelenggarakan ujian dengan lancar.</p>
-    </div>
-
-    {{-- Tutorial Steps --}}
-    <div style="padding: 2rem;">
-        
-        <div class="tutorial-steps">
-            
-            {{-- Step 1 --}}
-            <div class="tutorial-step">
-                <div class="step-icon" style="background: #e0f2fe; color: #0284c7;">
-                    <i class="fas fa-id-card"></i>
+<div class="tut-card">
+    <div class="tut-steps">
+        {{-- Step 1 --}}
+        <div class="tut-step">
+            <div class="tut-num">1</div>
+            <div class="tut-body">
+                <div class="tut-head">
+                    <h3>Lengkapi Profil Instansi</h3>
+                    <span class="tut-tag"><i class="fas fa-id-card"></i> Profil</span>
                 </div>
-                <div class="step-content">
-                    <h3>1. Lengkapi Profil Instansi</h3>
-                    <p>Pastikan Anda telah melengkapi data instansi dan Penanggung Jawab (PIC) di menu Pengaturan. Data ini akan ditampilkan pada E-Sertifikat dan E-Raport peserta.</p>
-                    <a href="{{ route('organizer.settings.index') }}" class="step-btn">Ke Pengaturan <i class="fas fa-arrow-right"></i></a>
-                </div>
+                <p>Lengkapi data instansi, foto/logo profil, dan Penanggung Jawab (PIC) di menu Pengaturan untuk ditampilkan pada E-Sertifikat dan E-Raport.</p>
+                <a href="{{ route('organizer.settings.index') }}" class="tut-link">Ke Pengaturan <i class="fas fa-arrow-right"></i></a>
             </div>
-
-            {{-- Step 2 --}}
-            <div class="tutorial-step">
-                <div class="step-icon" style="background: #fef3c7; color: #d97706;">
-                    <i class="fas fa-calendar-plus"></i>
-                </div>
-                <div class="step-content">
-                    <h3>2. Buat Event Ujian</h3>
-                    <p>Pergi ke menu <b>Event & Babak</b>. Klik tombol <i>"Buat Event"</i>. Isi nama event (misal: Ujian Tengah Semester), deskripsi, dan sistem penilaian.</p>
-                    <a href="{{ route('organizer.events.index') }}" class="step-btn">Buat Event <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-
-            {{-- Step 3 --}}
-            <div class="tutorial-step">
-                <div class="step-icon" style="background: #dcfce7; color: #16a34a;">
-                    <i class="fas fa-layer-group"></i>
-                </div>
-                <div class="step-content">
-                    <h3>3. Tambah Babak & Soal</h3>
-                    <p>Setelah Event dibuat, klik event tersebut untuk masuk ke detail. Tambahkan Babak (misal: Penyisihan). Di dalam Babak, Anda bisa mengimpor soal (Excel/Word) atau membuatnya manual.</p>
-                </div>
-            </div>
-
-            {{-- Step 4 --}}
-            <div class="tutorial-step">
-                <div class="step-icon" style="background: #fce7f3; color: #db2777;">
-                    <i class="fas fa-users"></i>
-                </div>
-                <div class="step-content">
-                    <h3>4. Import Peserta</h3>
-                    <p>Masih di detail Event, masuk ke tab <b>Peserta</b>. Gunakan template Excel yang disediakan untuk mengimpor data peserta ujian secara massal beserta passwordnya.</p>
-                </div>
-            </div>
-
-            {{-- Step 5 --}}
-            <div class="tutorial-step">
-                <div class="step-icon" style="background: #f3e8ff; color: #9333ea;">
-                    <i class="fas fa-play-circle"></i>
-                </div>
-                <div class="step-content">
-                    <h3>5. Mulai Ujian & Pantau</h3>
-                    <p>Ubah status Babak menjadi <b>"Dimulai"</b> (Aktif) agar peserta bisa mengakses soal. Anda dapat memantau pengerjaan secara realtime di menu <b>Leaderboard</b> atau <b>Statistik</b>.</p>
-                    <a href="{{ route('organizer.leaderboard') }}" class="step-btn">Lihat Leaderboard <i class="fas fa-arrow-right"></i></a>
-                </div>
-            </div>
-
         </div>
 
+        {{-- Step 2 --}}
+        <div class="tut-step">
+            <div class="tut-num">2</div>
+            <div class="tut-body">
+                <div class="tut-head">
+                    <h3>Buat Event Ujian</h3>
+                    <span class="tut-tag"><i class="fas fa-calendar-plus"></i> Event</span>
+                </div>
+                <p>Buka menu <b>Event & Babak</b> lalu klik <b>Buat Event</b>. Isi nama event, deskripsi, jadwal, dan sistem penilaian.</p>
+                <a href="{{ route('organizer.events.index') }}" class="tut-link">Buat Event <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        {{-- Step 3 --}}
+        <div class="tut-step">
+            <div class="tut-num">3</div>
+            <div class="tut-body">
+                <div class="tut-head">
+                    <h3>Tambah Babak &amp; Soal</h3>
+                    <span class="tut-tag"><i class="fas fa-layer-group"></i> Babak</span>
+                </div>
+                <p>Masuk ke detail Event, tambahkan Babak (misal: Penyisihan), lalu impor soal dari Excel/Word atau buat soal secara manual.</p>
+            </div>
+        </div>
+
+        {{-- Step 4 --}}
+        <div class="tut-step">
+            <div class="tut-num">4</div>
+            <div class="tut-body">
+                <div class="tut-head">
+                    <h3>Import Peserta</h3>
+                    <span class="tut-tag"><i class="fas fa-users"></i> Peserta</span>
+                </div>
+                <p>Di detail Event, buka tab <b>Peserta</b> dan gunakan template Excel yang tersedia untuk mengimpor akun peserta secara massal.</p>
+            </div>
+        </div>
+
+        {{-- Step 5 --}}
+        <div class="tut-step">
+            <div class="tut-num">5</div>
+            <div class="tut-body">
+                <div class="tut-head">
+                    <h3>Mulai Ujian &amp; Pantau</h3>
+                    <span class="tut-tag"><i class="fas fa-play-circle"></i> Live</span>
+                </div>
+                <p>Aktifkan status Babak agar peserta dapat mengerjakan soal, lalu pantau hasil realtime di <b>Leaderboard</b> atau <b>Statistik</b>.</p>
+                <a href="{{ route('organizer.leaderboard') }}" class="tut-link">Lihat Leaderboard <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
     </div>
 </div>
 
 <style>
-    .tutorial-steps {
+    .tut-card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: var(--shadow-sm);
+    }
+    .tut-steps {
         display: flex;
         flex-direction: column;
-        gap: 1.5rem;
+        gap: 10px;
     }
-    .tutorial-step {
+    .tut-step {
         display: flex;
-        gap: 1.5rem;
-        background: #f8fafc;
-        border-radius: 16px;
-        padding: 1.5rem;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: var(--color-surface-soft);
         border: 1px solid var(--color-border);
-        transition: 0.3s;
+        transition: border-color .2s, box-shadow .2s, background .2s;
     }
-    .tutorial-step:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 12px 24px rgba(0,0,0,0.05);
-        border-color: #cbd5e1;
+    .tut-step:hover {
+        background: #fff;
+        border-color: rgba(29, 179, 73, 0.35);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
     }
-    .step-icon {
-        width: 60px;
-        height: 60px;
-        border-radius: 16px;
+    .tut-num {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        background: rgba(29, 179, 73, 0.12);
+        color: var(--color-primary);
+        border: 1px solid rgba(29, 179, 73, 0.22);
+        font-size: 13px;
+        font-weight: 800;
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 1.5rem;
         flex-shrink: 0;
+        margin-top: 1px;
     }
-    .step-content h3 {
-        margin: 0 0 0.5rem;
-        font-size: 1.1rem;
+    .tut-body {
+        flex: 1;
+        min-width: 0;
+    }
+    .tut-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 4px;
+    }
+    .tut-head h3 {
+        margin: 0;
+        font-size: 14px;
         font-weight: 800;
-        color: var(--color-text);
+        color: var(--color-text-primary);
+        line-height: 1.35;
     }
-    .step-content p {
-        margin: 0 0 1rem;
-        font-size: 0.9rem;
-        color: #64748b;
-        line-height: 1.6;
-    }
-    .step-btn {
+    .tut-tag {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
-        font-size: 0.85rem;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--color-primary);
+        background: rgba(29, 179, 73, 0.08);
+        padding: 3px 9px;
+        border-radius: 100px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .tut-body p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--color-text-secondary);
+        line-height: 1.55;
+    }
+    .tut-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 9px;
+        font-size: 12px;
         font-weight: 700;
         color: var(--color-primary);
         text-decoration: none;
         background: rgba(29, 179, 73, 0.1);
-        padding: 6px 12px;
+        padding: 5px 11px;
         border-radius: 8px;
-        transition: 0.2s;
+        transition: .2s;
     }
-    .step-btn:hover {
+    .tut-link:hover {
         background: var(--color-primary);
         color: #fff;
     }
 
     @media (max-width: 640px) {
-        .tutorial-step {
-            flex-direction: column;
-            gap: 1rem;
-        }
-        .step-icon {
-            width: 48px;
-            height: 48px;
-            font-size: 1.25rem;
-        }
+        .tut-page-title { font-size: 21px !important; }
+        .tut-card { padding: 12px; border-radius: 14px; }
+        .tut-steps { gap: 8px; }
+        .tut-step { padding: 12px; gap: 11px; border-radius: 12px; }
+        .tut-num { width: 28px; height: 28px; font-size: 12px; border-radius: 8px; }
+        .tut-head h3 { font-size: 13.5px; }
+        .tut-tag { font-size: 10px; padding: 2px 7px; }
+        .tut-body p { font-size: 12px; line-height: 1.5; }
+        .tut-link { font-size: 11.5px; padding: 4px 10px; margin-top: 8px; }
     }
 </style>
 

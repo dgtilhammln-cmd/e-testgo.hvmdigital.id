@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Langganan & Tagihan — Organizer')
+@section('title', 'Langganan & Tagihan - Organizer')
 @section('page-title', 'Langganan & Tagihan')
 
 @section('content')

@@ -1,5 +1,5 @@
-﻿@extends('layouts.public')
-@section('title', 'Artikel & Berita — E-TestGo')
+@extends('layouts.public')
+@section('title', 'Artikel & Berita - E-TestGo')
 @section('content')
 
 <style>
