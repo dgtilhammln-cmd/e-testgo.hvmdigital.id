@@ -255,39 +255,14 @@
                         allowClose: true,
                         overlayColor: 'rgba(0, 0, 0, 0.7)',
                         onDestroyStarted: () => {
-                            if (!tour.hasNextStep()) {
-                                tour.destroy();
-                                // Mark as completed in backend
-                                fetch('{{ route("organizer.tour.complete") }}', {
-                                    method: 'POST',
-                                    headers: {
-                                        'Content-Type': 'application/json',
-                                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                    }
-                                });
-                            } else {
-                                Swal.fire({
-                                    title: 'Berhenti dari Tour?',
-                                    text: 'Anda yakin ingin menghentikan panduan interaktif ini?',
-                                    icon: 'question',
-                                    showCancelButton: true,
-                                    confirmButtonColor: '#1db349',
-                                    cancelButtonColor: '#d33',
-                                    confirmButtonText: 'Ya, Hentikan',
-                                    cancelButtonText: 'Batal'
-                                }).then((result) => {
-                                    if (result.isConfirmed) {
-                                        tour.destroy();
-                                        fetch('{{ route("organizer.tour.complete") }}', {
-                                            method: 'POST',
-                                            headers: {
-                                                'Content-Type': 'application/json',
-                                                'X-CSRF-TOKEN': '{{ csrf_token() }}'
-                                            }
-                                        });
-                                    }
-                                });
-                            }
+                            tour.destroy();
+                            fetch('{{ route("organizer.tour.complete") }}', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                }
+                            });
                         },
                         steps: (() => {
                             // Check if bottom nav is actually visible (same breakpoint as CSS: 768px)

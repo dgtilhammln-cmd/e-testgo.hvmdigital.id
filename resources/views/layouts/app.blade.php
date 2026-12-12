@@ -117,6 +117,31 @@
             right: 15px !important;
             color: #94a3b8 !important;
         }
+        .swal2-container {
+            z-index: 2000000000 !important;
+        }
+        @media (max-width: 768px) {
+            div.driver-popover {
+                left: 12px !important;
+                right: 12px !important;
+                width: auto !important;
+                min-width: 0 !important;
+                max-width: 380px !important;
+                margin: 0 auto !important;
+                padding: 16px 18px !important;
+                border-radius: 16px !important;
+                box-sizing: border-box !important;
+            }
+            div.driver-popover-title {
+                font-size: 1rem !important;
+                margin-bottom: 8px !important;
+                padding-right: 24px !important;
+            }
+            div.driver-popover-description {
+                font-size: 0.84rem !important;
+                margin-bottom: 14px !important;
+            }
+        }
 
         :root {
             --font-primary: 'Montserrat', sans-serif;

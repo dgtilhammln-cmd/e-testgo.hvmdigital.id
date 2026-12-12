@@ -143,23 +143,23 @@
 
 {{-- Rounds - Mobile Card List --}}
 <div class="card" style="border-radius:16px;overflow:hidden;margin-bottom:20px;">
-    <div class="card-header" style="padding:14px 16px;">
-        <div style="display:flex;align-items:center;gap:10px;">
-            <div style="width:30px;height:30px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+    <div class="card-header" style="padding:12px 16px;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:12px;">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <div style="width:30px;height:30px;background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                 <i class="fas fa-layer-group" style="color:#166534;font-size:13px;"></i>
             </div>
-            <h3 class="card-title" style="font-size:15px;">Babak Ujian</h3>
+            <h3 class="card-title" style="font-size:15px;margin:0;">Babak Ujian</h3>
         </div>
-        <button id="tour-event-tambah-babak" class="btn btn-primary btn-sm" onclick="document.getElementById('modal-round').style.display='flex'" style="font-size:12px;padding:7px 14px;">
-            <i class="fas fa-plus"></i> Tambah
+        <button id="tour-event-tambah-babak" class="btn btn-primary btn-sm" onclick="document.getElementById('modal-round').style.display='flex'" title="Tambah Babak" aria-label="Tambah Babak" style="width:34px;height:34px;padding:0;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <i class="fas fa-plus" style="font-size:13px;"></i>
         </button>
     </div>
 
     @if($event->rounds->isEmpty())
-        <div style="padding:40px;text-align:center;color:var(--color-text-tertiary);">
-            <i class="fas fa-layer-group" style="font-size:32px;opacity:.3;display:block;margin-bottom:12px;"></i>
-            <p style="font-weight:600;font-size:14px;margin-bottom:4px;">Belum ada Babak</p>
-            <p style="font-size:12px;opacity:.6;">Klik "+ Tambah" untuk membuat babak ujian pertama.</p>
+        <div style="padding:36px 20px;text-align:center;color:var(--color-text-tertiary);">
+            <i class="fas fa-layer-group" style="font-size:28px;opacity:.3;display:block;margin-bottom:10px;"></i>
+            <p style="font-weight:600;font-size:13.5px;margin-bottom:4px;">Belum ada Babak</p>
+            <p style="font-size:12px;opacity:.6;">Klik tombol "+" di atas untuk membuat babak ujian pertama.</p>
         </div>
     @else
         <div style="display:flex;flex-direction:column;gap:0;">
@@ -204,164 +204,157 @@
             </div>
 
             {{-- Modal Edit Babak --}}
-                            <div id="modal-round-edit-{{ $round->id }}" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(5,46,22,.7);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:24px;text-align:left;">
-                                <div style="background:var(--color-surface);border-radius:24px;width:640px;max-width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 32px 64px rgba(0,0,0,.25);border:1px solid var(--color-border);">
-                                    {{-- Modal Header --}}
-                                    <div style="padding:24px 32px;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--color-surface);z-index:10;border-radius:24px 24px 0 0;">
-                                        <div style="display:flex;align-items:flex-start;gap:16px;">
-                                            <div style="width:40px;height:40px;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));border-radius:12px;display:flex;align-items:center;justify-content:center;">
-                                                <i class="fas fa-pencil" style="color:#fff;font-size:16px;"></i>
-                                            </div>
-                                            <div>
-                                                <h3 style="font-size:17px;font-weight:800;color:var(--color-text-primary);margin:0;">Edit Babak Ujian</h3>
-                                                <p style="font-size:12px;color:var(--color-text-tertiary);margin:0;">{{ $round->name }}</p>
-                                            </div>
-                                        </div>
-                                        <button onclick="document.getElementById('modal-round-edit-{{ $round->id }}').style.display='none'"
-                                                style="width:32px;height:32px;border-radius:50%;background:var(--color-surface-hover);border:none;cursor:pointer;font-size:18px;color:var(--color-text-tertiary);display:flex;align-items:center;justify-content:center;transition:.2s;"
-                                                onmouseover="this.style.background='var(--color-danger)';this.style.color='#fff'"
-                                                onmouseout="this.style.background='var(--color-surface-hover)';this.style.color='var(--color-text-tertiary)'">&times;</button>
-                                    </div>
-
-                                    {{-- Form --}}
-                                    <form method="POST" action="{{ route('organizer.rounds.update', $round) }}" style="padding:24px 32px;">
-                                        @csrf @method('PUT')
-                                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-                                            <div style="grid-column:1/-1;">
-                                                <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Nama Babak <span style="color:var(--color-danger)">*</span></label>
-                                                <input type="text" name="name" class="form-input" value="{{ $round->name }}" required style="font-size:15px;font-weight:600;">
-                                            </div>
-
-                                            @if($event->isQualificationSystem())
-                                            <div>
-                                                <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Tipe Babak</label>
-                                                <select name="round_type" class="form-input">
-                                                    <option value="">— Pilih Tipe —</option>
-                                                    <option value="qualification" {{ $round->round_type == 'qualification' ? 'selected' : '' }}>Kualifikasi Massal</option>
-                                                    <option value="group_stage" {{ $round->round_type == 'group_stage' ? 'selected' : '' }}>Penyisihan / Grup</option>
-                                                    <option value="round_of_64" {{ $round->round_type == 'round_of_64' ? 'selected' : '' }}>64 Besar</option>
-                                                    <option value="round_of_32" {{ $round->round_type == 'round_of_32' ? 'selected' : '' }}>32 Besar</option>
-                                                    <option value="quarter_final" {{ $round->round_type == 'quarter_final' ? 'selected' : '' }}>Perempat Final (8 Besar)</option>
-                                                    <option value="semi_final" {{ $round->round_type == 'semi_final' ? 'selected' : '' }}>Semifinal (4 Besar)</option>
-                                                    <option value="final" {{ $round->round_type == 'final' ? 'selected' : '' }}>Grand Final</option>
-                                                </select>
-                                            </div>
-                                            <div>
-                                                <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Lolos ke Berikutnya (Top-N)</label>
-                                                <input type="number" name="advancement_limit" class="form-input" value="{{ $round->advancement_limit }}" min="1">
-                                            </div>
-                                            @endif
-
-                                            <div style="grid-column:1/-1;">
-                                                <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Bank Soal</label>
-                                                <select name="bank_id" class="form-input">
-                                                    <option value="">— Pilih Bank Soal (opsional) —</option>
-                                                    @foreach($event->questionBanks as $bank)
-                                                        <option value="{{ $bank->id }}" {{ ($round->questionBanks->first()?->id == $bank->id) ? 'selected' : '' }}>
-                                                            {{ $bank->name }} ({{ $bank->questions->count() }} soal)
-                                                        </option>
-                                                    @endforeach
-                                                </select>
-                                            </div>
-
-                                            <div>
-                                                <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Waktu Mulai <span style="color:var(--color-danger)">*</span></label>
-                                                <input type="datetime-local" name="start_time" class="form-input" value="{{ $round->start_time->format('Y-m-d\TH:i') }}" required>
-                                            </div>
-                                            <div>
-                                                <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Waktu Selesai <span style="color:var(--color-danger)">*</span></label>
-                                                <input type="datetime-local" name="end_time" class="form-input" value="{{ $round->end_time->format('Y-m-d\TH:i') }}" required>
-                                            </div>
-
-                                            <div>
-                                                <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Durasi (menit) <span style="color:var(--color-danger)">*</span></label>
-                                                <input type="number" name="duration_minutes" class="form-input" value="{{ $round->duration_minutes }}" min="5" max="480" required>
-                                            </div>
-                                            <div>
-                                                <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Maks. Soal <span style="color:var(--color-danger)">*</span></label>
-                                                <input type="number" name="max_questions" class="form-input" value="{{ $round->max_questions }}" min="1" max="200" required>
-                                            </div>
-
-                                            <div>
-                                                <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Warning Pelanggaran</label>
-                                                <input type="number" name="warning_threshold" class="form-input" value="{{ $round->warning_threshold }}" min="1">
-                                            </div>
-                                            <div>
-                                                <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Auto-Submit (ke-)</label>
-                                                <input type="number" name="auto_submit_threshold" class="form-input" value="{{ $round->auto_submit_threshold }}" min="2">
-                                            </div>
-
-                                            <div style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-                                                <input type="checkbox" name="randomize_questions" id="rq-{{ $round->id }}" value="1" {{ $round->randomize_questions ? 'checked' : '' }} style="width:18px;height:18px;">
-                                                <label for="rq-{{ $round->id }}" style="font-size:14px;font-weight:600;">Acak Urutan Soal</label>
-                                            </div>
-                                            <div style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-                                                <input type="checkbox" name="randomize_options" id="ro-{{ $round->id }}" value="1" {{ $round->randomize_options ? 'checked' : '' }} style="width:18px;height:18px;">
-                                                <label for="ro-{{ $round->id }}" style="font-size:14px;font-weight:600;">Acak Pilihan</label>
-                                            </div>
-                                        </div>
-                                        <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:28px;padding-top:20px;border-top:1px solid var(--color-border);">
-                                            <button type="button" onclick="document.getElementById('modal-round-edit-{{ $round->id }}').style.display='none'" class="btn btn-secondary" style="padding:12px 24px;">Batal</button>
-                                            <button type="submit" class="btn btn-primary" style="padding:12px 28px;font-size:15px;font-weight:700;">Simpan Perubahan</button>
-                                        </div>
-                                    </form>
-                                </div>
+            <div id="modal-round-edit-{{ $round->id }}" class="ios-modal-backdrop" style="display:none;text-align:left;" onclick="if(event.target===this)this.style.display='none'">
+                <div class="ios-modal-sheet">
+                    <div class="ios-modal-header">
+                        <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                            <div class="ios-modal-icon">
+                                <i class="fas fa-pencil"></i>
                             </div>
+                            <div style="min-width:0;">
+                                <h3 class="ios-modal-title">Edit Babak Ujian</h3>
+                                <p class="ios-modal-sub">{{ $round->name }}</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="document.getElementById('modal-round-edit-{{ $round->id }}').style.display='none'" class="ios-modal-close" aria-label="Tutup">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+
+                    <form method="POST" action="{{ route('organizer.rounds.update', $round) }}" class="ios-modal-form">
+                        @csrf @method('PUT')
+                        <div class="ios-form-grid">
+                            <div class="ios-field ios-field-full">
+                                <label>Nama Babak <span>*</span></label>
+                                <input type="text" name="name" class="ios-input" value="{{ $round->name }}" required>
+                            </div>
+
+                            @if($event->isQualificationSystem())
+                            <div class="ios-field">
+                                <label>Tipe Babak</label>
+                                <select name="round_type" class="ios-input">
+                                    <option value="">— Pilih Tipe —</option>
+                                    <option value="qualification" {{ $round->round_type == 'qualification' ? 'selected' : '' }}>Kualifikasi Massal</option>
+                                    <option value="group_stage" {{ $round->round_type == 'group_stage' ? 'selected' : '' }}>Penyisihan / Grup</option>
+                                    <option value="round_of_64" {{ $round->round_type == 'round_of_64' ? 'selected' : '' }}>64 Besar</option>
+                                    <option value="round_of_32" {{ $round->round_type == 'round_of_32' ? 'selected' : '' }}>32 Besar</option>
+                                    <option value="quarter_final" {{ $round->round_type == 'quarter_final' ? 'selected' : '' }}>Perempat Final (8 Besar)</option>
+                                    <option value="semi_final" {{ $round->round_type == 'semi_final' ? 'selected' : '' }}>Semifinal (4 Besar)</option>
+                                    <option value="final" {{ $round->round_type == 'final' ? 'selected' : '' }}>Grand Final</option>
+                                </select>
+                            </div>
+                            <div class="ios-field">
+                                <label>Lolos (Top-N)</label>
+                                <input type="number" name="advancement_limit" class="ios-input" value="{{ $round->advancement_limit }}" min="1">
+                            </div>
+                            @endif
+
+                            <div class="ios-field ios-field-full">
+                                <label>Bank Soal</label>
+                                <select name="bank_id" class="ios-input">
+                                    <option value="">— Pilih Bank Soal (opsional) —</option>
+                                    @foreach($event->questionBanks as $bank)
+                                        <option value="{{ $bank->id }}" {{ ($round->questionBanks->first()?->id == $bank->id) ? 'selected' : '' }}>
+                                            {{ $bank->name }} ({{ $bank->questions->count() }} soal)
+                                        </option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div class="ios-field ios-field-dt">
+                                <label>Waktu Mulai <span>*</span></label>
+                                <input type="datetime-local" name="start_time" class="ios-input" value="{{ $round->start_time->format('Y-m-d\TH:i') }}" required>
+                            </div>
+                            <div class="ios-field ios-field-dt">
+                                <label>Waktu Selesai <span>*</span></label>
+                                <input type="datetime-local" name="end_time" class="ios-input" value="{{ $round->end_time->format('Y-m-d\TH:i') }}" required>
+                            </div>
+
+                            <div class="ios-field">
+                                <label>Durasi (menit) <span>*</span></label>
+                                <input type="number" name="duration_minutes" class="ios-input" value="{{ $round->duration_minutes }}" min="5" max="480" required>
+                            </div>
+                            <div class="ios-field">
+                                <label>Maks. Soal <span>*</span></label>
+                                <input type="number" name="max_questions" class="ios-input" value="{{ $round->max_questions }}" min="1" max="200" required>
+                            </div>
+
+                            <div class="ios-field">
+                                <label>Warning (ke-)</label>
+                                <input type="number" name="warning_threshold" class="ios-input" value="{{ $round->warning_threshold }}" min="1">
+                            </div>
+                            <div class="ios-field">
+                                <label>Auto-Submit (ke-)</label>
+                                <input type="number" name="auto_submit_threshold" class="ios-input" value="{{ $round->auto_submit_threshold }}" min="2">
+                            </div>
+
+                            <div class="ios-field-full ios-toggle-group">
+                                <label class="ios-toggle-row" for="rq-{{ $round->id }}">
+                                    <span>Acak Urutan Soal</span>
+                                    <input type="checkbox" name="randomize_questions" id="rq-{{ $round->id }}" value="1" {{ $round->randomize_questions ? 'checked' : '' }}>
+                                </label>
+                                <label class="ios-toggle-row" for="ro-{{ $round->id }}">
+                                    <span>Acak Pilihan Jawaban</span>
+                                    <input type="checkbox" name="randomize_options" id="ro-{{ $round->id }}" value="1" {{ $round->randomize_options ? 'checked' : '' }}>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="ios-modal-actions">
+                            <button type="button" onclick="document.getElementById('modal-round-edit-{{ $round->id }}').style.display='none'" class="ios-btn-cancel">Batal</button>
+                            <button type="submit" class="ios-btn-save">Simpan Perubahan</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
 
             @endforeach
         </div>
     @endif
 </div>
 
-{{-- Modal Tambah Babak --}}
-<div id="modal-round" style="{{ $errors->any() ? 'display:flex' : 'display:none' }};position:fixed;inset:0;z-index:300;background:rgba(5,46,22,.7);backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:24px;">
-    <div style="background:var(--color-surface);border-radius:24px;width:640px;max-width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 32px 64px rgba(0,0,0,.25);border:1px solid var(--color-border);">
-
-        {{-- Modal Header --}}
-        <div style="padding:24px 32px;border-bottom:1px solid var(--color-border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--color-surface);z-index:10;border-radius:24px 24px 0 0;">
-            <div style="display:flex;align-items:flex-start;gap:16px;">
-                <div style="width:40px;height:40px;background:linear-gradient(135deg,var(--grad-start),var(--grad-end));border-radius:12px;display:flex;align-items:center;justify-content:center;">
-                    <i class="fas fa-layer-group" style="color:#fff;font-size:16px;"></i>
+{{-- Modal Tambah Babak (Apple iOS Style) --}}
+<div id="modal-round" class="ios-modal-backdrop" style="{{ $errors->any() ? 'display:flex' : 'display:none' }};">
+    <div class="ios-modal-sheet">
+        <div class="ios-modal-header">
+            <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+                <div class="ios-modal-icon">
+                    <i class="fas fa-layer-group"></i>
                 </div>
-                <div>
-                    <h3 style="font-size:17px;font-weight:800;color:var(--color-text-primary);margin:0;">Tambah Babak Ujian</h3>
-                    <p style="font-size:12px;color:var(--color-text-tertiary);margin:0;">{{ $event->name }}</p>
+                <div style="min-width:0;">
+                    <h3 class="ios-modal-title">Tambah Babak Ujian</h3>
+                    <p class="ios-modal-sub">{{ $event->name }}</p>
                 </div>
             </div>
-            <button onclick="document.getElementById('modal-round').style.display='none'"
-                    style="width:32px;height:32px;border-radius:50%;background:var(--color-surface-hover);border:none;cursor:pointer;font-size:18px;color:var(--color-text-tertiary);display:flex;align-items:center;justify-content:center;transition:.2s;"
-                    onmouseover="this.style.background='var(--color-danger)';this.style.color='#fff'"
-                    onmouseout="this.style.background='var(--color-surface-hover)';this.style.color='var(--color-text-tertiary)'">&times;</button>
+            <button type="button" onclick="document.getElementById('modal-round').style.display='none'" class="ios-modal-close" aria-label="Tutup">
+                <i class="fas fa-times"></i>
+            </button>
         </div>
 
-        {{-- Errors --}}
         @if($errors->any())
-        <div style="padding:16px 32px 0;">
-            <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start;">
-                <i class="fas fa-exclamation-circle" style="color:#dc2626;margin-top:2px;flex-shrink:0;"></i>
-                <ul style="margin:0;padding-left:16px;color:#b91c1c;font-size:13px;line-height:1.8;">
+        <div style="padding:12px 18px 0;">
+            <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;">
+                <i class="fas fa-exclamation-circle" style="color:#dc2626;margin-top:2px;flex-shrink:0;font-size:13px;"></i>
+                <ul style="margin:0;padding-left:16px;color:#b91c1c;font-size:12px;line-height:1.6;">
                     @foreach($errors->all() as $err)<li>{{ $err }}</li>@endforeach
                 </ul>
             </div>
         </div>
         @endif
 
-        {{-- Form --}}
-        <form method="POST" action="{{ route('organizer.rounds.store', $event) }}" style="padding:24px 32px;">
+        <form method="POST" action="{{ route('organizer.rounds.store', $event) }}" class="ios-modal-form">
             @csrf
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-
-                <div style="grid-column:1/-1;">
-                    <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Nama Babak <span style="color:var(--color-danger)">*</span></label>
-                    <input type="text" name="name" class="form-input" value="{{ old('name') }}"
-                           placeholder="contoh: Penyisihan, Semifinal, Final" required
-                           style="font-size:15px;font-weight:600;">
+            <div class="ios-form-grid">
+                <div class="ios-field ios-field-full">
+                    <label>Nama Babak <span>*</span></label>
+                    <input type="text" name="name" class="ios-input" value="{{ old('name') }}"
+                           placeholder="contoh: Penyisihan, Semifinal, Final" required>
                 </div>
 
                 @if($event->isQualificationSystem())
-                <div>
-                    <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Tipe Babak</label>
-                    <select name="round_type" class="form-input">
+                <div class="ios-field">
+                    <label>Tipe Babak</label>
+                    <select name="round_type" class="ios-input">
                         <option value="">— Pilih Tipe —</option>
                         <option value="qualification">Kualifikasi Massal</option>
                         <option value="group_stage">Penyisihan / Grup</option>
@@ -372,15 +365,15 @@
                         <option value="final">Grand Final</option>
                     </select>
                 </div>
-                <div>
-                    <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Lolos ke Berikutnya (Top-N)</label>
-                    <input type="number" name="advancement_limit" class="form-input" value="{{ old('advancement_limit') }}" min="1" placeholder="Kosongkan jika final">
+                <div class="ios-field">
+                    <label>Lolos (Top-N)</label>
+                    <input type="number" name="advancement_limit" class="ios-input" value="{{ old('advancement_limit') }}" min="1" placeholder="Opsional">
                 </div>
                 @endif
 
-                <div style="grid-column:1/-1;">
-                    <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Bank Soal</label>
-                    <select name="bank_id" class="form-input">
+                <div class="ios-field ios-field-full">
+                    <label>Bank Soal</label>
+                    <select name="bank_id" class="ios-input">
                         <option value="">— Pilih Bank Soal (opsional) —</option>
                         @foreach($event->questionBanks as $bank)
                             <option value="{{ $bank->id }}" {{ old('bank_id') == $bank->id ? 'selected' : '' }}>
@@ -389,60 +382,252 @@
                         @endforeach
                     </select>
                     @if($event->questionBanks->isEmpty())
-                    <p style="margin-top:6px;font-size:12px;color:#d97706;">
+                    <p style="margin-top:6px;font-size:11.5px;color:#d97706;">
                         <i class="fas fa-info-circle"></i> Belum ada Bank Soal.
                         <a href="{{ route('organizer.questions.index', $event) }}" style="color:var(--color-primary);font-weight:600;">Buat sekarang →</a>
                     </p>
                     @endif
                 </div>
 
-                <div>
-                    <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Waktu Mulai <span style="color:var(--color-danger)">*</span></label>
-                    <input type="datetime-local" name="start_time" class="form-input" value="{{ old('start_time') }}" required>
+                <div class="ios-field ios-field-dt">
+                    <label>Waktu Mulai <span>*</span></label>
+                    <input type="datetime-local" name="start_time" class="ios-input" value="{{ old('start_time') }}" required>
                 </div>
-                <div>
-                    <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Waktu Selesai <span style="color:var(--color-danger)">*</span></label>
-                    <input type="datetime-local" name="end_time" class="form-input" value="{{ old('end_time') }}" required>
-                    @error('end_time')<p style="font-size:12px;color:var(--color-danger);margin-top:4px;">{{ $message }}</p>@enderror
-                </div>
-
-                <div>
-                    <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Durasi (menit) <span style="color:var(--color-danger)">*</span></label>
-                    <input type="number" name="duration_minutes" class="form-input" value="{{ old('duration_minutes', 60) }}" min="5" max="480" required>
-                </div>
-                <div>
-                    <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Maks. Soal <span style="color:var(--color-danger)">*</span></label>
-                    <input type="number" name="max_questions" class="form-input" value="{{ old('max_questions', 30) }}" min="1" max="200" required>
+                <div class="ios-field ios-field-dt">
+                    <label>Waktu Selesai <span>*</span></label>
+                    <input type="datetime-local" name="end_time" class="ios-input" value="{{ old('end_time') }}" required>
+                    @error('end_time')<p style="font-size:11.5px;color:var(--color-danger);margin-top:4px;">{{ $message }}</p>@enderror
                 </div>
 
-                <div>
-                    <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Warning Pelanggaran (ke-)</label>
-                    <input type="number" name="warning_threshold" class="form-input" value="{{ old('warning_threshold', 3) }}" min="1">
+                <div class="ios-field">
+                    <label>Durasi (menit) <span>*</span></label>
+                    <input type="number" name="duration_minutes" class="ios-input" value="{{ old('duration_minutes', 60) }}" min="5" max="480" required>
                 </div>
-                <div>
-                    <label style="font-size:12px;font-weight:700;color:var(--color-text-secondary);letter-spacing:.5px;text-transform:uppercase;display:block;margin-bottom:6px;">Auto-Submit (ke-)</label>
-                    <input type="number" name="auto_submit_threshold" class="form-input" value="{{ old('auto_submit_threshold', 5) }}" min="2">
+                <div class="ios-field">
+                    <label>Maks. Soal <span>*</span></label>
+                    <input type="number" name="max_questions" class="ios-input" value="{{ old('max_questions', 30) }}" min="1" max="200" required>
                 </div>
 
-                <div style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-                    <input type="checkbox" name="randomize_questions" id="rq" value="1" {{ old('randomize_questions','1') ? 'checked' : '' }} style="width:18px;height:18px;accent-color:var(--color-primary);">
-                    <label for="rq" style="font-size:14px;font-weight:600;cursor:pointer;">Acak Urutan Soal</label>
+                <div class="ios-field">
+                    <label>Warning (ke-)</label>
+                    <input type="number" name="warning_threshold" class="ios-input" value="{{ old('warning_threshold', 3) }}" min="1">
                 </div>
-                <div style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-                    <input type="checkbox" name="randomize_options" id="ro" value="1" {{ old('randomize_options','1') ? 'checked' : '' }} style="width:18px;height:18px;accent-color:var(--color-primary);">
-                    <label for="ro" style="font-size:14px;font-weight:600;cursor:pointer;">Acak Pilihan Jawaban</label>
+                <div class="ios-field">
+                    <label>Auto-Submit (ke-)</label>
+                    <input type="number" name="auto_submit_threshold" class="ios-input" value="{{ old('auto_submit_threshold', 5) }}" min="2">
+                </div>
+
+                <div class="ios-field-full ios-toggle-group">
+                    <label class="ios-toggle-row" for="rq">
+                        <span>Acak Urutan Soal</span>
+                        <input type="checkbox" name="randomize_questions" id="rq" value="1" {{ old('randomize_questions','1') ? 'checked' : '' }}>
+                    </label>
+                    <label class="ios-toggle-row" for="ro">
+                        <span>Acak Pilihan Jawaban</span>
+                        <input type="checkbox" name="randomize_options" id="ro" value="1" {{ old('randomize_options','1') ? 'checked' : '' }}>
+                    </label>
                 </div>
             </div>
 
-            <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:28px;padding-top:20px;border-top:1px solid var(--color-border);">
-                <button type="button" onclick="document.getElementById('modal-round').style.display='none'" class="btn btn-secondary" style="padding:12px 24px;">Batal</button>
-                <button type="submit" class="btn btn-primary" style="padding:12px 28px;font-size:15px;font-weight:700;">
-                    <i class="fas fa-save"></i> Simpan Babak
+            <div class="ios-modal-actions">
+                <button type="button" onclick="document.getElementById('modal-round').style.display='none'" class="ios-btn-cancel">Batal</button>
+                <button type="submit" class="ios-btn-save">
+                    <i class="fas fa-check"></i> Simpan Babak
                 </button>
             </div>
         </form>
     </div>
 </div>
+
+<style>
+    .ios-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+    .ios-modal-sheet {
+        background: #fff;
+        border-radius: 22px;
+        width: 560px;
+        max-width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+        border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .ios-modal-header {
+        padding: 16px 20px;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        position: sticky;
+        top: 0;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(10px);
+        z-index: 10;
+    }
+    .ios-modal-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    .ios-modal-title {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--color-text-primary);
+        margin: 0;
+        line-height: 1.25;
+    }
+    .ios-modal-sub {
+        font-size: 11.5px;
+        color: var(--color-text-tertiary);
+        margin: 1px 0 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .ios-modal-close {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: #f1f5f9;
+        border: none;
+        cursor: pointer;
+        font-size: 13px;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: .15s;
+    }
+    .ios-modal-close:hover { background: #e2e8f0; color: #0f172a; }
+    .ios-modal-form { padding: 18px 20px 20px; }
+    .ios-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+    .ios-field { min-width: 0; }
+    .ios-field-full { grid-column: 1 / -1; min-width: 0; }
+    .ios-field label,
+    .ios-field-full label {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--color-text-secondary);
+        letter-spacing: .3px;
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 5px;
+    }
+    .ios-field label span,
+    .ios-field-full label span { color: var(--color-danger); }
+    .ios-input {
+        width: 100%;
+        box-sizing: border-box;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: 11px;
+        border: 1px solid rgba(15, 23, 42, 0.1);
+        background: #f8fafc;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--color-text-primary);
+        font-family: inherit;
+        outline: none;
+        transition: border-color .15s, background .15s;
+    }
+    .ios-input:focus {
+        border-color: var(--color-primary);
+        background: #fff;
+    }
+    .ios-toggle-group {
+        background: #f8fafc;
+        border: 1px solid rgba(15, 23, 42, 0.08);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .ios-toggle-row {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        padding: 11px 14px;
+        margin: 0 !important;
+        text-transform: none !important;
+        letter-spacing: 0 !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        color: var(--color-text-primary) !important;
+        cursor: pointer;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    }
+    .ios-toggle-row:last-child { border-bottom: none; }
+    .ios-toggle-row input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--color-primary);
+        flex-shrink: 0;
+    }
+    .ios-modal-actions {
+        display: grid;
+        grid-template-columns: 1fr 1.6fr;
+        gap: 10px;
+        margin-top: 18px;
+        padding-top: 14px;
+        border-top: 1px solid rgba(15, 23, 42, 0.07);
+    }
+    .ios-btn-cancel {
+        height: 42px;
+        border-radius: 12px;
+        border: none;
+        background: #f1f5f9;
+        color: #475569;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+    }
+    .ios-btn-save {
+        height: 42px;
+        border-radius: 12px;
+        border: none;
+        background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+        color: #fff;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        box-shadow: 0 6px 16px rgba(29, 179, 73, 0.25);
+    }
+
+    @media (max-width: 640px) {
+        .ios-modal-backdrop { padding: 12px; }
+        .ios-modal-sheet { border-radius: 20px; max-height: 88vh; }
+        .ios-modal-header { padding: 14px 16px; }
+        .ios-modal-form { padding: 14px 16px 16px; }
+        .ios-form-grid { gap: 10px; }
+        .ios-field-dt { grid-column: 1 / -1; }
+    }
+</style>
 
 <script>
 document.getElementById('modal-round').addEventListener('click', function(e) {
@@ -465,31 +650,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 allowClose: true,
                 overlayColor: 'rgba(0, 0, 0, 0.7)',
                 onDestroyStarted: () => {
-                    if (!tour.hasNextStep()) {
-                        tour.destroy();
-                        localStorage.setItem('event_detail_tour_completed', 'true');
-                    } else {
-                        Swal.fire({
-                            title: 'Berhenti dari Tour?',
-                            text: 'Anda yakin ingin menghentikan panduan interaktif ini?',
-                            icon: 'question',
-                            showCancelButton: true,
-                            confirmButtonColor: '#1db349',
-                            cancelButtonColor: '#d33',
-                            confirmButtonText: 'Ya, Hentikan',
-                            cancelButtonText: 'Batal'
-                        }).then((result) => {
-                            if (result.isConfirmed) {
-                                tour.destroy();
-                                localStorage.setItem('event_detail_tour_completed', 'true');
-                            }
-                        });
-                    }
+                    tour.destroy();
+                    localStorage.setItem('event_detail_tour_completed', 'true');
                 },
                 steps: [
                     { element: '#tour-event-peserta', popover: { title: 'Daftar Peserta', description: 'Tambahkan atau import data peserta yang berhak mengikuti event ini melalui menu ini.', side: "bottom", align: 'start' } },
                     { element: '#tour-event-soal', popover: { title: 'Kelola Soal Ujian', description: 'Buat paket soal baru atau import bank soal yang sudah ada untuk digunakan pada ujian.', side: "bottom", align: 'start' } },
-                    { element: '#tour-event-tambah-babak', popover: { title: 'Tambah Babak Ujian', description: 'Event ini butuh babak penyisihan atau final? Tambahkan babaknya di sini beserta jadwal dan durasinya.', side: "left", align: 'start' } }
+                    { element: '#tour-event-tambah-babak', popover: { title: 'Tambah Babak Ujian', description: 'Event ini butuh babak penyisihan atau final? Tambahkan babaknya di sini beserta jadwal dan durasinya.', side: "bottom", align: 'end' } }
                 ]
             });
 
